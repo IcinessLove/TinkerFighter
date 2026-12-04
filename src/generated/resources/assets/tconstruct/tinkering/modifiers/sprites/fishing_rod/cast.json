@@ -1,0 +1,22 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 0,
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/fishing_rod/rod"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 0,
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/fishing_rod/rod"
+        }
+      ]
+    }
+  }
+}

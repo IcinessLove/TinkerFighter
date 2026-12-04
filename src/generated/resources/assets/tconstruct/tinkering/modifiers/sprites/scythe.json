@@ -1,0 +1,55 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/scythe/large/accessory",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/scythe/accessory"
+        },
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/scythe/large/handle",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/scythe/handle"
+        },
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/scythe/large/head",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/scythe/head"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/scythe/large/binding",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/scythe/binding"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/scythe/large/accessory",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/scythe/accessory"
+        },
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/scythe/large/handle",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/scythe/handle"
+        },
+        {
+          "index": 0,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/scythe/large/head",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/scythe/head"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/scythe/large/binding",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/scythe/binding"
+        }
+      ]
+    }
+  }
+}

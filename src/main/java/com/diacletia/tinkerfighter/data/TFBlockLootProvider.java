@@ -35,6 +35,7 @@ public class TFBlockLootProvider extends BlockLootSubProvider
         dropSelf(TFItems.SOULWOOD_PLANKS.get());
         dropSelf(TFItems.GLUED_PLANKS.get());
         dropSelf(TFItems.RESIN_PLANKS.get());
+        dropSelf(TFItems.INDUCED_PLANKS.get());
 
         for (MetalItemObject metal : TFOres.METALS)
         {

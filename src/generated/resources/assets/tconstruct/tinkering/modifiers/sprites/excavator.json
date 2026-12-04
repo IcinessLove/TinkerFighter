@@ -1,0 +1,55 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/excavator/large/handle",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/excavator/handle"
+        },
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/excavator/large/head",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/excavator/head"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/excavator/large/grip",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/excavator/grip"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/excavator/large/binding",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/excavator/binding"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/excavator/large/handle",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/excavator/handle"
+        },
+        {
+          "index": 0,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/excavator/large/head",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/excavator/head"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/excavator/large/grip",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/excavator/grip"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/excavator/large/binding",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/excavator/binding"
+        }
+      ]
+    }
+  }
+}

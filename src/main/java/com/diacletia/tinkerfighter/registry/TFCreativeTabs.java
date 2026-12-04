@@ -35,6 +35,7 @@ public final class TFCreativeTabs
                 output.accept(TFBlocks.RESIN_COLLECTOR);
                 output.accept(TFItems.GLUED_PLANKS);
                 output.accept(TFItems.RESIN_PLANKS);
+                output.accept(TFItems.INDUCED_PLANKS);
                 output.accept(TFItems.FERN_BUNDLE_PRECURSOR);
                 output.accept(TFItems.FERN_BUNDLE);
                 output.accept(TFFluids.PINE_RESIN);
@@ -44,6 +45,7 @@ public final class TFCreativeTabs
                     output.accept(TFItems.INSCRIBED_SAND_CASTS.get(inscription));
                     output.accept(TFItems.INSCRIBED_BRONZE_INGOTS.get(inscription));
                 }
+                output.accept(TFItems.ICE_JADE);
                 output.accept(TFItems.CARBORUNDUM);
                 output.accept(TFItems.CARBORUNDUM_BLOCK);
                 output.accept(TFItems.JIZHU_BLOCK);

@@ -1,0 +1,55 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/javelin/large/handle",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/javelin/handle"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/javelin/large/grip",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/javelin/grip"
+        },
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/javelin/large/head",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/javelin/head"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/javelin/large/guard",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/javelin/guard"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/javelin/large/handle",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/javelin/handle"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/javelin/large/grip",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/javelin/grip"
+        },
+        {
+          "index": 0,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/javelin/large/head",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/javelin/head"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/javelin/large/guard",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/javelin/guard"
+        }
+      ]
+    }
+  }
+}

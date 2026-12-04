@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "tinkerfighter:ice_jade"
+  },
+  "material": "tinkerfighter:ice_jade",
+  "needed": 1,
+  "value": 1
+}

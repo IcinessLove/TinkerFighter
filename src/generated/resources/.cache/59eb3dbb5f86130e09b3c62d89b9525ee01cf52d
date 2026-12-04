@@ -1,9 +1,10 @@
-// 1.20.1	2026-12-04T12:57:56.646415	Loot Tables
+// 1.20.1	2026-12-04T16:41:55.5439095	Loot Tables
 4dadd01a2c6bf3b492c7ad32f1ea2849b8afd861 data/tinkerfighter/loot_tables/blocks/carborundum_block.json
 ee5289d0e6004828c69d92e4a0587edd3564e9a4 data/tinkerfighter/loot_tables/blocks/clay_coated_steel_block.json
 c3f5dd5dfc666d8a31aef13775ff4bda3725744d data/tinkerfighter/loot_tables/blocks/glued_planks.json
 8f219551e4ec2c61c45679a96e584147b44945cf data/tinkerfighter/loot_tables/blocks/high_carbon_steel_block.json
 05ebfdba26aafe718e1358f6f7e3f8b3ca5e39e7 data/tinkerfighter/loot_tables/blocks/high_speed_steel_block.json
+8a3781428b09cd91decdbf9b8908be7b5b21dc53 data/tinkerfighter/loot_tables/blocks/induced_planks.json
 6911e91d7aa530337140a9640e868603aaca1ed0 data/tinkerfighter/loot_tables/blocks/jizhu_block.json
 92de2e4f8c85b74cef3d1b3ae3c1f501c492442f data/tinkerfighter/loot_tables/blocks/lead_block.json
 4495054b03e14d0e43d4c00ec338509fce149af2 data/tinkerfighter/loot_tables/blocks/lead_zinc_red_sandstone_ore.json

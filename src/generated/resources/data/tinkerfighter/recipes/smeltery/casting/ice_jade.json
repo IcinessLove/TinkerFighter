@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": {
+    "item": "minecraft:ice"
+  },
+  "cast_consumed": true,
+  "cooling_time": 68,
+  "fluid": {
+    "amount": 100,
+    "tag": "tconstruct:molten_emerald"
+  },
+  "result": "tinkerfighter:ice_jade"
+}

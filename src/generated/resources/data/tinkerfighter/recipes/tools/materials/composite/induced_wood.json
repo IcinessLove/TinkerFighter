@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 1000,
+    "tag": "forge:mushroom_stew"
+  },
+  "input": "tconstruct:wood",
+  "output": "tinkerfighter:induced_wood",
+  "temperature": 100
+}

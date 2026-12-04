@@ -20,6 +20,7 @@ import static net.minecraft.world.item.Tiers.DIAMOND;
 import static net.minecraft.world.item.Tiers.IRON;
 import static net.minecraft.world.item.Tiers.NETHERITE;
 import static net.minecraft.world.item.Tiers.STONE;
+import static net.minecraft.world.item.Tiers.WOOD;
 
 /**
  * 材料数值，全部取自设计稿。
@@ -109,6 +110,15 @@ public class TFMaterialStatsProvider extends AbstractMaterialStatsDataProvider
                 handle(1.20f, 1.05f, 0.90f, 0.90f),
                 new LimbMaterialStats(825, -0.15f, -0.05f, 0.15f),
                 new GripMaterialStats(0.20f, 0.10f, 2.75f));
+
+        // 冰玉 III：头部、手柄、弓臂、弓把
+        addMaterialStats(ICE_JADE,
+                new HeadMaterialStats(720, 6.0f, DIAMOND, 2.5f),
+                handle(1.10f, 1.20f, 0.85f, 1.00f),
+                new LimbMaterialStats(720, 0f, -0.05f, 0.10f),
+                new GripMaterialStats(0.10f, 0.05f, 2.5f));
+        // 诱导木 I：只有头部
+        addMaterialStats(INDUCED_WOOD, new HeadMaterialStats(60, 1.0f, WOOD, 1.75f));
 
         // 黑钢 II：一切与匠魂铁相同
         addMaterialStats(BLACK_STEEL,

@@ -1,0 +1,57 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/large/handle",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/handle"
+        },
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/large/head",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/head"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/large/back",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/back"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/large/front",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/sledge_hammer/front"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/large/handle",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/handle"
+        },
+        {
+          "index": 0,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/large/head",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/head"
+        },
+        {
+          "index": 2,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/large/back",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/back"
+        },
+        {
+          "index": 3,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/large/front",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/sledge_hammer/front"
+        }
+      ]
+    }
+  }
+}

@@ -12,7 +12,9 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
@@ -45,6 +47,19 @@ public final class TFClientEvents
             var level = Minecraft.getInstance().level;
             return level == null ? 0L : level.getGameTime();
         };
+        if (GlowPreview.enabled())
+        {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(GlowPreview::onTitle);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(GlowPreview::onGui);
+        }
+    }
+
+    /** 铭文青铜红光的模型类型：要在匠魂第一次读取 modifier model map 之前登记，这个事件在资源加载前触发 */
+    @SubscribeEvent
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event)
+    {
+        ModifierModel.LOADER.register(InscriptionGlowModel.ID, InscriptionGlowModel.LOADER);
+        ModifierModel.LOADER.register(ConcealedEdgeModel.ID, ConcealedEdgeModel.LOADER);
     }
 
     @SubscribeEvent

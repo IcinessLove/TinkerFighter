@@ -50,7 +50,7 @@ public class TFBlockTagProvider extends BlockTagsProvider
         tag(BlockTags.BEACON_BASE_BLOCKS).add(TFItems.CARBORUNDUM_BLOCK.get());
 
         tag(BlockTags.MINEABLE_WITH_AXE).add(TFItems.JIZHU_BLOCK.get(), TFItems.SOULWOOD_PLANKS.get(), TFBlocks.RESIN_COLLECTOR.get(),
-                TFItems.GLUED_PLANKS.get(), TFItems.RESIN_PLANKS.get());
+                TFItems.GLUED_PLANKS.get(), TFItems.RESIN_PLANKS.get(), TFItems.INDUCED_PLANKS.get());
 
         // 矿床：锡锌铅镍块；铅锌砂岩矿要石镐（和铜矿一样），重砂、红土用铲子
         for (MetalItemObject metal : TFOres.METALS)

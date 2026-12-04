@@ -6,6 +6,7 @@ import com.diacletia.tinkerfighter.content.item.PrecursorPartItem;
 import com.diacletia.tinkerfighter.content.modifier.BrittleModifier;
 import com.diacletia.tinkerfighter.content.recipe.HeatingRecipe;
 import com.diacletia.tinkerfighter.content.recipe.PrecursorCastingRecipe;
+import com.diacletia.tinkerfighter.library.InscriptionGlow;
 import com.diacletia.tinkerfighter.library.TFMaterialIds;
 import com.diacletia.tinkerfighter.registry.TFEffects;
 import com.diacletia.tinkerfighter.registry.TFFluids;
@@ -1139,7 +1140,11 @@ public final class TinkerFighterTests
         MaterialId jadeite = TFMaterialIds.JADEITE;
         int head = registry.getMaterialStats(jadeite, HeadMaterialStats.ID).map(s -> ((HeadMaterialStats) s).durability()).orElse(0);
         boolean ribcage = registry.getMaterialStats(jadeite, new slimeknights.tconstruct.library.materials.stats.MaterialStatsId("tconstruct", "ribcage")).isPresent();
-        boolean insatiable = registry.getTraits(jadeite, HeadMaterialStats.ID).stream().anyMatch(e -> e.getId().toString().equals("tconstruct:insatiable"));
+        // 头部、手柄、弓臂、弓把换成藏锋，黏液肋架保留匠魂的贪婪
+        var ribcageId = new slimeknights.tconstruct.library.materials.stats.MaterialStatsId("tconstruct", "ribcage");
+        boolean insatiable = registry.getTraits(jadeite, ribcageId).stream().anyMatch(e -> e.getId().toString().equals("tconstruct:insatiable"))
+                && List.of(HeadMaterialStats.ID, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID, slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID)
+                        .stream().allMatch(stat -> registry.getTraits(jadeite, stat).stream().map(e -> e.getId()).toList().equals(List.of(TFModifiers.CONCEALED_EDGE.getId())));
         var casting = slimeknights.tconstruct.library.recipe.casting.material.MaterialCastingLookup.getCastingFluid(com.diacletia.tinkerfighter.registry.TFFluids.MOLTEN_JADEITE.get());
         boolean castsJadeite = casting.getOutput().getId().equals(jadeite)
                 && casting.getFluidAmount(com.diacletia.tinkerfighter.registry.TFFluids.MOLTEN_JADEITE.get()) == 100;
@@ -1883,6 +1888,18 @@ public final class TinkerFighterTests
         net.minecraft.server.level.ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(new BlockPos(3, 3, 3));
         BlockPos lonely = helper.absolutePos(new BlockPos(10, 3, 3));
+        // 测试结构放在地下（y ≈ -57），模板只有 1×1×1，两棵树都搭在模板外：附近有天然岩浆时会流进来冲掉采集器，先把周围的流体封成石头
+        sealFluids(level, base, 7);
+        sealFluids(level, lonely, 7);
+        // 生产进度按树根位置存进世界数据：上次在同一位置没跑完的测试会留下进度，先清掉
+        var trees = com.diacletia.tinkerfighter.content.block.ResinTreeData.get(level);
+        for (BlockPos site : List.of(base, lonely))
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                trees.invalidate(site.above(dy).asLong(), level.getGameTime());
+            }
+        }
         buildSpruce(level, base, false, false, 5, Blocks.DIRT);
         buildSpruce(level, lonely, false, false, 5, Blocks.DIRT);
         Block gauge = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation("tconstruct", "seared_fuel_gauge"));
@@ -1896,8 +1913,16 @@ public final class TinkerFighterTests
         helper.runAfterDelay(250, () -> {
             var tank = level.getBlockEntity(collector.below()).getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, net.minecraft.core.Direction.UP).resolve().orElseThrow();
             net.minecraftforge.fluids.FluidStack fluid = tank.getFluidInTank(0);
-            var status = ((com.diacletia.tinkerfighter.content.block.ResinCollectorBlockEntity) level.getBlockEntity(collector)).status();
-            var lonelyStatus = ((com.diacletia.tinkerfighter.content.block.ResinCollectorBlockEntity) level.getBlockEntity(lonelyCollector)).status();
+            if (!(level.getBlockEntity(collector) instanceof com.diacletia.tinkerfighter.content.block.ResinCollectorBlockEntity tapEntity)
+                    || !(level.getBlockEntity(lonelyCollector) instanceof com.diacletia.tinkerfighter.content.block.ResinCollectorBlockEntity lonelyEntity))
+            {
+                helper.fail("collector " + level.getBlockState(collector) + " / " + level.getBlockEntity(collector) + " behind " + level.getBlockState(base)
+                        + "; lonely " + level.getBlockState(lonelyCollector) + " / " + level.getBlockEntity(lonelyCollector) + " behind " + level.getBlockState(lonely)
+                        + "; positions " + collector + " " + lonelyCollector);
+                return;
+            }
+            var status = tapEntity.status();
+            var lonelyStatus = lonelyEntity.status();
             boolean ok = fluid.getFluid() == TFFluids.PINE_RESIN.get() && fluid.getAmount() == 5
                     && status == com.diacletia.tinkerfighter.content.block.ResinCollectorBlockEntity.Status.COLLECTING
                     && lonelyStatus == com.diacletia.tinkerfighter.content.block.ResinCollectorBlockEntity.Status.NO_CONTAINER;
@@ -1942,6 +1967,18 @@ public final class TinkerFighterTests
                 }
             }
             level.setBlock(column.above(height), leaf, 2);
+        }
+    }
+
+    /** 把 base 周围 ±radius（竖直方向 -3 ~ +10）的流体方块（岩浆、水）换成石头 */
+    private static void sealFluids(net.minecraft.server.level.ServerLevel level, BlockPos base, int radius)
+    {
+        for (BlockPos pos : BlockPos.betweenClosed(base.offset(-radius, -3, -radius), base.offset(radius, 10, radius)))
+        {
+            if (!level.getFluidState(pos).isEmpty())
+            {
+                level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+            }
         }
     }
 
@@ -2321,6 +2358,545 @@ public final class TinkerFighterTests
         log.append(" pioneer=").append(ToolStack.from(pioneer).getModifierLevel(TFModifiers.PIONEER.getId())).append('/').append(Math.round(movement * 1000));
         String expected = "succession=3/12 leadzinc=true bestiary=13/12 might=15/55 chorus=3/8 pioneer=3/60";
         report(helper, expected.contentEquals(log) ? null : "got \"" + log + "\", expected \"" + expected + "\"");
+    }
+
+    /* 铭文青铜的红光：四个词条的档位换算，服务端写进背包工具的显示数据，生成的 modifier model map 和蒙版贴图齐全 */
+
+    @GameTest(template = TEMPLATE)
+    public static void inscriptionGlow(GameTestHelper helper)
+    {
+        StringBuilder log = new StringBuilder();
+        Item sword = TinkerTools.sword.get();
+        MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+        java.util.function.Function<com.diacletia.tinkerfighter.library.Inscription, ItemStack> make = inscription -> ToolStack.createTool(sword, ((IModifiable) sword).getToolDefinition(),
+                MaterialNBT.of(MaterialVariant.of((MaterialVariantId) inscription.material()), iron, iron)).createStack();
+        // 余威：击杀 +40 → 4 档；4 秒后流失到 20 → 2 档
+        ItemStack might = make.apply(com.diacletia.tinkerfighter.library.Inscription.WAR);
+        com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.LingeringMight.onKill(might, 1000);
+        log.append("might=").append(InscriptionGlow.step(ToolStack.from(might), com.diacletia.tinkerfighter.library.Inscription.WAR, 1000)).append('/')
+                .append(InscriptionGlow.step(ToolStack.from(might), com.diacletia.tinkerfighter.library.Inscription.WAR, 1080));
+        // 见闻：3 种（含一次重复）→ 3/12 → 3 档
+        ItemStack bestiary = make.apply(com.diacletia.tinkerfighter.library.Inscription.CREATURE);
+        for (String mob : new String[] {"zombie", "skeleton", "zombie", "spider"})
+        {
+            com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Bestiary.record(bestiary, new net.minecraft.resources.ResourceLocation(mob));
+        }
+        log.append(" bestiary=").append(com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Bestiary.count(ToolStack.from(bestiary))).append('/')
+                .append(InscriptionGlow.step(ToolStack.from(bestiary), com.diacletia.tinkerfighter.library.Inscription.CREATURE, 0));
+        // 共鸣、拓荒：服务端写进背包（主手、副手）；2 人 → 2/8 → 3 档；区块完全没探索 → 10 档
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        ItemStack chorus = make.apply(com.diacletia.tinkerfighter.library.Inscription.EMOTION);
+        ItemStack pioneer = make.apply(com.diacletia.tinkerfighter.library.Inscription.EXPLORATION);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, chorus);
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, pioneer);
+        int before = InscriptionGlow.step(ToolStack.from(chorus), com.diacletia.tinkerfighter.library.Inscription.EMOTION, 0);
+        InscriptionGlow.updateDisplay(player, 2, InscriptionGlow.toStep(com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Pioneer.coefficient(0)));
+        log.append(" chorus=").append(before).append('/')
+                .append(InscriptionGlow.step(ToolStack.from(player.getMainHandItem()), com.diacletia.tinkerfighter.library.Inscription.EMOTION, 0));
+        log.append(" pioneer=").append(InscriptionGlow.step(ToolStack.from(player.getOffhandItem()), com.diacletia.tinkerfighter.library.Inscription.EXPLORATION, 0));
+        // 探索到最后一点点还有 1 档，完全探索 0 档
+        log.append(" steps=").append(InscriptionGlow.toStep(com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Pioneer.coefficient(
+                        com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Pioneer.FULL_DECAY_TICKS - 20))).append('/')
+                .append(InscriptionGlow.toStep(com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Pioneer.coefficient(
+                        com.diacletia.tinkerfighter.content.modifier.InscriptionTraits.Pioneer.FULL_DECAY_TICKS)));
+        // 连作不发光
+        log.append(" production=").append(InscriptionGlow.step(ToolStack.from(make.apply(com.diacletia.tinkerfighter.library.Inscription.PRODUCTION)),
+                com.diacletia.tinkerfighter.library.Inscription.PRODUCTION, 0));
+        String expected = "might=4/2 bestiary=3/3 chorus=0/3 pioneer=10 steps=1/0 production=0";
+        String error = expected.contentEquals(log) ? null : "got \"" + log + "\", expected \"" + expected + "\"";
+        // 资源：匠魂每个工具模型的 map 里有发光层，列出的每张蒙版（头部四类）连同动画信息都存在
+        if (error == null)
+        {
+            error = checkGlowResources();
+        }
+        report(helper, error);
+    }
+
+    @Nullable
+    private static String checkGlowResources()
+    {
+        var mod = net.minecraftforge.fml.ModList.get().getModFileById(TinkerFighter.MOD_ID).getFile();
+        java.nio.file.Path maps = mod.findResource("assets", "tconstruct", "tinkering", "modifiers", "sprites");
+        int count = 0;
+        try (var files = java.nio.file.Files.walk(maps))
+        {
+            for (java.nio.file.Path file : files.filter(path -> path.toString().endsWith(".json")).toList())
+            {
+                count++;
+                com.google.gson.JsonObject glow;
+                com.google.gson.JsonObject edge;
+                try (var reader = java.nio.file.Files.newBufferedReader(file))
+                {
+                    var constant = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("constant");
+                    glow = constant.getAsJsonObject("tinkerfighter:inscription_glow");
+                    edge = constant.getAsJsonObject("tinkerfighter:concealed_edge");
+                }
+                if (glow == null || !"tinkerfighter:inscription_glow".equals(glow.get("type").getAsString()))
+                {
+                    return file + " has no glow layer";
+                }
+                // 藏锋外观：和红光同一批部件位，蒙版不带动画
+                if (edge == null || !"tinkerfighter:concealed_edge".equals(edge.get("type").getAsString()) || edge.getAsJsonArray("parts").size() != glow.getAsJsonArray("parts").size())
+                {
+                    return file + " has no matching concealed edge layer";
+                }
+                for (var element : edge.getAsJsonArray("parts"))
+                {
+                    for (String key : new String[] {"texture", "large"})
+                    {
+                        if (element.getAsJsonObject().has(key))
+                        {
+                            var texture = new net.minecraft.resources.ResourceLocation(element.getAsJsonObject().get(key).getAsString());
+                            if (!java.nio.file.Files.exists(mod.findResource(("assets/" + texture.getNamespace() + "/textures/" + texture.getPath() + ".png").split("/"))))
+                            {
+                                return file + " points at missing edge mask " + texture;
+                            }
+                        }
+                    }
+                }
+                for (var element : glow.getAsJsonArray("parts"))
+                {
+                    var part = element.getAsJsonObject();
+                    boolean inscribed = part.has("inscribed") && part.get("inscribed").getAsBoolean();
+                    for (String key : new String[] {"texture", "large"})
+                    {
+                        if (!part.has(key))
+                        {
+                            continue;
+                        }
+                        var texture = new net.minecraft.resources.ResourceLocation(part.get(key).getAsString());
+                        List<String> suffixes = inscribed ? List.of("_war", "_creature", "_emotion", "_exploration") : List.of("");
+                        for (String suffix : suffixes)
+                        {
+                            String path = "textures/" + texture.getPath() + suffix + ".png";
+                            for (String file2 : new String[] {path, path + ".mcmeta"})
+                            {
+                                if (!java.nio.file.Files.exists(mod.findResource(("assets/" + texture.getNamespace() + "/" + file2).split("/"))))
+                                {
+                                    return file + " points at missing " + texture.getNamespace() + ":" + file2;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch (java.io.IOException | RuntimeException e)
+        {
+            return "glow resources: " + e;
+        }
+        for (String required : new String[] {"pickaxe.json", "sledge_hammer.json", "longbow/1.json", "crossbow.json"})
+        {
+            if (!java.nio.file.Files.exists(maps.resolve(required)))
+            {
+                return "missing glow map " + required;
+            }
+        }
+        return count < 30 ? "only " + count + " glow maps" : null;
+    }
+
+    /* 冰玉、诱导木、硬玉【藏锋】（第五期）：材料数值、词条、铸造盆、浇铸台复合浇铸和部件制作台配方 */
+
+    @GameTest(template = TEMPLATE)
+    public static void jadeMaterials(GameTestHelper helper)
+    {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        IMaterialRegistry registry = MaterialRegistry.getInstance();
+        StringBuilder errors = new StringBuilder();
+        var iceHead = registry.getMaterialStats(TFMaterialIds.ICE_JADE, HeadMaterialStats.ID).map(s -> (HeadMaterialStats) s).orElse(null);
+        if (iceHead == null || iceHead.durability() != 720 || iceHead.miningSpeed() != 6.0f || iceHead.attack() != 2.5f || iceHead.tier() != net.minecraft.world.item.Tiers.DIAMOND)
+        {
+            errors.append("ice jade head ").append(iceHead).append("; ");
+        }
+        var limb = registry.getMaterialStats(TFMaterialIds.ICE_JADE, slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID).map(s -> (slimeknights.tconstruct.tools.stats.LimbMaterialStats) s).orElse(null);
+        if (limb == null || limb.durability() != 720 || limb.drawSpeed() != 0 || limb.velocity() != -0.05f || limb.accuracy() != 0.10f)
+        {
+            errors.append("ice jade limb ").append(limb).append("; ");
+        }
+        var grip = registry.getMaterialStats(TFMaterialIds.ICE_JADE, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID).map(s -> (slimeknights.tconstruct.tools.stats.GripMaterialStats) s).orElse(null);
+        if (grip == null || grip.durability() != 0.10f || grip.accuracy() != 0.05f || grip.meleeDamage() != 2.5f)
+        {
+            errors.append("ice jade grip ").append(grip).append("; ");
+        }
+        var handle = registry.<slimeknights.tconstruct.tools.stats.HandleMaterialStats>getMaterialStats(
+                TFMaterialIds.ICE_JADE, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID).orElse(null);
+        if (handle == null || !near(handle.durability(), 0.10f) || !near(handle.attackDamage(), 0.20f)
+                || !near(handle.meleeSpeed(), -0.15f) || !near(handle.miningSpeed(), 0f))
+        {
+            errors.append("ice jade handle ").append(handle).append("; ");
+        }
+        var woodHead = registry.getMaterialStats(TFMaterialIds.INDUCED_WOOD, HeadMaterialStats.ID).map(s -> (HeadMaterialStats) s).orElse(null);
+        if (woodHead == null || woodHead.durability() != 60 || woodHead.miningSpeed() != 1.0f || woodHead.attack() != 1.75f || woodHead.tier() != net.minecraft.world.item.Tiers.WOOD
+                || registry.getMaterialStats(TFMaterialIds.INDUCED_WOOD, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID).isPresent())
+        {
+            errors.append("induced wood head ").append(woodHead).append(" (head only); ");
+        }
+        for (var stat : List.of(HeadMaterialStats.ID, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID, slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID))
+        {
+            var traits = registry.getTraits(TFMaterialIds.ICE_JADE, stat).stream().map(ModifierEntry::getId).toList();
+            if (!traits.equals(List.of(TFModifiers.FROST_CRACK.getId())))
+            {
+                errors.append("ice jade ").append(stat).append(" traits ").append(traits).append("; ");
+            }
+        }
+        var woodTraits = registry.getTraits(TFMaterialIds.INDUCED_WOOD, HeadMaterialStats.ID).stream().map(ModifierEntry::getId).toList();
+        if (!woodTraits.equals(List.of(TFModifiers.MATCHMAKER.getId())))
+        {
+            errors.append("induced wood traits ").append(woodTraits).append("; ");
+        }
+        // 铸造盆：冰 + 100mB 熔融绿宝石（68 刻），木板 + 1000mB 蘑菇汤（按匠魂公式 111 刻）
+        Object[][] basin = {{new ItemStack(net.minecraft.world.item.Items.ICE), TinkerFluids.moltenEmerald.get(), "ice_jade/100/68"},
+                {new ItemStack(net.minecraft.world.item.Items.BIRCH_PLANKS), TinkerFluids.mushroomStew.get(), "induced_planks/1000/111"}};
+        for (Object[] row : basin)
+        {
+            ICastingContainer inv = container((ItemStack) row[0], (Fluid) row[1]);
+            String result = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_BASIN.get(), inv, level)
+                    .map(recipe -> net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(recipe.assemble(inv, level.registryAccess()).getItem()).getPath()
+                            + "/" + recipe.getFluidAmount(inv) + "/" + recipe.getCoolingTime(inv)
+                            + (recipe.isConsumed() ? "" : "/kept")).orElse("none");
+            if (!result.equals(row[2]))
+            {
+                errors.append("basin ").append(row[0]).append(" -> ").append(result).append("; ");
+            }
+        }
+        // 浇铸台：木质（橡木）头部部件直接浇蘑菇汤，每份 1000mB → 诱导木部件；冷却按匠魂公式随用量增长；手柄没有诱导木属性，浇不了
+        MaterialVariantId oak = MaterialVariantId.create(MaterialIds.wood, "oak");
+        Object[][] table = {{TinkerToolParts.pickHead.get(), "2000/157"}, {TinkerToolParts.hammerHead.get(), "8000/314"}, {TinkerToolParts.toolHandle.get(), "none"}};
+        for (Object[] row : table)
+        {
+            slimeknights.tconstruct.library.tools.part.IToolPart part = (slimeknights.tconstruct.library.tools.part.IToolPart) row[0];
+            ICastingContainer inv = container(part.withMaterial(oak), TinkerFluids.mushroomStew.get());
+            String result = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), inv, level)
+                    .map(recipe -> {
+                        ItemStack out = recipe.assemble(inv, level.registryAccess());
+                        return (out.getItem() == part.asItem() && part.getMaterial(out).getId().equals(TFMaterialIds.INDUCED_WOOD) ? "" : "wrong " + out + " ")
+                                + recipe.getFluidAmount(inv) + "/" + recipe.getCoolingTime(inv);
+                    }).orElse("none");
+            if (!result.equals(row[1]))
+            {
+                errors.append("table oak ").append(part.asItem()).append(" + stew -> ").append(result).append("; ");
+            }
+        }
+        for (String name : List.of("ice_jade", "induced_wood"))
+        {
+            if (level.getRecipeManager().byKey(TinkerFighter.getResource("tools/materials/" + name)).isEmpty())
+            {
+                errors.append("no part builder recipe for ").append(name).append("; ");
+            }
+        }
+        report(helper, errors.isEmpty() ? null : errors.toString());
+    }
+
+    /*
+     * 文字颜色（mantle/colors.json）：本模组每个材料（含两个变体）和每个词条都有颜色，
+     * 否则工匠大百科的页面标题、工具提示里的名字会是默认色；也不留没有对应材料 / 词条的键
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void textColors(GameTestHelper helper)
+    {
+        var mod = net.minecraftforge.fml.ModList.get().getModFileById(TinkerFighter.MOD_ID).getFile();
+        java.util.Map<String, String> colors = new java.util.HashMap<>();
+        try (var reader = java.nio.file.Files.newBufferedReader(mod.findResource("assets", TinkerFighter.MOD_ID, "mantle", "colors.json")))
+        {
+            flattenColors("", com.google.gson.JsonParser.parseReader(reader).getAsJsonObject(), colors);
+        }
+        catch (Exception e)
+        {
+            report(helper, "cannot read colors.json: " + e);
+            return;
+        }
+        StringBuilder errors = new StringBuilder();
+        java.util.Set<String> expected = new java.util.TreeSet<>();
+        // 材料按定义文件列（联动材料如黑钢只在装了对应模组时才加载，但颜色要先备好）
+        try (var files = java.nio.file.Files.list(mod.findResource("data", TinkerFighter.MOD_ID, "tinkering", "materials", "definition")))
+        {
+            files.map(path -> path.getFileName().toString()).filter(name -> name.endsWith(".json"))
+                    .forEach(name -> expected.add("material." + TinkerFighter.MOD_ID + "." + name.substring(0, name.length() - 5)));
+        }
+        catch (Exception e)
+        {
+            report(helper, "cannot list material definitions: " + e);
+            return;
+        }
+        MaterialRegistry.getInstance().getAllMaterials().stream().map(material -> material.getIdentifier())
+                .filter(id -> id.getNamespace().equals(TinkerFighter.MOD_ID))
+                .forEach(id -> expected.add("material." + id.getNamespace() + "." + id.getPath()));
+        for (MaterialVariantId variant : List.of(TFMaterialIds.CLAY_COATED_STEEL_UNHEATED, TFMaterialIds.HIGH_SPEED_STEEL_PRECURSOR))
+        {
+            net.minecraft.resources.ResourceLocation location = variant.getLocation('.');
+            expected.add("material." + location.getNamespace() + "." + location.getPath());
+        }
+        slimeknights.tconstruct.library.modifiers.ModifierManager.INSTANCE.getAllValues().map(modifier -> modifier.getId())
+                .filter(id -> id.getNamespace().equals(TinkerFighter.MOD_ID))
+                .forEach(id -> expected.add("modifier." + id.getNamespace() + "." + id.getPath()));
+        if (expected.size() < 70)
+        {
+            errors.append("only ").append(expected.size()).append(" materials and modifiers found; ");
+        }
+        for (String key : expected)
+        {
+            String color = colors.get(key);
+            if (color == null)
+            {
+                errors.append("no color for ").append(key).append("; ");
+            }
+            else if (!color.matches("#[0-9A-Fa-f]{6}"))
+            {
+                errors.append(key).append(" color ").append(color).append("; ");
+            }
+        }
+        for (String key : colors.keySet())
+        {
+            if (!expected.contains(key))
+            {
+                errors.append("stale color key ").append(key).append("; ");
+            }
+        }
+        report(helper, errors.isEmpty() ? null : errors.toString());
+    }
+
+    /** 和 Mantle 读 colors.json 的方式一样：嵌套对象的键用 "." 连起来，null 是分组注释 */
+    private static void flattenColors(String prefix, com.google.gson.JsonObject json, java.util.Map<String, String> out)
+    {
+        for (var entry : json.entrySet())
+        {
+            String key = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
+            if (entry.getValue().isJsonObject())
+            {
+                flattenColors(key, entry.getValue().getAsJsonObject(), out);
+            }
+            else if (entry.getValue().isJsonPrimitive())
+            {
+                out.put(key, entry.getValue().getAsString());
+            }
+        }
+    }
+
+    /* 催情：满蓄力命中可繁殖的生物，剩余交配冷却减半（1 级）；不满蓄力不算，幼崽的成长时间不变 */
+
+    @GameTest(template = TEMPLATE)
+    public static void matchmaker(GameTestHelper helper)
+    {
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        Item pickaxe = TinkerTools.pickaxe.get();
+        MaterialVariant wood = MaterialVariant.of((MaterialVariantId) MaterialIds.wood);
+        ItemStack stack = ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(),
+                MaterialNBT.of(MaterialVariant.of((MaterialVariantId) TFMaterialIds.INDUCED_WOOD), wood, wood)).createStack();
+        holdMainHand(player, stack);
+        int level = ModifierUtil.getModifierLevel(stack, TFModifiers.MATCHMAKER.getId());
+        net.minecraft.world.entity.animal.Cow cow = helper.spawn(EntityType.COW, new BlockPos(1, 1, 1));
+        cow.setAge(6000);
+        StringBuilder log = new StringBuilder();
+        strikeAt(player, cow, 100);
+        log.append(cow.getAge()).append(' ');
+        strikeAt(player, cow, 3);
+        log.append(cow.getAge()).append(' ');
+        strikeAt(player, cow, 100);
+        log.append(cow.getAge()).append(' ');
+        net.minecraft.world.entity.animal.Cow calf = helper.spawn(EntityType.COW, new BlockPos(2, 1, 1));
+        calf.setAge(-24000);
+        strikeAt(player, calf, 100);
+        log.append(calf.getAge());
+        String expected = "3000 3000 1500 -24000";
+        report(helper, level == 1 && expected.contentEquals(log) ? null : "matchmaker level " + level + ": ages \"" + log + "\", expected \"" + expected + "\"");
+    }
+
+    /** 攻击计时设成 ticker，用主手物品真实攻击一次（先去掉目标的无敌帧） */
+    private static void strikeAt(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.LivingEntity target, int ticker)
+    {
+        target.invulnerableTime = 0;
+        com.diacletia.tinkerfighter.content.modifier.LeverageModifier.setAttackStrengthTicker(player, ticker);
+        player.attack(target);
+    }
+
+    /*
+     * 凝裂的时间线（伤害倍率，1 级 = ×1.2）：开纹 → 未发亮时再命中只重新留纹 → 发亮后碎冰 → 伤害为 0 的命中不算 →
+     * 别的玩家、没有凝裂的武器都碎不了 → 起跳让冰纹提前发亮、30 刻后消融 → 箭按发射工具的等级碎冰 → 消融后重新开纹；
+     * 最后用真实攻击确认碎冰那一下的伤害 ×1.2
+     */
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void frostCrack(GameTestHelper helper)
+    {
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        net.minecraft.world.entity.player.Player other = helper.makeMockPlayer();
+        ItemStack blade = sword(TFMaterialIds.ICE_JADE).createStack();
+        holdMainHand(player, blade);
+        holdMainHand(other, sword(TFMaterialIds.ICE_JADE).createStack());
+        int level = ModifierUtil.getModifierLevel(blade, TFModifiers.FROST_CRACK.getId());
+        net.minecraft.world.entity.monster.Zombie target = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        net.minecraft.world.entity.monster.Zombie real = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 1, 1));
+        // 时间线有 110 多刻：别让僵尸走出测试区（实体被卸载后冰纹会被清掉）
+        target.setNoAi(true);
+        real.setNoAi(true);
+        var melee = player.damageSources().playerAttack(player);
+        var otherMelee = other.damageSources().playerAttack(other);
+        long start = helper.getLevel().getGameTime();
+        StringBuilder log = new StringBuilder();
+        float[] realHits = new float[2];
+        java.util.function.BiConsumer<Long, Runnable> at = (tick, step) -> helper.runAfterDelay(tick, () -> {
+            log.append(helper.getLevel().getGameTime() - start).append(':');
+            step.run();
+            log.append(' ');
+        });
+        java.util.function.BiFunction<net.minecraft.world.damagesource.DamageSource, Float, String> hit = (source, amount) -> {
+            float result = com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.onHurt(target, source, amount);
+            return amount <= 0 ? String.valueOf(result) : String.format("%.1f", result / amount);
+        };
+        at.accept(0L, () -> {
+            log.append(hit.apply(melee, 10f));
+            realHits[0] = realStrike(player, real);
+        });
+        at.accept(10L, () -> log.append(hit.apply(melee, 10f)));
+        // 第 10 刻重新留纹：第 40 刻发亮
+        at.accept(39L, () -> log.append(hit.apply(otherMelee, 10f)));
+        at.accept(40L, () -> {
+            log.append(hit.apply(melee, 0f));
+            holdMainHand(player, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            log.append(',').append(hit.apply(melee, 10f));
+            holdMainHand(player, blade);
+            realHits[1] = realStrike(player, real);
+        });
+        at.accept(41L, () -> log.append(hit.apply(melee, 10f)).append(',').append(hit.apply(melee, 10f)));
+        // 第 41 刻碎冰后又留纹（第 71 刻才发亮）；第 50 刻起跳，立即发亮，第 80 刻消融
+        at.accept(50L, () -> {
+            com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.onJump(target);
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), player);
+            com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.markArrow(arrow, 3);
+            log.append(hit.apply(player.damageSources().arrow(arrow, player), 10f));
+        });
+        at.accept(51L, () -> log.append(hit.apply(melee, 10f)));
+        // 第 51 刻留纹，第 81 刻发亮；第 82 刻起跳不改变已发亮的冰纹（第 111 刻消融）
+        at.accept(82L, () -> com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.onJump(target));
+        at.accept(110L, () -> log.append(com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.mark(target, player.getUUID()) != null));
+        at.accept(111L, () -> log.append(com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.mark(target, player.getUUID()) != null)
+                .append(',').append(hit.apply(melee, 10f)));
+        helper.runAfterDelay(115, () -> {
+            String expected = "0:1.0 10:1.0 39:1.0 40:0.0,1.0 41:1.2,1.0 50:1.6 51:1.0 82: 110:true 111:true,1.0 ";
+            boolean realOk = realHits[0] > 0 && Math.abs(realHits[1] / realHits[0] - 1.2f) < 0.02f;
+            // 第 111 刻冰纹已过期：mark() 不清理过期的冰纹，命中时才按过期处理（重新留纹，倍率 1.0）
+            report(helper, level == 1 && expected.contentEquals(log) && realOk ? null
+                    : "frost crack level " + level + ": got \"" + log + "\", expected \"" + expected + "\"; real hits " + realHits[0] + " -> " + realHits[1]);
+        });
+    }
+
+    /** 满蓄力真实攻击一次，返回目标掉的血 */
+    private static float realStrike(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.LivingEntity target)
+    {
+        float before = target.getHealth();
+        strikeAt(player, target, 100);
+        return before - target.getHealth();
+    }
+
+    /*
+     * 藏锋：满蓄力持握 30 刻就绪并写下外观标记；换同名的另一把剑从 0 重新计时、清掉旧剑的标记；挥击清空；
+     * 就绪的一击伤害 +2 × 等级 × 攻击倍率、击退 +0.20；弩装填后同样计时，就绪后同一刻射出的箭都带加成，命中时加到箭的伤害上
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void concealedEdge(GameTestHelper helper)
+    {
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        ToolStack firstTool = sword(TFMaterialIds.JADEITE);
+        ItemStack first = firstTool.createStack();
+        ItemStack second = sword(TFMaterialIds.JADEITE).createStack();
+        int level = ModifierUtil.getModifierLevel(first, TFModifiers.CONCEALED_EDGE.getId());
+        StringBuilder log = new StringBuilder();
+        holdMainHand(player, first);
+        com.diacletia.tinkerfighter.content.modifier.LeverageModifier.setAttackStrengthTicker(player, 100);
+        log.append(holdFor(player, 29)).append(' ');
+        boolean marked = com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.hasDisplay(first);
+        log.append(holdFor(player, 1)).append(' ');
+        holdMainHand(player, second);
+        log.append(holdFor(player, 1)).append(' ');
+        boolean moved = !com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.hasDisplay(first)
+                && com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.hasDisplay(second);
+        log.append(holdFor(player, 29)).append(' ');
+        com.diacletia.tinkerfighter.content.modifier.LeverageModifier.setAttackStrengthTicker(player, 0);
+        log.append(holdFor(player, 1)).append(' ');
+        boolean swungClear = !com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.hasDisplay(second);
+        // 真实攻击：就绪的一击和普通满蓄力一击（各打一只新猪）
+        holdMainHand(player, first);
+        com.diacletia.tinkerfighter.content.modifier.LeverageModifier.setAttackStrengthTicker(player, 100);
+        holdFor(player, 30);
+        Pig readyPig = sturdyPig(helper, new BlockPos(1, 1, 1));
+        float readyDamage = realStrike(player, readyPig);
+        double readyPush = readyPig.getDeltaMovement().horizontalDistance();
+        log.append(holdFor(player, 0)).append(' ');
+        Pig plainPig = sturdyPig(helper, new BlockPos(2, 1, 1));
+        float plainDamage = realStrike(player, plainPig);
+        double plainPush = plainPig.getDeltaMovement().horizontalDistance();
+        float bonus = 2 * level * firstTool.getMultiplier(slimeknights.tconstruct.library.tools.stat.ToolStats.ATTACK_DAMAGE);
+        boolean hitOk = Math.abs(readyDamage - plainDamage - bonus) < 1e-3 && Math.abs(plainPush - 0.4) < 1e-3 && Math.abs(readyPush - 0.6) < 1e-3;
+        // 弩：没装填不计时；装填后 30 刻就绪，同一刻射出的两支箭都带加成，之后的箭没有
+        Item crossbowItem = TinkerTools.crossbow.get();
+        ItemStack crossbow = ToolStack.createTool(crossbowItem, ((IModifiable) crossbowItem).getToolDefinition(),
+                MaterialNBT.of(MaterialVariant.of((MaterialVariantId) TFMaterialIds.JADEITE), MaterialVariant.of((MaterialVariantId) MaterialIds.wood),
+                        MaterialVariant.of((MaterialVariantId) MaterialIds.string))).createStack();
+        holdMainHand(player, crossbow);
+        log.append(holdFor(player, 30)).append(' ');
+        ToolStack.from(crossbow).getPersistentData().put(slimeknights.tconstruct.library.tools.item.ranged.ModifiableCrossbowItem.KEY_CROSSBOW_AMMO,
+                new ItemStack(net.minecraft.world.item.Items.ARROW).save(new net.minecraft.nbt.CompoundTag()));
+        log.append(holdFor(player, 30)).append(' ');
+        ToolStack crossbowTool = ToolStack.from(crossbow);
+        ModifierEntry entry = crossbowTool.getModifier(TFModifiers.CONCEALED_EDGE.getId());
+        var edge = TFModifiers.CONCEALED_EDGE.get();
+        var key = com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.ARROW_BONUS;
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), player);
+        var data = new slimeknights.tconstruct.library.tools.nbt.ModDataNBT();
+        var data2 = new slimeknights.tconstruct.library.tools.nbt.ModDataNBT();
+        var data3 = new slimeknights.tconstruct.library.tools.nbt.ModDataNBT();
+        edge.onProjectileLaunch(crossbowTool, entry, player, arrow, arrow, data, true);
+        edge.onProjectileLaunch(crossbowTool, entry, player, arrow, arrow, data2, false);
+        log.append(holdFor(player, 0)).append(' ');
+        helper.runAfterDelay(1, () -> edge.onProjectileLaunch(crossbowTool, entry, player, arrow, arrow, data3, true));
+        Pig shot = helper.spawn(EntityType.PIG, new BlockPos(3, 1, 1));
+        double baseBefore = arrow.getBaseDamage();
+        edge.onProjectileHitEntity(slimeknights.tconstruct.library.tools.nbt.ModifierNBT.EMPTY, data, entry, arrow, new net.minecraft.world.phys.EntityHitResult(shot), player, shot);
+        double added = (arrow.getBaseDamage() - baseBefore) * Math.max(arrow.getDeltaMovement().length(), 0.1);
+        float knock = com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.knockbackBonus(shot);
+        float knockAgain = com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.knockbackBonus(shot);
+        boolean arrowOk = data2.getFloat(key) == 2 * entry.getLevel() && !data.contains(key) && Math.abs(added - 2 * entry.getLevel()) < 1e-4 && knock == 0.2f && knockAgain == 0;
+        // 外观阶段：蓄势 1~10、闪光 11~18、保持 19
+        int[] stages = {com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.NOT_HOLDING, 50),
+                com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(100, 100),
+                com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(100, 129),
+                com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(100, 130),
+                com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(100, 137),
+                com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(100, 138),
+                com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.displayStage(100, 5000)};
+        boolean stagesOk = java.util.Arrays.equals(stages, new int[] {0, 1, 10, 11, 18, 19, 19});
+        helper.runAfterDelay(2, () -> {
+            String expected = "29- 30R 1- 30R 0- 0- 0- 30R 0- ";
+            boolean ok = level == 1 && entry.getLevel() == 1 && expected.contentEquals(log) && marked && moved && swungClear && hitOk && arrowOk && stagesOk
+                    && !data3.contains(key);
+            report(helper, ok ? null : "concealed edge levels " + level + "/" + entry.getLevel() + ": got \"" + log + "\", expected \"" + expected + "\""
+                    + ", marked " + marked + ", moved " + moved + ", swing cleared " + swungClear
+                    + String.format(", damage %.3f vs %.3f (bonus %.3f), push %.4f vs %.4f", readyDamage, plainDamage, bonus, readyPush, plainPush)
+                    + ", arrow bonus " + data2.getFloat(key) + "/" + data.contains(key) + "/" + added + ", knockback " + knock + "/" + knockAgain
+                    + ", late arrow " + data3.contains(key) + ", stages " + java.util.Arrays.toString(stages));
+        });
+    }
+
+    /** 100 点生命的猪（伤害对比时不会被打死） */
+    private static Pig sturdyPig(GameTestHelper helper, BlockPos pos)
+    {
+        Pig pig = helper.spawn(EntityType.PIG, pos);
+        java.util.Objects.requireNonNull(pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)).setBaseValue(100);
+        pig.setHealth(100);
+        return pig;
+    }
+
+    /** 模拟 ticks 个玩家 tick 结束，返回 "已持握刻数" + "R"（就绪）或 "-" */
+    private static String holdFor(net.minecraft.world.entity.player.Player player, int ticks)
+    {
+        for (int i = 0; i < ticks; i++)
+        {
+            com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.onPlayerTickEnd(player);
+        }
+        return com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.holdTicks(player)
+                + (com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier.isReady(player) ? "R" : "-");
     }
 
     /** 模拟玩家不会 tick，换主手物品时手动换上物品的属性修饰（攻击力、攻速） */

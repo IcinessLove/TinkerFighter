@@ -1,0 +1,28 @@
+{
+  "perStat": {
+    "tconstruct:grip": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:concealed_edge"
+      }
+    ],
+    "tconstruct:handle": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:concealed_edge"
+      }
+    ],
+    "tconstruct:head": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:concealed_edge"
+      }
+    ],
+    "tconstruct:limb": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:concealed_edge"
+      }
+    ]
+  }
+}

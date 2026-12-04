@@ -45,6 +45,7 @@ public class TFItemModelProvider extends ItemModelProvider
             generated(item.get(), new ResourceLocation(MOD, "item/" + name(item.get())));
         }
         generated(TFItems.CARBORUNDUM.get(), new ResourceLocation(MOD, "item/generator/gem_" + MOD + "_carborundum"));
+        generated(TFItems.ICE_JADE.get(), new ResourceLocation(MOD, "item/generator/gem_" + MOD + "_ice_jade"));
         for (var inscription : com.diacletia.tinkerfighter.library.Inscription.values())
         {
             generated(TFItems.INSCRIBED_SAND_CASTS.get(inscription).get(), new ResourceLocation(MOD, "item/inscribed_sand_cast_" + inscription.getName()));

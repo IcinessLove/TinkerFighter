@@ -49,6 +49,8 @@ public class TFMaterialRenderInfoProvider extends AbstractMaterialRenderInfoProv
         buildRenderInfo(GLUED_WOOD).color(0xD0B062).fallbacks("wood", "stick");
         buildRenderInfo(FERN_BUNDLE).color(0x6FA83E).fallbacks("vine", "wood");
         buildRenderInfo(RESIN_WOOD).color(0xB06A2B).fallbacks("wood", "stick");
+        buildRenderInfo(ICE_JADE).color(0x7CC9BA).fallbacks("crystal", "metal");
+        buildRenderInfo(INDUCED_WOOD).color(0xBA8669).fallbacks("wood", "stick");
     }
 
     @Override

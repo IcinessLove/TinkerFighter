@@ -3,10 +3,13 @@ package com.diacletia.tinkerfighter.registry;
 import com.diacletia.tinkerfighter.content.modifier.AdamantModifier;
 import com.diacletia.tinkerfighter.content.modifier.BackstepModifier;
 import com.diacletia.tinkerfighter.content.modifier.BrittleModifier;
+import com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier;
 import com.diacletia.tinkerfighter.content.modifier.CuredModifier;
 import com.diacletia.tinkerfighter.content.modifier.CutStringModifier;
 import com.diacletia.tinkerfighter.content.modifier.EffortlessModifier;
+import com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier;
 import com.diacletia.tinkerfighter.content.modifier.InscriptionTraits;
+import com.diacletia.tinkerfighter.content.modifier.MatchmakerModifier;
 import com.diacletia.tinkerfighter.content.modifier.MonolithicModifier;
 import com.diacletia.tinkerfighter.content.modifier.SteadyGripModifier;
 import com.diacletia.tinkerfighter.content.modifier.StillFrameModifier;
@@ -124,6 +127,15 @@ public final class TFModifiers
     public static final StaticModifier<InscriptionTraits.Bestiary> BESTIARY = MODIFIERS.register("bestiary", InscriptionTraits.Bestiary::new);
     /** 拓荒（探索铭文）：在少有人活动的区块里移速、挖速、物理吸血更高 */
     public static final StaticModifier<InscriptionTraits.Pioneer> PIONEER = MODIFIERS.register("pioneer", InscriptionTraits.Pioneer::new);
+
+    /* 硬玉、冰玉、诱导木（第五期） */
+
+    /** 藏锋（匠魂硬玉·头部 / 手柄 / 弓臂 / 弓把）：满蓄力后持握 1.5 秒，下一击 +2 × mdl 条件伤害、+0.20 水平击退 */
+    public static final StaticModifier<ConcealedEdgeModifier> CONCEALED_EDGE = MODIFIERS.register("concealed_edge", ConcealedEdgeModifier::new);
+    /** 凝裂（冰玉）：命中留冰纹，冰纹发亮期间再命中击碎，这一击物理伤害 +20% × mdl */
+    public static final StaticModifier<FrostCrackModifier> FROST_CRACK = MODIFIERS.register("frost_crack", FrostCrackModifier::new);
+    /** 催情（诱导木·头部）：满蓄力命中动物，剩余繁殖冷却 × 0.5^mdl */
+    public static final StaticModifier<MatchmakerModifier> MATCHMAKER = MODIFIERS.register("matchmaker", MatchmakerModifier::new);
 
     private TFModifiers() {}
 

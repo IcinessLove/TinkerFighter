@@ -1,0 +1,31 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 0,
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/dagger/blade"
+        },
+        {
+          "index": 1,
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/dagger/crossguard"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 0,
+          "inscribed": true,
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/dagger/blade"
+        },
+        {
+          "index": 1,
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/dagger/crossguard"
+        }
+      ]
+    }
+  }
+}

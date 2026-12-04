@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-04T13:09:07.111361	Item Models: tinkerfighter
+// 1.20.1	2026-12-04T16:41:55.5812423	Item Models: tinkerfighter
 a3a2e41ba53a2df32f0925f52ff44fd187c529af assets/tinkerfighter/models/item/acacia_gum_bucket.json
 c6735bf1552502845fce3cfccb5020f50278a5d5 assets/tinkerfighter/models/item/carborundum.json
 74970b45882b6f86758f8ce9c279f999a5b5d31a assets/tinkerfighter/models/item/clay_coated_steel_ingot.json
@@ -13,6 +13,7 @@ a58329b311ad946a64265f475ae2965ce4bed62b assets/tinkerfighter/models/item/high_s
 eef1f1fca19d50688333b36a5c79d45f0558938d assets/tinkerfighter/models/item/high_speed_steel_nugget.json
 3d767702a7807ff00d65d7d5d77a12e7e4790ce7 assets/tinkerfighter/models/item/high_speed_steel_precursor_ingot.json
 94620e326a8de0eb02fddce3013790b723adbcbc assets/tinkerfighter/models/item/hot_item.json
+972817dd6ed05012d83048c28df6b37bf99013fe assets/tinkerfighter/models/item/ice_jade.json
 b29d0acb573470c1344f7263b34e52f0b5be0c1c assets/tinkerfighter/models/item/ichor_grass_rope.json
 3c67f92b6331031da1d41df21b27b77594252fcf assets/tinkerfighter/models/item/inscribed_bronze_ingot_creature.json
 22a0699d58f5f0deeef368b8d5b240b6e35b1cee assets/tinkerfighter/models/item/inscribed_bronze_ingot_emotion.json

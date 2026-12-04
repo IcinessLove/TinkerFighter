@@ -7,7 +7,10 @@ import slimeknights.tconstruct.library.data.material.AbstractMaterialDataProvide
 import slimeknights.tconstruct.library.data.material.AbstractMaterialTraitDataProvider;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
+import slimeknights.tconstruct.tools.stats.GripMaterialStats;
 import slimeknights.tconstruct.tools.stats.HandleMaterialStats;
+import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
+import slimeknights.tconstruct.tools.stats.LimbMaterialStats;
 import slimeknights.tconstruct.tools.stats.RepairStats;
 import slimeknights.tconstruct.tools.stats.SlimeStats;
 import slimeknights.tconstruct.tools.stats.StatlessMaterialStats;
@@ -66,6 +69,15 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addDefaultTraits(GLUED_WOOD, TFModifiers.MONOLITHIC);
         addDefaultTraits(FERN_BUNDLE, TFModifiers.EFFORTLESS);
         addDefaultTraits(RESIN_WOOD, TFModifiers.STEADY_GRIP);
+
+        // 硬玉（匠魂材料）：头部、手柄、弓臂、弓把由贪婪换成藏锋；生成到 data/tconstruct/…/traits/jadeite.json，
+        // 只写 perStat，和匠魂的 default（贪婪）合并，黏液肋架仍是贪婪
+        addTraits(JADEITE, HeadMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
+        addTraits(JADEITE, HandleMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
+        addTraits(JADEITE, LimbMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
+        addTraits(JADEITE, GripMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
+        addDefaultTraits(ICE_JADE, TFModifiers.FROST_CRACK);
+        addDefaultTraits(INDUCED_WOOD, TFModifiers.MATCHMAKER);
 
         // 铭文青铜：每类铭文替换青铜原有的词条
         addDefaultTraits(Inscription.PRODUCTION.material(), TFModifiers.SUCCESSION);

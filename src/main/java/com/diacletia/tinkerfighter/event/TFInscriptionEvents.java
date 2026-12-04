@@ -2,6 +2,7 @@ package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.modifier.InscriptionTraits;
+import com.diacletia.tinkerfighter.library.InscriptionGlow;
 import com.diacletia.tinkerfighter.library.TFUtil;
 import com.diacletia.tinkerfighter.registry.TFModifiers;
 import com.diacletia.tinkerfighter.world.ChunkActivityData;
@@ -64,6 +65,8 @@ public final class TFInscriptionEvents
                 ChunkActivityData.get(player.serverLevel()).add(player.chunkPosition(), 20);
             }
             updateModifiers(player);
+            InscriptionGlow.updateDisplay(player, holders,
+                    InscriptionGlow.toStep(InscriptionTraits.Pioneer.coefficient(ChunkActivityData.activity(player))));
         }
     }
 

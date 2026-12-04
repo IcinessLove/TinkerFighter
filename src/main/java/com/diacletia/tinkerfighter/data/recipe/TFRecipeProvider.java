@@ -321,6 +321,22 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
 
         materialRecipe(consumer, GLUED_WOOD, Ingredient.of(TFItems.GLUED_PLANKS), 1, 1, folder + "glued_wood");
         materialRecipe(consumer, RESIN_WOOD, Ingredient.of(TFItems.RESIN_PLANKS), 1, 1, folder + "resin_wood");
+
+        // 冰玉：铸造盆里放 1 块普通冰（消耗），浇 100mB 熔融绿宝石，冷却 68 刻
+        ItemCastingRecipeBuilder.basinRecipe(TFItems.ICE_JADE)
+                .setFluid(TinkerFluids.moltenEmerald.getLocalTag(), FluidValues.GEM)
+                .setCoolingTime(68)
+                .setCast(Items.ICE, true)
+                .save(consumer, location("smeltery/casting/ice_jade"));
+        materialRecipe(consumer, ICE_JADE, Ingredient.of(TFItems.ICE_JADE), 1, 1, folder + "ice_jade");
+        // 诱导木：铸造盆里放 1 块木板（消耗），浇 1000mB 蘑菇汤；冷却时间按匠魂的公式由蘑菇汤的温度和用量算出
+        ItemCastingRecipeBuilder.basinRecipe(TFItems.INDUCED_PLANKS)
+                .setFluidAndTime(TinkerFluids.mushroomStew, 1000)
+                .setCast(ItemTags.PLANKS, true)
+                .save(consumer, location("smeltery/casting/induced_planks"));
+        materialRecipe(consumer, INDUCED_WOOD, Ingredient.of(TFItems.INDUCED_PLANKS), 1, 1, folder + "induced_wood");
+        // 木质部件直接浇：浇铸台上放木头部件，每份材料浇 1000mB 蘑菇汤（和木板同比例），冷却同样按匠魂公式；诱导木只有头部，所以只有头部部件能浇
+        materialComposite(consumer, MaterialIds.wood, INDUCED_WOOD, TinkerFluids.mushroomStew, 1000, folder);
         materialRecipe(consumer, FERN_BUNDLE, Ingredient.of(TFItems.FERN_BUNDLE), 1, 1, folder + "fern_bundle");
         MaterialFluidRecipeBuilder.material(AMBER)
                 .setFluid(TFFluids.PINE_RESIN.getLocalTag(), FluidValues.SLIMEBALL)

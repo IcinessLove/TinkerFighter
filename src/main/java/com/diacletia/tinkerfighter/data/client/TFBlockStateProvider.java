@@ -41,6 +41,7 @@ public class TFBlockStateProvider extends BlockStateProvider
         planks(TFItems.SOULWOOD_PLANKS.get(), "soulwood");
         planks(TFItems.GLUED_PLANKS.get(), "glued_wood");
         planks(TFItems.RESIN_PLANKS.get(), "resin_wood");
+        planks(TFItems.INDUCED_PLANKS.get(), "induced_wood");
 
         // 矿床：金属块、矿石（砂岩矿石按砂岩的顶 / 侧 / 底面）
         storage(TFOres.TIN.get(), "tin");

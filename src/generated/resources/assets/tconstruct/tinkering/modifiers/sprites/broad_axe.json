@@ -1,0 +1,56 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/large/handle",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/handle"
+        },
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/large/blade",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/blade"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/large/back",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/back"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/large/binding",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/broad_axe/binding"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/large/handle",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/handle"
+        },
+        {
+          "index": 0,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/large/blade",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/blade"
+        },
+        {
+          "index": 2,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/large/back",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/back"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/large/binding",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/broad_axe/binding"
+        }
+      ]
+    }
+  }
+}

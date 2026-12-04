@@ -68,6 +68,25 @@ public final class InscriptionTraits
             return record.isEmpty() ? List.of() : Arrays.asList(record.split(","));
         }
 
+        /** 已记录的种数（不拆字符串，渲染时每帧都要算） */
+        public static int count(IToolStackView tool)
+        {
+            String record = tool.getPersistentData().getString(RECORD);
+            if (record.isEmpty())
+            {
+                return 0;
+            }
+            int count = 1;
+            for (int i = 0; i < record.length(); i++)
+            {
+                if (record.charAt(i) == ',')
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         public static float bonus(IToolStackView tool, int level)
         {
             return 0.01f * Math.min(recorded(tool).size(), 12 * level);

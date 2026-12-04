@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "tinkerfighter:induced_planks"
+  },
+  "material": "tinkerfighter:induced_wood",
+  "needed": 1,
+  "value": 1
+}

@@ -57,6 +57,10 @@ public final class TFMaterialIds
     public static final MaterialId FERN_BUNDLE = id("fern_bundle");
     /** 浸脂木 I：松脂浇木板 / 木质手柄、弓把，手柄、弓把 */
     public static final MaterialId RESIN_WOOD = id("resin_wood");
+    /** 诱导木 I：木板浇 1000mB 蘑菇汤，只有头部 */
+    public static final MaterialId INDUCED_WOOD = id("induced_wood");
+    /** 冰玉 III：铸造盆里的普通冰浇 100mB 熔融绿宝石，头部、手柄、弓臂、弓把 */
+    public static final MaterialId ICE_JADE = id("ice_jade");
 
     /** 硬玉：匠魂 3.12 自带的材料（原本只用于黏液骨架），本模组追加头部 / 手柄 / 弓臂 / 弓把属性 */
     public static final MaterialId JADEITE = new MaterialId("tconstruct", "jadeite");

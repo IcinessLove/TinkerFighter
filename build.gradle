@@ -36,6 +36,12 @@ minecraft {
 
         client {
             property 'forge.enabledGameTestNamespaces', mod_id
+            // 铭文红光预览：./gradlew runClient -PglowPreview=<目录>（整个客户端在这个目录里运行，不碰 run/ 的存档和设置；
+            // 自动建临时世界、渲染一组工具、截几张图后退出，见 GlowPreview）
+            if (project.hasProperty('glowPreview')) {
+                workingDirectory project.file(project.property('glowPreview'))
+                property 'tinkerfighter.glowPreview', project.file(project.property('glowPreview')).absolutePath
+            }
         }
 
         server {

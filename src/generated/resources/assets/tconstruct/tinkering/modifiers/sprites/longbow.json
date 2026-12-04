@@ -1,0 +1,44 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/longbow/large/limb_bottom",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/longbow/limb_bottom"
+        },
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/longbow/large/limb_top",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/longbow/limb_top"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/longbow/large/grip",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/longbow/grip"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/longbow/large/limb_bottom",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/longbow/limb_bottom"
+        },
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/longbow/large/limb_top",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/longbow/limb_top"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/longbow/large/grip",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/longbow/grip"
+        }
+      ]
+    }
+  }
+}

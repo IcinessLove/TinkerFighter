@@ -1,5 +1,6 @@
-// 1.20.1	2026-12-04T13:09:07.1088519	TinkerFighter Material Traits
+// 1.20.1	2026-12-04T16:41:55.5791219	TinkerFighter Material Traits
 86b0ab36ac6acfa7bbdfcd9fa68fee95cdb97915 data/tconstruct/tinkering/materials/traits/cheese.json
+f123932c49f4522f99ef8bc6974962ff351d7fce data/tconstruct/tinkering/materials/traits/jadeite.json
 236a282038cd7f989f4697fd42b495b312ff7410 data/tinkerfighter/tinkering/materials/traits/amber.json
 5896820bd45599572d042fd9a04e0694361426f5 data/tinkerfighter/tinkering/materials/traits/black_steel.json
 011ecffc7f571f0f3f18b58acec7226ce17c123e data/tinkerfighter/tinkering/materials/traits/carborundum.json
@@ -11,7 +12,9 @@ ad7d2b84b905c72898463e4898470bbeec487bcb data/tinkerfighter/tinkering/materials/
 51791383c1d1cc06b94326eb1f0c970098cf207b data/tinkerfighter/tinkering/materials/traits/glued_wood.json
 7cd5dc82f721c238ecf4d0636153741f4a16f7a6 data/tinkerfighter/tinkering/materials/traits/high_carbon_steel.json
 d958301053000d36479f0d904a462de1d1e19ba7 data/tinkerfighter/tinkering/materials/traits/high_speed_steel.json
+7217d1ce1004919d24f07e295699eb228d827d42 data/tinkerfighter/tinkering/materials/traits/ice_jade.json
 6524fb5fa1664f1aa4677a35a4477e61954c91fe data/tinkerfighter/tinkering/materials/traits/ichor_grass_rope.json
+f7dc033f3e85474374494c44321ef8fb86b0253e data/tinkerfighter/tinkering/materials/traits/induced_wood.json
 8b2e2c950428ba669573f0c6e5a5c605f716b9f9 data/tinkerfighter/tinkering/materials/traits/inscribed_bronze_creature.json
 ee048ef2d3ef24cce94821dac5aba095e8596315 data/tinkerfighter/tinkering/materials/traits/inscribed_bronze_emotion.json
 e6f9f77e250257a22aa87dbc7d9ae6e1699a73a6 data/tinkerfighter/tinkering/materials/traits/inscribed_bronze_exploration.json

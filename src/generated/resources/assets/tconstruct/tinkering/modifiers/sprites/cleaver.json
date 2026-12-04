@@ -1,0 +1,56 @@
+{
+  "constant": {
+    "tinkerfighter:concealed_edge": {
+      "type": "tinkerfighter:concealed_edge",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/cleaver/large/handle",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/cleaver/handle"
+        },
+        {
+          "index": 0,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/cleaver/large/head",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/cleaver/head"
+        },
+        {
+          "index": 3,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/cleaver/large/shield",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/cleaver/shield"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/edge/tconstruct/tool/cleaver/large/guard",
+          "texture": "tinkerfighter:item/edge/tconstruct/tool/cleaver/guard"
+        }
+      ]
+    },
+    "tinkerfighter:inscription_glow": {
+      "type": "tinkerfighter:inscription_glow",
+      "parts": [
+        {
+          "index": 1,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/cleaver/large/handle",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/cleaver/handle"
+        },
+        {
+          "index": 0,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/cleaver/large/head",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/cleaver/head"
+        },
+        {
+          "index": 3,
+          "inscribed": true,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/cleaver/large/shield",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/cleaver/shield"
+        },
+        {
+          "index": 2,
+          "large": "tinkerfighter:item/glow/tconstruct/tool/cleaver/large/guard",
+          "texture": "tinkerfighter:item/glow/tconstruct/tool/cleaver/guard"
+        }
+      ]
+    }
+  }
+}

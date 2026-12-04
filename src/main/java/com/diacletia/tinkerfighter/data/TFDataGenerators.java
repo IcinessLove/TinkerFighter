@@ -2,6 +2,9 @@ package com.diacletia.tinkerfighter.data;
 
 import com.diacletia.tinkerfighter.data.client.InscribedBronzeSprites;
 import com.diacletia.tinkerfighter.data.client.InscribedHeadTextureGenerator;
+import com.diacletia.tinkerfighter.data.client.ConcealedEdgeTextureGenerator;
+import com.diacletia.tinkerfighter.data.client.InscriptionGlowMapProvider;
+import com.diacletia.tinkerfighter.data.client.InscriptionGlowTextureGenerator;
 import com.diacletia.tinkerfighter.data.client.TFBlockStateProvider;
 import com.diacletia.tinkerfighter.data.client.TFFluidTextureProvider;
 import com.diacletia.tinkerfighter.data.client.TFItemModelProvider;
@@ -66,6 +69,10 @@ public final class TFDataGenerators
         // 铭文青铜：手柄等部件照常生成，头部和锭生成后刻上铭文
         generator.addProvider(client, new MaterialPartTextureGenerator(packOutput, existingFileHelper, new TinkerPartSpriteProvider(), InscribedBronzeSprites.BODY));
         generator.addProvider(client, new InscribedHeadTextureGenerator(packOutput, existingFileHelper, new TinkerPartSpriteProvider(), InscribedBronzeSprites.HEAD));
+        // 铭文青铜的红光：闪烁的蒙版贴图 + 各工具模型的常驻发光层
+        generator.addProvider(client, new InscriptionGlowTextureGenerator(packOutput, existingFileHelper, new TinkerPartSpriteProvider()));
+        generator.addProvider(client, new InscriptionGlowMapProvider(packOutput, new TinkerPartSpriteProvider()));
+        generator.addProvider(client, new ConcealedEdgeTextureGenerator(packOutput, existingFileHelper, new TinkerPartSpriteProvider()));
         generator.addProvider(client, new TFFluidTextureProvider(packOutput));
         generator.addProvider(client, new TFBlockStateProvider(packOutput, existingFileHelper));
         generator.addProvider(client, new TFItemModelProvider(packOutput, existingFileHelper));

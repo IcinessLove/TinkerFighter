@@ -76,6 +76,13 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         buildMaterial(JADEITE).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, LimbMaterialStats.ID, GripMaterialStats.ID)
                 .fallbacks("crystal", "metal")
                 .colorMapper(palette(0xFF009529, 0xFF00AA2C, 0xFF17DD62, 0xFF41F384, 0xFF82F6AD, 0xFFDBFFEB));
+        // 冰玉：结着霜的浅青绿，高光近白；同时生成冰玉物品贴图（宝石形）
+        buildMaterial(ICE_JADE).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, LimbMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.GEM)
+                .fallbacks("crystal", "metal")
+                .colorMapper(palette(0xFF1C4A45, 0xFF2A675F, 0xFF3D8A80, 0xFF5DAEA2, 0xFF8FD3C7, 0xFFE0FAF4));
+        // 诱导木：吸饱蘑菇汤的红褐色木头，同时生成诱导木板方块贴图
+        buildMaterial(INDUCED_WOOD).statType(HeadMaterialStats.ID, TFPartSpriteProvider.PLANKS).fallbacks("wood", "stick")
+                .colorMapper(palette(0xFF36211A, 0xFF563629, 0xFF774D39, 0xFF98674E, 0xFFBA8669, 0xFFE0B596));
         // 黑钢：灰蓝黑
         // 粘稠灵魂：浑浊的灵魂褐色
         buildMaterial(VISCOUS_SOUL).slime().fallbacks("slime")

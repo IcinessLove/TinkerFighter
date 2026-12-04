@@ -107,6 +107,16 @@ public class InscribedBronzeSprites extends AbstractMaterialSpriteProvider
     /** 在不透明区域里找离重心最近、能完整放下图案的位置，把刻纹像素压暗 */
     public static void stamp(NativeImage image, Inscription inscription)
     {
+        for (int[] pixel : glyphPixels(image, inscription))
+        {
+            image.setPixelRGBA(pixel[0], pixel[1], darken(image.getPixelRGBA(pixel[0], pixel[1])));
+        }
+    }
+
+    /** 刻纹落在哪些像素上（{@link #stamp} 和红光蒙版共用，位置完全一致） */
+    public static java.util.List<int[]> glyphPixels(NativeImage image, Inscription inscription)
+    {
+        java.util.List<int[]> result = new java.util.ArrayList<>();
         int width = image.getWidth();
         int height = image.getHeight();
         double cx = 0;
@@ -126,7 +136,7 @@ public class InscribedBronzeSprites extends AbstractMaterialSpriteProvider
         }
         if (count == 0)
         {
-            return;
+            return result;
         }
         cx /= count;
         cy /= count;
@@ -177,21 +187,22 @@ public class InscribedBronzeSprites extends AbstractMaterialSpriteProvider
                     {
                         if (glyph[y].charAt(x) == '1')
                         {
-                            image.setPixelRGBA(bestX + x, bestY + y, darken(image.getPixelRGBA(bestX + x, bestY + y)));
+                            result.add(new int[] {bestX + x, bestY + y});
                         }
                     }
                 }
-                return;
+                return result;
             }
         }
-        stampDots(image, inscription, cx, cy, median);
+        dots(image, inscription, cx, cy, median, result);
+        return result;
     }
 
     /**
      * 头部太细、连 3×3 图案都放不下时（镐头、剑刃）：按类别刻 1 ~ 5 个点（生产 1、战争 2、情绪 3、生物 4、探索 5），
      * 从离重心最近的不透明像素开始，点与点之间至少隔一格
      */
-    private static void stampDots(NativeImage image, Inscription inscription, double cx, double cy, double median)
+    private static void dots(NativeImage image, Inscription inscription, double cx, double cy, double median, java.util.List<int[]> result)
     {
         java.util.List<int[]> pixels = new java.util.ArrayList<>();
         for (int y = 0; y < image.getHeight(); y++)
@@ -217,7 +228,7 @@ public class InscribedBronzeSprites extends AbstractMaterialSpriteProvider
             if (dots.stream().allMatch(dot -> Math.max(Math.abs(dot[0] - pixel[0]), Math.abs(dot[1] - pixel[1])) >= 2))
             {
                 dots.add(pixel);
-                image.setPixelRGBA(pixel[0], pixel[1], darken(image.getPixelRGBA(pixel[0], pixel[1])));
+                result.add(pixel);
             }
         }
     }
@@ -238,12 +249,12 @@ public class InscribedBronzeSprites extends AbstractMaterialSpriteProvider
         return true;
     }
 
-    private static boolean opaque(NativeImage image, int x, int y)
+    public static boolean opaque(NativeImage image, int x, int y)
     {
         return (image.getPixelRGBA(x, y) >>> 24) > 0;
     }
 
-    private static double luminance(int abgr)
+    public static double luminance(int abgr)
     {
         return 0.299 * (abgr & 0xFF) + 0.587 * ((abgr >> 8) & 0xFF) + 0.114 * ((abgr >> 16) & 0xFF);
     }

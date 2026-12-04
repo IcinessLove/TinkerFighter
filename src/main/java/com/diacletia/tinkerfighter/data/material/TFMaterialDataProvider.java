@@ -46,6 +46,9 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         addMaterial(GLUED_WOOD, 1, ORDER_GENERAL, true);
         addMaterial(FERN_BUNDLE, 1, ORDER_HARVEST, true);
         addMaterial(RESIN_WOOD, 1, ORDER_GENERAL, true);
+        // 冰玉 III、诱导木 I（第五期）：冰玉、诱导木板在部件制作台使用，1 个 = 1 份
+        addMaterial(ICE_JADE, 3, ORDER_WEAPON, true);
+        addMaterial(INDUCED_WOOD, 1, ORDER_SPECIAL, true);
         // 铭文青铜：五类铭文各一种材料，III 级（同青铜），铭文青铜锭在部件制作台使用，1 锭 = 1 份
         for (Inscription inscription : Inscription.values())
         {
