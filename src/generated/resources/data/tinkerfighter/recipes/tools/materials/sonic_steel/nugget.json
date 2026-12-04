@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "forge:nuggets/sonic_steel"
+  },
+  "material": "tinkerfighter:sonic_steel",
+  "needed": 9,
+  "value": 1
+}

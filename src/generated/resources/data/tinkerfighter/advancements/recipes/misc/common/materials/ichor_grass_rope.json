@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_grass": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tconstruct:blood_slime_tall_grass"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "tinkerfighter:common/materials/ichor_grass_rope"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_grass",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tinkerfighter:common/materials/ichor_grass_rope"
+    ]
+  },
+  "sends_telemetry_event": false
+}

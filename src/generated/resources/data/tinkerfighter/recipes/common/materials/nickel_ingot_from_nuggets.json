@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:nickel_ingot",
+  "key": {
+    "#": {
+      "tag": "forge:nuggets/nickel"
+    },
+    "*": {
+      "item": "tinkerfighter:nickel_nugget"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:nickel_ingot"
+  },
+  "show_notification": true
+}

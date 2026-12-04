@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:xeno_bronze_ingot",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:xeno_bronze_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:xeno_bronze_ingot"
+  }
+}

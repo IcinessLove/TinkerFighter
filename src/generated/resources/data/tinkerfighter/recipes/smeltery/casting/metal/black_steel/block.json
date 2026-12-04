@@ -1,0 +1,17 @@
+{
+  "type": "tconstruct:casting_basin",
+  "conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "forge:storage_blocks/black_steel"
+    }
+  ],
+  "cooling_time": 194,
+  "fluid": {
+    "amount": 810,
+    "tag": "forge:molten_black_steel"
+  },
+  "result": {
+    "tag": "forge:storage_blocks/black_steel"
+  }
+}

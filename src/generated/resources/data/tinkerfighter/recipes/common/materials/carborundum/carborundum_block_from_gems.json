@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:carborundum_block",
+  "key": {
+    "#": {
+      "item": "tinkerfighter:carborundum"
+    }
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:carborundum_block"
+  },
+  "show_notification": true
+}

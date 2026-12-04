@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:zinc_ingot",
+  "key": {
+    "#": {
+      "tag": "forge:nuggets/zinc"
+    },
+    "*": {
+      "item": "tinkerfighter:zinc_nugget"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:zinc_ingot"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,23 @@
+{
+  "type": "tconstruct:melting",
+  "byproducts": [
+    {
+      "amount": 30,
+      "tag": "forge:molten_nickel"
+    }
+  ],
+  "ingredient": [
+    {
+      "item": "tinkerfighter:raw_nickel_laterite"
+    },
+    {
+      "item": "tinkerfighter:nickel_laterite"
+    }
+  ],
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_iron"
+  },
+  "temperature": 950,
+  "time": 70
+}

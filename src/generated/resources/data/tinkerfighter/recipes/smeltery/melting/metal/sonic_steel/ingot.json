@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:ingots/sonic_steel"
+  },
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_sonic_steel"
+  },
+  "temperature": 1000,
+  "time": 66
+}

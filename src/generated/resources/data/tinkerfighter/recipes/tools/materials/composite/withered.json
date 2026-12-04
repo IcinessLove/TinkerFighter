@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 100,
+    "tag": "forge:liquid_wither"
+  },
+  "input": "tconstruct:hepatizon",
+  "output": "tinkerfighter:withered",
+  "temperature": 1300
+}

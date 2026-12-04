@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:zinc_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:zinc_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:zinc_nugget"
+  }
+}

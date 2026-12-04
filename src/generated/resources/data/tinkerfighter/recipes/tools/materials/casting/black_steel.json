@@ -1,0 +1,15 @@
+{
+  "type": "tconstruct:material_fluid",
+  "conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "forge:ingots/black_steel"
+    }
+  ],
+  "fluid": {
+    "amount": 90,
+    "tag": "forge:molten_black_steel"
+  },
+  "output": "tinkerfighter:black_steel",
+  "temperature": 950
+}

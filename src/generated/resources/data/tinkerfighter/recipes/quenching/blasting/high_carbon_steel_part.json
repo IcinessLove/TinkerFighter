@@ -1,0 +1,6 @@
+{
+  "type": "tinkerfighter:blast_heating",
+  "input_material": "tconstruct:pig_iron",
+  "mode": "material",
+  "output_material": "tinkerfighter:high_carbon_steel"
+}

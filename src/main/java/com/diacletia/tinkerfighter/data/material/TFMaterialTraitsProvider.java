@@ -1,0 +1,98 @@
+package com.diacletia.tinkerfighter.data.material;
+
+import com.diacletia.tinkerfighter.library.Inscription;
+import com.diacletia.tinkerfighter.registry.TFModifiers;
+import net.minecraft.data.PackOutput;
+import slimeknights.tconstruct.library.data.material.AbstractMaterialDataProvider;
+import slimeknights.tconstruct.library.data.material.AbstractMaterialTraitDataProvider;
+import slimeknights.tconstruct.tools.data.ModifierIds;
+import slimeknights.tconstruct.tools.data.material.MaterialIds;
+import slimeknights.tconstruct.tools.stats.HandleMaterialStats;
+import slimeknights.tconstruct.tools.stats.RepairStats;
+import slimeknights.tconstruct.tools.stats.SlimeStats;
+import slimeknights.tconstruct.tools.stats.StatlessMaterialStats;
+
+import static com.diacletia.tinkerfighter.library.TFMaterialIds.*;
+import static slimeknights.tconstruct.library.materials.MaterialRegistry.AMMO;
+import static slimeknights.tconstruct.library.materials.MaterialRegistry.ARMOR;
+import static slimeknights.tconstruct.library.materials.MaterialRegistry.MELEE_HARVEST;
+import static slimeknights.tconstruct.library.materials.MaterialRegistry.RANGED;
+
+/** 材料特性：default 作用于所有部件，perStat 覆盖某一类部件 */
+public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
+{
+    public TFMaterialTraitsProvider(PackOutput packOutput, AbstractMaterialDataProvider materials)
+    {
+        super(packOutput, materials);
+    }
+
+    @Override
+    protected void addMaterialTraits()
+    {
+        addTraits(LIQUID_WITHER, SlimeStats.ID, TFModifiers.WITHER_HEART);
+
+        addDefaultTraits(WITHERED, TFModifiers.LIONHEART);
+
+        addTraits(XENO_BRONZE, MELEE_HARVEST, TFModifiers.HEX_BLADE);
+        addTraits(XENO_BRONZE, RANGED, TFModifiers.HEX_BLADE);
+        addTraits(XENO_BRONZE, ARMOR, TFModifiers.HEX_WARD);
+
+        addTraits(CARBORUNDUM, MELEE_HARVEST, TFModifiers.GROOVE);
+        addTraits(CARBORUNDUM, ARMOR, TFModifiers.ADAMANT);
+        addTraits(CARBORUNDUM, AMMO, TFModifiers.NOTCH);
+
+        addDefaultTraits(CLAY_COATED_STEEL, TFModifiers.HARDENING);
+
+        addDefaultTraits(HIGH_CARBON_STEEL, TFModifiers.BRITTLE);
+
+        addTraits(HIGH_SPEED_STEEL, MELEE_HARVEST, TFModifiers.SWIFT_EDGE);
+        addTraits(HIGH_SPEED_STEEL, ARMOR, TFModifiers.SPEED_VIBRATION);
+
+        addTraits(JIZHU, MELEE_HARVEST, TFModifiers.RESILIENT);
+        addTraits(JIZHU, RANGED, TFModifiers.RESILIENT);
+        addTraits(JIZHU, StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.RECOIL);
+        addTraits(JIZHU, AMMO, TFModifiers.RESILIENT);
+
+        addDefaultTraits(SONIC_STEEL, TFModifiers.RESONANCE);
+
+        // 黑钢：近战/远程为斩杀，护甲沿用匠魂铁的弹射物保护
+        addDefaultTraits(BLACK_STEEL, TFModifiers.EXECUTE);
+        addTraits(BLACK_STEEL, ARMOR, ModifierIds.projectileProtection);
+
+        addTraits(VISCOUS_SOUL, SlimeStats.ID, TFModifiers.MEMORY);
+
+        // 树脂、树胶材料：胶合木只有一体成型，不继承普通木材的词条
+        addTraits(AMBER, SlimeStats.ID, TFModifiers.STILL_FRAME);
+        addDefaultTraits(GLUED_WOOD, TFModifiers.MONOLITHIC);
+        addDefaultTraits(FERN_BUNDLE, TFModifiers.EFFORTLESS);
+        addDefaultTraits(RESIN_WOOD, TFModifiers.STEADY_GRIP);
+
+        // 铭文青铜：每类铭文替换青铜原有的词条
+        addDefaultTraits(Inscription.PRODUCTION.material(), TFModifiers.SUCCESSION);
+        addDefaultTraits(Inscription.WAR.material(), TFModifiers.LINGERING_MIGHT);
+        addDefaultTraits(Inscription.EMOTION.material(), TFModifiers.CHORUS);
+        addDefaultTraits(Inscription.CREATURE.material(), TFModifiers.BESTIARY);
+        addDefaultTraits(Inscription.EXPLORATION.material(), TFModifiers.PIONEER);
+
+        // 匠魂的奶酪（弓弦、黏液靴绑带）：生成到 data/tconstruct/…/traits/cheese.json，盖过匠魂的 default，
+        // 把匠魂的开胃换成本模组的开胃（食用时随机移除的效果里多了几个武器冷却）
+        addDefaultTraits(MaterialIds.cheese, TFModifiers.SAVORY);
+        addTraits(CHAIN, StatlessMaterialStats.BINDING.getIdentifier(), TFModifiers.CUT_STRING);
+        addTraits(CHAIN, RepairStats.LACES.getId(), TFModifiers.GODSPEED);
+        addTraits(SOULWOOD, StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.LEVERAGE);
+        addTraits(SOULWOOD, HandleMaterialStats.ID, TFModifiers.FOLLOW_THROUGH);
+
+        // 黏液靴绑带
+        addTraits(EARTH_GRASS_ROPE, RepairStats.LACES.getId(), TFModifiers.EARTH_STRIDE);
+        addTraits(SKY_GRASS_ROPE, RepairStats.LACES.getId(), TFModifiers.MOONWALK);
+        addTraits(ICHOR_GRASS_ROPE, RepairStats.LACES.getId(), TFModifiers.BACKSTEP);
+        addTraits(ENDER_GRASS_ROPE, RepairStats.LACES.getId(), TFModifiers.SHADOW_STEP);
+        addTraits(WHEAT, RepairStats.LACES.getId(), TFModifiers.WHEAT_SCENT);
+    }
+
+    @Override
+    public String getName()
+    {
+        return "TinkerFighter Material Traits";
+    }
+}

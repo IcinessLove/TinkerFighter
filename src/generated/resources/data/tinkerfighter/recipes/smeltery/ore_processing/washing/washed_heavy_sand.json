@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": {
+    "item": "tinkerfighter:tin_heavy_sand"
+  },
+  "cast_consumed": true,
+  "cooling_time": 60,
+  "fluid": {
+    "amount": 250,
+    "fluid": "minecraft:water"
+  },
+  "result": "tinkerfighter:washed_heavy_sand"
+}

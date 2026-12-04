@@ -1,0 +1,11 @@
+{
+  "color": "FFE3CB6E",
+  "flowing": "tconstruct:fluid/liquid/flowing",
+  "fog": {
+    "calculate_color": true,
+    "end": 4.0,
+    "shape": "sphere",
+    "start": 0.25
+  },
+  "still": "tconstruct:fluid/liquid/still"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "item": "tinkerfighter:lead_concentrate"
+  },
+  "result": {
+    "amount": 30,
+    "tag": "forge:molten_lead"
+  },
+  "temperature": 330,
+  "time": 30
+}

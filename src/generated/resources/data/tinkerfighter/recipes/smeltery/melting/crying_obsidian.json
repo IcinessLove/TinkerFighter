@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "item": "minecraft:crying_obsidian"
+  },
+  "result": {
+    "amount": 1000,
+    "tag": "forge:molten_crying_obsidian"
+  },
+  "temperature": 1450,
+  "time": 79
+}

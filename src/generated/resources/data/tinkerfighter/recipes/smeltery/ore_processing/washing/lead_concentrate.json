@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": {
+    "item": "tinkerfighter:raw_lead_zinc"
+  },
+  "cast_consumed": true,
+  "cooling_time": 100,
+  "fluid": {
+    "amount": 250,
+    "fluid": "minecraft:water"
+  },
+  "result": "tinkerfighter:lead_concentrate"
+}

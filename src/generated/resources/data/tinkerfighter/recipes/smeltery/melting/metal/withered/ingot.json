@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:ingots/withered"
+  },
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_withered"
+  },
+  "temperature": 1500,
+  "time": 80
+}

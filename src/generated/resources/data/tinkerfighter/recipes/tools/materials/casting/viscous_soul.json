@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 250,
+    "tag": "tinkerfighter:viscous_soul"
+  },
+  "output": "tinkerfighter:viscous_soul",
+  "temperature": 700
+}

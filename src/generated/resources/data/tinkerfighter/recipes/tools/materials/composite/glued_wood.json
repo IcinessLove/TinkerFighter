@@ -1,0 +1,11 @@
+{
+  "type": "tinkerfighter:timed_composite_casting",
+  "amount_per_unit": 250,
+  "cooling_time": 1200,
+  "fluid": {
+    "amount": 250,
+    "tag": "tinkerfighter:acacia_gum"
+  },
+  "input": "tconstruct:wood",
+  "output": "tinkerfighter:glued_wood"
+}

@@ -1,0 +1,30 @@
+{
+  "feature": "tinkerfighter:lead_zinc_desert",
+  "placement": [
+    {
+      "type": "tinkerfighter:deposit_count",
+      "deposit": "lead_zinc"
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": {
+        "type": "minecraft:uniform",
+        "value": {
+          "min_inclusive": -9,
+          "max_inclusive": -4
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

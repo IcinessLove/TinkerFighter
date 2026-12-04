@@ -1,0 +1,22 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 1000,
+      "tag": "tconstruct:liquid_soul"
+    },
+    {
+      "amount": 100,
+      "tag": "tconstruct:venom"
+    },
+    {
+      "amount": 1000,
+      "tag": "tconstruct:seared_stone"
+    }
+  ],
+  "result": {
+    "amount": 1000,
+    "tag": "forge:viscous_soul"
+  },
+  "temperature": 700
+}

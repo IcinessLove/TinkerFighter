@@ -1,0 +1,10 @@
+{
+  "type": "tinkerfighter:blast_heating",
+  "ingredient": {
+    "tag": "forge:ingots/pig_iron"
+  },
+  "mode": "item",
+  "result": {
+    "item": "tinkerfighter:high_carbon_steel_ingot"
+  }
+}

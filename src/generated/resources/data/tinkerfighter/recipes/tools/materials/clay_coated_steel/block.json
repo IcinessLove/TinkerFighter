@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "forge:storage_blocks/clay_coated_steel"
+  },
+  "leftover": {
+    "count": 1,
+    "tag": "forge:ingots/clay_coated_steel"
+  },
+  "material": "tinkerfighter:clay_coated_steel",
+  "needed": 1,
+  "value": 9
+}

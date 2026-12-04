@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tinkerfighter:item/generator/rope_tinkerfighter_sky_grass_rope"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "tinkerfighter:jizhu_block"
+  },
+  "material": "tinkerfighter:jizhu",
+  "needed": 1,
+  "value": 1
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:carborundum",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:carborundum_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:carborundum"
+  }
+}

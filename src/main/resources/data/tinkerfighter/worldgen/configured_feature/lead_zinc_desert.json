@@ -1,0 +1,20 @@
+{
+  "type": "tinkerfighter:deposit",
+  "config": {
+    "deposit": "lead_zinc",
+    "mode": "layer",
+    "max_thickness": 2,
+    "coverage": 0.7,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:sandstone"
+        },
+        "state": {
+          "Name": "tinkerfighter:lead_zinc_sandstone_ore"
+        }
+      }
+    ]
+  }
+}

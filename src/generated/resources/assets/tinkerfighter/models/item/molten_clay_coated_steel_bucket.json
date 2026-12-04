@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket_drip",
+  "fluid": "tinkerfighter:molten_clay_coated_steel",
+  "loader": "forge:fluid_container"
+}

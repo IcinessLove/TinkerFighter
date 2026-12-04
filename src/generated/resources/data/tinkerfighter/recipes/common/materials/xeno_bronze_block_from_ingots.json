@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:xeno_bronze_block",
+  "key": {
+    "#": {
+      "tag": "forge:ingots/xeno_bronze"
+    },
+    "*": {
+      "item": "tinkerfighter:xeno_bronze_ingot"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:xeno_bronze_block"
+  },
+  "show_notification": true
+}

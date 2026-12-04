@@ -1,0 +1,17 @@
+/build/
+/.gradle/
+/run/
+/run-data/
+/run-orestats/
+/out/
+/logs/
+*.iml
+.idea/
+__pycache__/
+*.log
+
+# 不上传：PvP 数据与模拟脚本（README 引用的两张预览图除外）
+/docs/*
+!/docs/texture_preview.png
+!/docs/palette_compare.png
+/tools/

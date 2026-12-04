@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 100,
+    "tag": "forge:ender"
+  },
+  "input": "tconstruct:amethyst_bronze",
+  "output": "tinkerfighter:xeno_bronze",
+  "temperature": 477
+}

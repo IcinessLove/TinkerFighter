@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:clay_coated_steel_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:clay_coated_steel_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:clay_coated_steel_nugget"
+  }
+}

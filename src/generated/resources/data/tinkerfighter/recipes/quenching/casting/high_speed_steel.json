@@ -1,0 +1,12 @@
+{
+  "type": "tinkerfighter:precursor_casting",
+  "amount_per_unit": 250,
+  "display": "tinkerfighter:high_speed_steel#precursor",
+  "fluid": {
+    "amount": 1,
+    "tag": "tconstruct:ichor"
+  },
+  "input": "tconstruct:steel",
+  "output": "tinkerfighter:high_speed_steel",
+  "temperature": 700
+}

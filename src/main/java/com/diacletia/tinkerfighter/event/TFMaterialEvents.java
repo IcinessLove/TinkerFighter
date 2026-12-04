@@ -1,0 +1,68 @@
+package com.diacletia.tinkerfighter.event;
+
+import com.diacletia.tinkerfighter.TinkerFighter;
+import com.diacletia.tinkerfighter.content.modifier.EffortlessModifier;
+import com.diacletia.tinkerfighter.content.modifier.SteadyGripModifier;
+import com.diacletia.tinkerfighter.content.modifier.StillFrameModifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.living.LivingHealEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/**
+ * 树脂、树胶材料的词条：定格（减疗）、省力（退还饥饿消耗）、稳握（减水平击退）。
+ */
+@Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class TFMaterialEvents
+{
+    private TFMaterialEvents() {}
+
+    /** 定格：生命恢复按全身各件相乘减少 */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onHeal(LivingHealEvent event)
+    {
+        if (event.getEntity().level().isClientSide)
+        {
+            return;
+        }
+        float multiplier = StillFrameModifier.healMultiplier(event.getEntity());
+        if (multiplier < 1)
+        {
+            event.setAmount(event.getAmount() * multiplier);
+        }
+    }
+
+    /** 省力：破坏方块前退还一部分挖掘的饥饿消耗 */
+    @SubscribeEvent
+    public static void onBreak(BlockEvent.BreakEvent event)
+    {
+        EffortlessModifier.refund(event.getPlayer(), EffortlessModifier.MINING_EXHAUSTION);
+    }
+
+    /** 省力：近战攻击前退还一部分攻击的饥饿消耗 */
+    @SubscribeEvent
+    public static void onAttack(AttackEntityEvent event)
+    {
+        EffortlessModifier.refund(event.getEntity(), EffortlessModifier.ATTACK_EXHAUSTION);
+    }
+
+    /** 稳握：放在其他击退修正（记忆等）之后，按原版算法重新施加击退，只减水平部分 */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onKnockback(LivingKnockBackEvent event)
+    {
+        if (event.isCanceled() || !(event.getEntity() instanceof Player player) || player.level().isClientSide)
+        {
+            return;
+        }
+        float reduction = SteadyGripModifier.activeReduction(player);
+        if (reduction > 0)
+        {
+            event.setCanceled(true);
+            SteadyGripModifier.applyKnockback(player, event.getStrength(), event.getRatioX(), event.getRatioZ(), reduction);
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "perStat": {
+    "tconstruct:binding": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:cut_string"
+      }
+    ],
+    "tconstruct:laces": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:godspeed"
+      }
+    ]
+  }
+}

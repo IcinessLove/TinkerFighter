@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "forge:ingots/xeno_bronze"
+  },
+  "material": "tinkerfighter:xeno_bronze",
+  "needed": 1,
+  "value": 1
+}

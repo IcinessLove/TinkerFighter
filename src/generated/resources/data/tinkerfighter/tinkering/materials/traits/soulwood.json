@@ -1,0 +1,16 @@
+{
+  "perStat": {
+    "tconstruct:handle": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:follow_through"
+      }
+    ],
+    "tconstruct:shield_core": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:leverage"
+      }
+    ]
+  }
+}

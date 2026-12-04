@@ -1,0 +1,12 @@
+{
+  "type": "tinkerfighter:precursor_casting",
+  "amount_per_unit": 250,
+  "display": "tinkerfighter:clay_coated_steel#unheated",
+  "fluid": {
+    "amount": 1,
+    "tag": "tconstruct:molten_clay"
+  },
+  "input": "tconstruct:iron",
+  "output": "tinkerfighter:clay_coated_steel",
+  "temperature": 450
+}

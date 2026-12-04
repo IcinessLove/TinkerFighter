@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:storage_blocks/sonic_steel"
+  },
+  "result": {
+    "amount": 810,
+    "tag": "forge:molten_sonic_steel"
+  },
+  "temperature": 1000,
+  "time": 199
+}

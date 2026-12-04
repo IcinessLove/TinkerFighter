@@ -1,0 +1,21 @@
+// 1.20.1	2026-12-04T12:57:56.6439646	Tags for minecraft:block mod id tinkerfighter
+724d5ce860c6476fc064a339dac2d3ffe6f32f86 data/forge/tags/blocks/storage_blocks.json
+a0602ffa4159623b5d3576f88e2d2e3cfe92191b data/forge/tags/blocks/storage_blocks/black_steel.json
+e374ded0853a6d7a5e803c87676232643ccc221a data/forge/tags/blocks/storage_blocks/carborundum.json
+0602607e0655e3f961d2f935ec87f745493e0d27 data/forge/tags/blocks/storage_blocks/clay_coated_steel.json
+4425f84cb4ade5c9c30e63c9e45bf4bcfd75b499 data/forge/tags/blocks/storage_blocks/high_carbon_steel.json
+e1583fb3fe70202438e355fba8bc634455e29869 data/forge/tags/blocks/storage_blocks/high_speed_steel.json
+243743447967665c0d72288fc1324ddc05570f04 data/forge/tags/blocks/storage_blocks/lead.json
+5e9def47198284bea1d876097e18c451d31b3da0 data/forge/tags/blocks/storage_blocks/nickel.json
+4d347e1bfabb524072ad4bb71bb4633c05d84278 data/forge/tags/blocks/storage_blocks/sonic_steel.json
+9c8f1b89fc69d120ae3e1620154ead0a6a30c678 data/forge/tags/blocks/storage_blocks/tin.json
+6205e7488879e9254f450f2a0b8ded358c716cdc data/forge/tags/blocks/storage_blocks/withered.json
+e266c8634079614ce7ef657b7b602725a49d5311 data/forge/tags/blocks/storage_blocks/xeno_bronze.json
+6edbd0abc2a71a3fa0c6ead3609f1283d651a9ed data/forge/tags/blocks/storage_blocks/zinc.json
+0f33bccdab0eae2c536c882648d6d1a22229bc39 data/minecraft/tags/blocks/beacon_base_blocks.json
+dde491380508a32a7cb90ac32b3e728668b70bfe data/minecraft/tags/blocks/mineable/axe.json
+2f8ffbc31d3fee18fc9b23a412a16e7bf3c3ca52 data/minecraft/tags/blocks/mineable/pickaxe.json
+4059f8b345fdf9bace210d2f6d1b39d5ff22685f data/minecraft/tags/blocks/mineable/shovel.json
+e374ded0853a6d7a5e803c87676232643ccc221a data/minecraft/tags/blocks/needs_diamond_tool.json
+3dc63ca23e3427d35d11003311d5028684e1839f data/minecraft/tags/blocks/needs_iron_tool.json
+cf6d557006f13ac038601716194b4047b0caedc8 data/minecraft/tags/blocks/needs_stone_tool.json

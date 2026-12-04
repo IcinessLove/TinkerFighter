@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "tinkerfighter:carborundum",
+  "result": {
+    "amount": 100,
+    "tag": "forge:molten_carborundum"
+  },
+  "temperature": 1450
+}

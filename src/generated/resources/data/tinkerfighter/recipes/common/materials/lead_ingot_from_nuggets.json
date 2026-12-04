@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:lead_ingot",
+  "key": {
+    "#": {
+      "tag": "forge:nuggets/lead"
+    },
+    "*": {
+      "item": "tinkerfighter:lead_nugget"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:lead_ingot"
+  },
+  "show_notification": true
+}

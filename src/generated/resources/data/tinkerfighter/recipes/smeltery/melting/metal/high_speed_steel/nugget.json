@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:nuggets/high_speed_steel"
+  },
+  "result": {
+    "amount": 10,
+    "tag": "forge:molten_high_speed_steel"
+  },
+  "temperature": 1400,
+  "time": 26
+}

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "tinkerfighter:earth_grass_rope"
+  },
+  "material": "tinkerfighter:earth_grass_rope",
+  "needed": 1,
+  "value": 1
+}

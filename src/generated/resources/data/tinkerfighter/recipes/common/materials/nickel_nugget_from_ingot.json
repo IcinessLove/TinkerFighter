@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:nickel_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:nickel_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:nickel_nugget"
+  }
+}

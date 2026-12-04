@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "tinkerfighter:block/generator/planks_tinkerfighter_glued_wood"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "tag": "forge:molten_clay_coated_steel"
+  },
+  "output": "tinkerfighter:clay_coated_steel",
+  "temperature": 1200
+}

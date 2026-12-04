@@ -1,0 +1,63 @@
+package com.diacletia.tinkerfighter.data.material;
+
+import net.minecraft.data.PackOutput;
+import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+import slimeknights.tconstruct.library.data.material.AbstractMaterialDataProvider;
+
+import com.diacletia.tinkerfighter.library.Inscription;
+
+import static com.diacletia.tinkerfighter.library.TFMaterialIds.*;
+
+/** 材料定义：等级、排序、能否在部件制作台用物品直接制作 */
+public class TFMaterialDataProvider extends AbstractMaterialDataProvider
+{
+    public TFMaterialDataProvider(PackOutput packOutput)
+    {
+        super(packOutput);
+    }
+
+    @Override
+    protected void addMaterials()
+    {
+        addMaterial(LIQUID_WITHER, 4, ORDER_SPECIAL, false);
+        addMaterial(WITHERED, 4, ORDER_WEAPON, false);
+        addMaterial(XENO_BRONZE, 3, ORDER_SPECIAL, false);
+        addMaterial(CARBORUNDUM, 4, ORDER_WEAPON, false);
+        addMaterial(CLAY_COATED_STEEL, 3, ORDER_GENERAL, false);
+        addMaterial(HIGH_CARBON_STEEL, 3, ORDER_WEAPON, false);
+        addMaterial(HIGH_SPEED_STEEL, 4, ORDER_HARVEST, false);
+        // 积竹柲块在部件制作台使用，1 块 = 1 份材料
+        addMaterial(JIZHU, 3, ORDER_BINDING, true);
+        addMaterial(SONIC_STEEL, 3, ORDER_SPECIAL, false);
+        // 粘稠灵魂：黏液盔甲材料，和液化凋零一样只能浇铸
+        addMaterial(VISCOUS_SOUL, 3, ORDER_SPECIAL, false);
+        // 锁链：部件制作台直接用原版锁链，1 个 = 1 份，只有绑定结
+        addMaterial(CHAIN, 2, ORDER_BINDING, true);
+        // 魂灵木：部件制作台用魂灵木板，1 块 = 1 份，盾牌基底 + 手柄
+        addMaterial(SOULWOOD, 3, ORDER_SPECIAL, true);
+        // 黏液靴绑带：草绳 / 小麦在部件制作台使用，1 个 = 1 份
+        addMaterial(EARTH_GRASS_ROPE, 1, ORDER_BINDING, true);
+        addMaterial(SKY_GRASS_ROPE, 2, ORDER_BINDING, true);
+        addMaterial(ICHOR_GRASS_ROPE, 3, ORDER_BINDING, true);
+        addMaterial(ENDER_GRASS_ROPE, 4, ORDER_BINDING, true);
+        addMaterial(WHEAT, 0, ORDER_BINDING, true);
+        // 树脂、树胶材料（第三期）
+        addMaterial(AMBER, 1, ORDER_SPECIAL, false);
+        addMaterial(GLUED_WOOD, 1, ORDER_GENERAL, true);
+        addMaterial(FERN_BUNDLE, 1, ORDER_HARVEST, true);
+        addMaterial(RESIN_WOOD, 1, ORDER_GENERAL, true);
+        // 铭文青铜：五类铭文各一种材料，III 级（同青铜），铭文青铜锭在部件制作台使用，1 锭 = 1 份
+        for (Inscription inscription : Inscription.values())
+        {
+            addMaterial(inscription.material(), 3, ORDER_GENERAL, true);
+        }
+        // 灾变联动：未安装灾变时不加载
+        addMaterial(BLACK_STEEL, 2, ORDER_COMPAT, false, false, new ModLoadedCondition("cataclysm"));
+    }
+
+    @Override
+    public String getName()
+    {
+        return "TinkerFighter Materials";
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:high_carbon_steel_ingot",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:high_carbon_steel_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:high_carbon_steel_ingot"
+  }
+}

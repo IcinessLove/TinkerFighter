@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "tinkerfighter:sonic_steel",
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_sonic_steel"
+  },
+  "temperature": 1000
+}

@@ -1,0 +1,35 @@
+{
+  "type": "tinkerfighter:deposit",
+  "config": {
+    "deposit": "lead_zinc",
+    "mode": "below_cover",
+    "min_depth": 0,
+    "max_depth": 1,
+    "max_thickness": 2,
+    "coverage": 0.7,
+    "cover": {
+      "predicate_type": "minecraft:block_match",
+      "block": "minecraft:red_sand"
+    },
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:red_sandstone"
+        },
+        "state": {
+          "Name": "tinkerfighter:lead_zinc_red_sandstone_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:terracotta"
+        },
+        "state": {
+          "Name": "tinkerfighter:lead_zinc_red_sandstone_ore"
+        }
+      }
+    ]
+  }
+}

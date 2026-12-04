@@ -1,0 +1,29 @@
+{
+  "color": "FFB06A2B",
+  "fallbacks": [
+    "wood",
+    "stick"
+  ],
+  "generator": {
+    "supported_stats": [
+      "tconstruct:handle",
+      "tconstruct:grip",
+      "tinkerfighter:planks"
+    ],
+    "transformer": {
+      "type": "tconstruct:recolor_sprite",
+      "color_mapping": {
+        "type": "tconstruct:grey_to_color",
+        "palette": {
+          "000": "FF000000",
+          "063": "FF2A1406",
+          "102": "FF46220B",
+          "140": "FF673512",
+          "178": "FF8B4C1B",
+          "216": "FFB06A2B",
+          "255": "FFDDA05A"
+        }
+      }
+    }
+  }
+}

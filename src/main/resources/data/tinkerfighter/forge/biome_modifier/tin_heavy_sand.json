@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_river",
+  "features": "tinkerfighter:tin_heavy_sand",
+  "step": "underground_ores"
+}

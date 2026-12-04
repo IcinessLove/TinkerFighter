@@ -1,0 +1,11 @@
+{
+  "type": "tinkerfighter:timed_composite_casting",
+  "amount_per_unit": 250,
+  "cooling_time": 12000,
+  "fluid": {
+    "amount": 250,
+    "tag": "tinkerfighter:pine_resin"
+  },
+  "input": "tconstruct:wood",
+  "output": "tinkerfighter:resin_wood"
+}

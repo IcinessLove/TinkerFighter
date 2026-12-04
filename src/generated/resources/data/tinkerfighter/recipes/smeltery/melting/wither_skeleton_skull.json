@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "item": "minecraft:wither_skeleton_skull"
+  },
+  "result": {
+    "amount": 50,
+    "tag": "forge:liquid_wither"
+  },
+  "temperature": 1300,
+  "time": 75
+}

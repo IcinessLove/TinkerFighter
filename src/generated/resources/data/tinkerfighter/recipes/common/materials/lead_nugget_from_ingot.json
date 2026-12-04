@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:lead_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:lead_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:lead_nugget"
+  }
+}

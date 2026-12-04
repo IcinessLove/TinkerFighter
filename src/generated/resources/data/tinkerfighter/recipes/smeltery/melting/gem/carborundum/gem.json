@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:gems/carborundum"
+  },
+  "result": {
+    "amount": 100,
+    "tag": "forge:molten_carborundum"
+  },
+  "temperature": 1450,
+  "time": 79
+}

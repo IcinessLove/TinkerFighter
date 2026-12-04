@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "tinkerfighter:block/lead_zinc_red_sandstone_ore_bottom",
+    "side": "tinkerfighter:block/lead_zinc_red_sandstone_ore",
+    "top": "tinkerfighter:block/lead_zinc_red_sandstone_ore_top"
+  }
+}

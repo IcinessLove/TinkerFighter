@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:withered_ingot",
+  "key": {
+    "#": {
+      "tag": "forge:nuggets/withered"
+    },
+    "*": {
+      "item": "tinkerfighter:withered_nugget"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:withered_ingot"
+  },
+  "show_notification": true
+}

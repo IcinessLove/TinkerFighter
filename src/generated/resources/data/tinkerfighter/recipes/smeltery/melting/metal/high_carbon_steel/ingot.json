@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:ingots/high_carbon_steel"
+  },
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_high_carbon_steel"
+  },
+  "temperature": 1250,
+  "time": 74
+}

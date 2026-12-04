@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:tin_ingot",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:tin_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:tin_ingot"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 50,
+    "tag": "tinkerfighter:liquid_wither"
+  },
+  "output": "tinkerfighter:liquid_wither",
+  "temperature": 1300
+}

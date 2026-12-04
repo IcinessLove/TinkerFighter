@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": {
+    "tag": "minecraft:planks"
+  },
+  "cast_consumed": true,
+  "cooling_time": 1200,
+  "fluid": {
+    "amount": 250,
+    "tag": "tinkerfighter:acacia_gum"
+  },
+  "result": "tinkerfighter:glued_planks"
+}

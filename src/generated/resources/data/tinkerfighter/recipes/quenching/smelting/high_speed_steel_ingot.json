@@ -1,0 +1,10 @@
+{
+  "type": "tinkerfighter:heating",
+  "ingredient": {
+    "item": "tinkerfighter:high_speed_steel_precursor_ingot"
+  },
+  "mode": "item",
+  "result": {
+    "item": "tinkerfighter:high_speed_steel_ingot"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "tconstruct:melting",
+  "byproducts": [
+    {
+      "amount": 30,
+      "tag": "forge:molten_lead"
+    }
+  ],
+  "ingredient": [
+    {
+      "item": "tinkerfighter:raw_lead_zinc"
+    },
+    {
+      "item": "tinkerfighter:lead_zinc_sandstone_ore"
+    },
+    {
+      "item": "tinkerfighter:lead_zinc_red_sandstone_ore"
+    }
+  ],
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_zinc"
+  },
+  "temperature": 420,
+  "time": 50
+}

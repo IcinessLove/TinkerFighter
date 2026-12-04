@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket_drip",
+  "fluid": "tinkerfighter:viscous_soul",
+  "loader": "forge:fluid_container"
+}

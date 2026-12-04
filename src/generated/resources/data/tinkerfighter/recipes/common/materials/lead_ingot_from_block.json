@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:lead_ingot",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:lead_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:lead_ingot"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket_drip",
+  "fluid": "tinkerfighter:acacia_gum",
+  "loader": "forge:fluid_container"
+}

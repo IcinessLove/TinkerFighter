@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "tinkerfighter:inscribed_bronze_ingot_emotion"
+  },
+  "material": "tinkerfighter:inscribed_bronze_emotion",
+  "needed": 1,
+  "value": 1
+}

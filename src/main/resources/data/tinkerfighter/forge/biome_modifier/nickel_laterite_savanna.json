@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_savanna",
+  "features": "tinkerfighter:nickel_laterite_savanna",
+  "step": "underground_ores"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "tag": "forge:molten_sonic_steel"
+  },
+  "output": "tinkerfighter:sonic_steel",
+  "temperature": 1000
+}

@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:melting",
+  "conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "forge:storage_blocks/black_steel"
+    }
+  ],
+  "ingredient": {
+    "tag": "forge:storage_blocks/black_steel"
+  },
+  "result": {
+    "amount": 810,
+    "tag": "forge:molten_black_steel"
+  },
+  "temperature": 950,
+  "time": 194
+}

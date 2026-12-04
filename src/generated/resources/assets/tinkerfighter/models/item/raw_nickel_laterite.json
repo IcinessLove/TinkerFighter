@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tinkerfighter:item/raw_nickel_laterite"
+  }
+}

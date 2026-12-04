@@ -1,0 +1,15 @@
+{
+  "type": "tconstruct:material",
+  "conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "forge:nuggets/black_steel"
+    }
+  ],
+  "ingredient": {
+    "tag": "forge:nuggets/black_steel"
+  },
+  "material": "tinkerfighter:black_steel",
+  "needed": 9,
+  "value": 1
+}

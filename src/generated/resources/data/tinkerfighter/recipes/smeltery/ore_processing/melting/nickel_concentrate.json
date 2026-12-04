@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "item": "tinkerfighter:nickel_concentrate"
+  },
+  "result": {
+    "amount": 30,
+    "tag": "forge:molten_nickel"
+  },
+  "temperature": 950,
+  "time": 50
+}

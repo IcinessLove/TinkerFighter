@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:storage_blocks/withered"
+  },
+  "result": {
+    "amount": 810,
+    "tag": "forge:molten_withered"
+  },
+  "temperature": 1500,
+  "time": 241
+}

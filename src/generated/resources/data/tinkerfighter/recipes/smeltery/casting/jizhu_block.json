@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": {
+    "item": "minecraft:bamboo_planks"
+  },
+  "cast_consumed": true,
+  "cooling_time": 12000,
+  "fluid": {
+    "amount": 1000,
+    "tag": "forge:milk_lacquer"
+  },
+  "result": "tinkerfighter:jizhu_block"
+}

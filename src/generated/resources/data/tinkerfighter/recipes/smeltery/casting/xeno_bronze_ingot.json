@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "tag": "forge:ingots/amethyst_bronze"
+  },
+  "cast_consumed": true,
+  "cooling_time": 52,
+  "fluid": {
+    "amount": 100,
+    "tag": "forge:ender"
+  },
+  "result": "tinkerfighter:xeno_bronze_ingot"
+}

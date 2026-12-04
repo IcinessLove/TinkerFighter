@@ -1,0 +1,10 @@
+{
+  "type": "tinkerfighter:heating",
+  "ingredient": {
+    "item": "tinkerfighter:unheated_clay_coated_steel_ingot"
+  },
+  "mode": "item",
+  "result": {
+    "item": "tinkerfighter:clay_coated_steel_ingot"
+  }
+}

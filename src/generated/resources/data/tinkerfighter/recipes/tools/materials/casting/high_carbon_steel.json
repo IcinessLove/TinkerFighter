@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "tag": "forge:molten_high_carbon_steel"
+  },
+  "output": "tinkerfighter:high_carbon_steel",
+  "temperature": 1250
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tinkerfighter:block/resin_collector"
+    },
+    "facing=east": {
+      "model": "tinkerfighter:block/resin_collector",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tinkerfighter:block/resin_collector",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tinkerfighter:block/resin_collector",
+      "y": 270
+    }
+  }
+}

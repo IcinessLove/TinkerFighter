@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "tconstruct:jadeite",
+  "result": {
+    "amount": 100,
+    "tag": "forge:molten_jadeite"
+  },
+  "temperature": 1470
+}

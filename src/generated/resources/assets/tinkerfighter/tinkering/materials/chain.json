@@ -1,0 +1,29 @@
+{
+  "color": "FF565C6B",
+  "fallbacks": [
+    "metal"
+  ],
+  "generator": {
+    "supported_stats": [
+      "tconstruct:binding",
+      "tconstruct:laces",
+      "tconstruct:slimesuit_overlay",
+      "tconstruct:repair_kit"
+    ],
+    "transformer": {
+      "type": "tconstruct:recolor_sprite",
+      "color_mapping": {
+        "type": "tconstruct:grey_to_color",
+        "palette": {
+          "000": "FF000000",
+          "063": "FF2A2D36",
+          "102": "FF363A45",
+          "140": "FF454A57",
+          "178": "FF565C6B",
+          "216": "FF6C7384",
+          "255": "FFA3AAB8"
+        }
+      }
+    }
+  }
+}

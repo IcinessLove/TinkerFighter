@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:sonic_steel_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:sonic_steel_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:sonic_steel_nugget"
+  }
+}

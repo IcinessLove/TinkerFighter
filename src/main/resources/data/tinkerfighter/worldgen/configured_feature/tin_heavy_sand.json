@@ -1,0 +1,22 @@
+{
+  "type": "tinkerfighter:deposit",
+  "config": {
+    "deposit": "tin",
+    "mode": "floor",
+    "min_depth": 0,
+    "max_depth": 1,
+    "max_thickness": 2,
+    "coverage": 0.8,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:gravel"
+        },
+        "state": {
+          "Name": "tinkerfighter:tin_heavy_sand"
+        }
+      }
+    ]
+  }
+}

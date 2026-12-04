@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:sonic_steel_block",
+  "key": {
+    "#": {
+      "tag": "forge:ingots/sonic_steel"
+    },
+    "*": {
+      "item": "tinkerfighter:sonic_steel_ingot"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:sonic_steel_block"
+  },
+  "show_notification": true
+}

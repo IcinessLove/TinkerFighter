@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "tinkerfighter:block/generator/jizhu_end_tinkerfighter_jizhu",
+    "side": "tinkerfighter:block/generator/jizhu_side_tinkerfighter_jizhu"
+  }
+}

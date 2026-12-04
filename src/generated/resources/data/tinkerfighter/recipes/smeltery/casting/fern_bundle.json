@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "item": "tinkerfighter:fern_bundle_precursor"
+  },
+  "cast_consumed": true,
+  "cooling_time": 100,
+  "fluid": {
+    "amount": 100,
+    "tag": "tinkerfighter:pine_resin"
+  },
+  "result": "tinkerfighter:fern_bundle"
+}

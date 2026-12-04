@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 1000,
+    "tag": "forge:molten_crying_obsidian"
+  },
+  "input": "tconstruct:wood#warped",
+  "output": "tinkerfighter:soulwood",
+  "temperature": 1450
+}

@@ -1,0 +1,56 @@
+{
+  "type": "tinkerfighter:deposit",
+  "config": {
+    "deposit": "nickel",
+    "mode": "layer",
+    "max_thickness": 2,
+    "coverage": 0.75,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:grass_block"
+        },
+        "state": {
+          "Name": "tinkerfighter:nickel_laterite"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:dirt"
+        },
+        "state": {
+          "Name": "tinkerfighter:nickel_laterite"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:coarse_dirt"
+        },
+        "state": {
+          "Name": "tinkerfighter:nickel_laterite"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:podzol"
+        },
+        "state": {
+          "Name": "tinkerfighter:nickel_laterite"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:rooted_dirt"
+        },
+        "state": {
+          "Name": "tinkerfighter:nickel_laterite"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:clay_coated_steel_ingot",
+  "key": {
+    "#": {
+      "tag": "forge:nuggets/clay_coated_steel"
+    },
+    "*": {
+      "item": "tinkerfighter:clay_coated_steel_nugget"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:clay_coated_steel_ingot"
+  },
+  "show_notification": true
+}

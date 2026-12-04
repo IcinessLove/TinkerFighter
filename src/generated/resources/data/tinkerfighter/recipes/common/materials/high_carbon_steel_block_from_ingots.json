@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:high_carbon_steel_block",
+  "key": {
+    "#": {
+      "tag": "forge:ingots/high_carbon_steel"
+    },
+    "*": {
+      "item": "tinkerfighter:high_carbon_steel_ingot"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:high_carbon_steel_block"
+  },
+  "show_notification": true
+}

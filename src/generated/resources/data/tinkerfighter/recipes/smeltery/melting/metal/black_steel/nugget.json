@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:melting",
+  "conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "forge:nuggets/black_steel"
+    }
+  ],
+  "ingredient": {
+    "tag": "forge:nuggets/black_steel"
+  },
+  "result": {
+    "amount": 10,
+    "tag": "forge:molten_black_steel"
+  },
+  "temperature": 950,
+  "time": 22
+}

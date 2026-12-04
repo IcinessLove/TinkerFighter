@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": {
+    "tag": "minecraft:planks"
+  },
+  "cast_consumed": true,
+  "cooling_time": 12000,
+  "fluid": {
+    "amount": 250,
+    "tag": "tinkerfighter:pine_resin"
+  },
+  "result": "tinkerfighter:resin_planks"
+}

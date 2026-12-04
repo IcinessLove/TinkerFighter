@@ -1,0 +1,29 @@
+{
+  "color": "FF9262C2",
+  "fallbacks": [
+    "vine"
+  ],
+  "generator": {
+    "supported_stats": [
+      "tconstruct:laces",
+      "tconstruct:slimesuit_overlay",
+      "tconstruct:repair_kit",
+      "tinkerfighter:rope"
+    ],
+    "transformer": {
+      "type": "tconstruct:recolor_sprite",
+      "color_mapping": {
+        "type": "tconstruct:grey_to_color",
+        "palette": {
+          "000": "FF000000",
+          "063": "FF2E1647",
+          "102": "FF432066",
+          "140": "FF5A2E85",
+          "178": "FF7342A3",
+          "216": "FF9262C2",
+          "255": "FFC6A2E6"
+        }
+      }
+    }
+  }
+}

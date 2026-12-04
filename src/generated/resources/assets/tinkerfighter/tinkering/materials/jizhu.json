@@ -1,0 +1,35 @@
+{
+  "color": "FF8F3826",
+  "fallbacks": [
+    "wood",
+    "stick"
+  ],
+  "generator": {
+    "supported_stats": [
+      "tconstruct:head",
+      "tconstruct:handle",
+      "tconstruct:binding",
+      "tconstruct:repair_kit",
+      "tconstruct:limb",
+      "tconstruct:grip",
+      "tconstruct:shield_core",
+      "tconstruct:arrow_shaft",
+      "tinkerfighter:lacquer_block"
+    ],
+    "transformer": {
+      "type": "tconstruct:recolor_sprite",
+      "color_mapping": {
+        "type": "tconstruct:grey_to_color",
+        "palette": {
+          "000": "FF000000",
+          "063": "FF1A0907",
+          "102": "FF2E0F0B",
+          "140": "FF4A1812",
+          "178": "FF6B241A",
+          "216": "FF8F3826",
+          "255": "FFC2603D"
+        }
+      }
+    }
+  }
+}

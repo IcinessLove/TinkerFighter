@@ -1,0 +1,19 @@
+{
+  "feature": "tinkerfighter:lead_zinc_badlands",
+  "placement": [
+    {
+      "type": "tinkerfighter:deposit_count",
+      "deposit": "lead_zinc"
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

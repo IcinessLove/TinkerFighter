@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:storage_blocks/xeno_bronze"
+  },
+  "result": {
+    "amount": 810,
+    "tag": "forge:molten_xeno_bronze"
+  },
+  "temperature": 1150,
+  "time": 212
+}
