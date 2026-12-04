@@ -322,11 +322,11 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialRecipe(consumer, GLUED_WOOD, Ingredient.of(TFItems.GLUED_PLANKS), 1, 1, folder + "glued_wood");
         materialRecipe(consumer, RESIN_WOOD, Ingredient.of(TFItems.RESIN_PLANKS), 1, 1, folder + "resin_wood");
 
-        // 冰玉：铸造盆里放 1 块普通冰（消耗），浇 100mB 熔融绿宝石，冷却 68 刻
+        // 冰玉：铸造盆里放 1 块浮冰（消耗），浇 100mB 熔融绿宝石，冷却 68 刻
         ItemCastingRecipeBuilder.basinRecipe(TFItems.ICE_JADE)
                 .setFluid(TinkerFluids.moltenEmerald.getLocalTag(), FluidValues.GEM)
                 .setCoolingTime(68)
-                .setCast(Items.ICE, true)
+                .setCast(Items.PACKED_ICE, true)
                 .save(consumer, location("smeltery/casting/ice_jade"));
         materialRecipe(consumer, ICE_JADE, Ingredient.of(TFItems.ICE_JADE), 1, 1, folder + "ice_jade");
         // 诱导木：铸造盆里放 1 块木板（消耗），浇 1000mB 蘑菇汤；冷却时间按匠魂的公式由蘑菇汤的温度和用量算出

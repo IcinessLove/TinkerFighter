@@ -2544,8 +2544,9 @@ public final class TinkerFighterTests
         {
             errors.append("induced wood traits ").append(woodTraits).append("; ");
         }
-        // 铸造盆：冰 + 100mB 熔融绿宝石（68 刻），木板 + 1000mB 蘑菇汤（按匠魂公式 111 刻）
-        Object[][] basin = {{new ItemStack(net.minecraft.world.item.Items.ICE), TinkerFluids.moltenEmerald.get(), "ice_jade/100/68"},
+        // 铸造盆：浮冰 + 100mB 熔融绿宝石（68 刻，普通冰不行），木板 + 1000mB 蘑菇汤（按匠魂公式 111 刻）
+        Object[][] basin = {{new ItemStack(net.minecraft.world.item.Items.PACKED_ICE), TinkerFluids.moltenEmerald.get(), "ice_jade/100/68"},
+                {new ItemStack(net.minecraft.world.item.Items.ICE), TinkerFluids.moltenEmerald.get(), "none"},
                 {new ItemStack(net.minecraft.world.item.Items.BIRCH_PLANKS), TinkerFluids.mushroomStew.get(), "induced_planks/1000/111"}};
         for (Object[] row : basin)
         {
@@ -2876,6 +2877,78 @@ public final class TinkerFighterTests
                     + String.format(", damage %.3f vs %.3f (bonus %.3f), push %.4f vs %.4f", readyDamage, plainDamage, bonus, readyPush, plainPush)
                     + ", arrow bonus " + data2.getFloat(key) + "/" + data.contains(key) + "/" + added + ", knockback " + knock + "/" + knockAgain
                     + ", late arrow " + data3.contains(key) + ", stages " + java.util.Arrays.toString(stages));
+        });
+    }
+
+    /*
+     * 斩杀的惩罚（黑钢要装灾变才加载，这里给铁剑加上斩杀）：没打死 → 挖掘疲劳 II 4 秒；已有时等级 +2、重新计时；
+     * 打死不罚；同一刻两支箭只罚一次；别的来源的挖掘疲劳也 +2；等级封顶 127（一个字节）；被挡下的攻击（目标无敌）也算没打死
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void executePenalty(GameTestHelper helper)
+    {
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        ToolStack tool = sword(MaterialIds.iron);
+        tool.addModifier(TFModifiers.EXECUTE.getId(), 1);
+        ItemStack stack = tool.createStack();
+        holdMainHand(player, stack);
+        ModifierEntry entry = ToolStack.from(stack).getModifier(TFModifiers.EXECUTE.getId());
+        var fatigue = net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN;
+        Pig sturdy = sturdyPig(helper, new BlockPos(1, 1, 1));
+        Pig weak = helper.spawn(EntityType.PIG, new BlockPos(3, 1, 1));
+        StringBuilder log = new StringBuilder();
+        Runnable record = () -> {
+            var effect = player.getEffect(fatigue);
+            log.append(effect == null ? "none" : effect.getAmplifier() + "/" + effect.getDuration()).append(' ');
+        };
+        float[] health = new float[2];
+        helper.runAfterDelay(0, () -> strikeAt(player, sturdy, 100));
+        helper.runAfterDelay(1, () -> {
+            record.run();
+            strikeAt(player, sturdy, 100);
+        });
+        helper.runAfterDelay(2, () -> {
+            record.run();
+            player.removeEffect(fatigue);
+            weak.setHealth(1);
+            strikeAt(player, weak, 100);
+        });
+        helper.runAfterDelay(3, () -> {
+            record.run();
+            for (int i = 0; i < 2; i++)
+            {
+                var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), player);
+                TFModifiers.EXECUTE.get().onProjectileHitEntity(slimeknights.tconstruct.library.tools.nbt.ModifierNBT.EMPTY,
+                        new slimeknights.tconstruct.library.tools.nbt.ModDataNBT(), entry, arrow, new net.minecraft.world.phys.EntityHitResult(sturdy), player, sturdy);
+            }
+        });
+        helper.runAfterDelay(4, () -> {
+            record.run();
+            player.removeEffect(fatigue);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(fatigue, 6000, 2));
+            strikeAt(player, sturdy, 100);
+        });
+        helper.runAfterDelay(5, () -> {
+            record.run();
+            player.removeEffect(fatigue);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(fatigue, 10, 126));
+            strikeAt(player, sturdy, 100);
+        });
+        helper.runAfterDelay(6, () -> {
+            record.run();
+            player.removeEffect(fatigue);
+            sturdy.setInvulnerable(true);
+            health[0] = sturdy.getHealth();
+            strikeAt(player, sturdy, 100);
+            health[1] = sturdy.getHealth();
+        });
+        helper.runAfterDelay(7, () -> {
+            record.run();
+            String expected = "1/80 3/80 none 1/80 4/80 127/80 1/80 ";
+            boolean ok = expected.contentEquals(log) && !weak.isAlive() && health[0] == health[1] && health[0] < 100;
+            report(helper, ok ? null : "execute penalty: got \"" + log + "\", expected \"" + expected + "\"; weak pig alive " + weak.isAlive()
+                    + ", blocked hit health " + health[0] + " -> " + health[1]);
         });
     }
 

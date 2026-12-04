@@ -61,7 +61,7 @@ public final class TFItems
     public static final ItemObject<Block> INDUCED_PLANKS = BLOCKS.register("induced_planks",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS)
                     .strength(2.0f, 3.0f).sound(SoundType.WOOD)), BLOCK_ITEM);
-    /** 冰玉：铸造盆里放一块普通冰，浇 100mB 熔融绿宝石（部件制作台材料，1 个 = 1 份） */
+    /** 冰玉：铸造盆里放一块浮冰，浇 100mB 熔融绿宝石（部件制作台材料，1 个 = 1 份） */
     public static final ItemObject<Item> ICE_JADE = ITEMS.register("ice_jade", PROPS);
     /** 蕨束前体：2 个蕨 + 1 根木棍无序合成，不可组装；浇 100mB 松脂得到蕨编束 */
     public static final ItemObject<Item> FERN_BUNDLE_PRECURSOR = ITEMS.register("fern_bundle_precursor", PROPS);

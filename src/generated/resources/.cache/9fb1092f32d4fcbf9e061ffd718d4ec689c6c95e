@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-04T17:11:00.7654711	Recipes
+// 1.20.1	2026-12-04T18:01:08.2658727	Recipes
 796b6c92acc4c9a75e5ada4acac282b086ee22bf data/tinkerfighter/advancements/recipes/misc/common/fern_bundle_precursor.json
 b316b0df30e7feda344f093b96098830471dc0ce data/tinkerfighter/advancements/recipes/misc/common/materials/carborundum/carborundum_block_from_gems.json
 62bf09bb09a0bda6e5014635dab4bf77047cef6b data/tinkerfighter/advancements/recipes/misc/common/materials/carborundum/carborundum_from_block.json
@@ -119,7 +119,7 @@ de55df58071e22fef1bd1dd4b1684ba880218a13 data/tinkerfighter/recipes/smeltery/all
 4ed9409241d096bbfe93895fcf85a1b5b00a2c40 data/tinkerfighter/recipes/smeltery/casting/gem/carborundum/gem_sand_cast.json
 9de9602d45c88fadda3a46b61a368cfc04c1eb65 data/tinkerfighter/recipes/smeltery/casting/glued_planks.json
 9de3d4e38b01fed9c9ea3dec42394c972bdec3a2 data/tinkerfighter/recipes/smeltery/casting/high_speed_steel_precursor_ingot.json
-94a60d778cdace6b83c19a939cc7e0937a391607 data/tinkerfighter/recipes/smeltery/casting/ice_jade.json
+577814f2128dc5cd227ffefec14988a447cc40d0 data/tinkerfighter/recipes/smeltery/casting/ice_jade.json
 7aad3ff57c7d015fad3de64ca309034ea127fd9c data/tinkerfighter/recipes/smeltery/casting/induced_planks.json
 aa32abd0d6541c0a73d68a0f30b4b45968d7ae09 data/tinkerfighter/recipes/smeltery/casting/inscribed_bronze/creature.json
 05f4e8ecb5ffd1cca3fcc14c648648e2c7d35463 data/tinkerfighter/recipes/smeltery/casting/inscribed_bronze/emotion.json

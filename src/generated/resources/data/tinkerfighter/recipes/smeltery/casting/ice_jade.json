@@ -1,7 +1,7 @@
 {
   "type": "tconstruct:casting_basin",
   "cast": {
-    "item": "minecraft:ice"
+    "item": "minecraft:packed_ice"
   },
   "cast_consumed": true,
   "cooling_time": 68,

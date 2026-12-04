@@ -4,6 +4,7 @@ import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.effect.BleedingEffect;
 import com.diacletia.tinkerfighter.content.effect.CooldownEffect;
 import com.diacletia.tinkerfighter.content.modifier.AdamantModifier;
+import com.diacletia.tinkerfighter.content.modifier.ExecuteModifier;
 import com.diacletia.tinkerfighter.library.TFCooldowns;
 import com.diacletia.tinkerfighter.library.MotionTracker;
 import com.diacletia.tinkerfighter.library.TFUtil;
@@ -346,6 +347,17 @@ public final class TFCombatEvents
         {
             player.removeEffect(recharge);
             TFCooldowns.start(player, recharge, (int) remaining);
+        }
+    }
+
+    /* 斩杀的惩罚：这一刻打过但没打死目标的攻击者获得挖掘疲劳 */
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event)
+    {
+        if (event.phase == TickEvent.Phase.END)
+        {
+            ExecuteModifier.onServerTickEnd();
         }
     }
 
