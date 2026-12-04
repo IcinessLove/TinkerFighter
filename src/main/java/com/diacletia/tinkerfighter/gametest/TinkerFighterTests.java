@@ -2052,7 +2052,7 @@ public final class TinkerFighterTests
     }
 
     /*
-     * 一体成型：固化前不给槽位；固化后单柄镐 +2、剑用两个胶合木柄 +3、只用一个 +1；
+     * 一体成型：固化前不给槽位；固化后每个胶合木部件 +2：单柄镐 +2、剑用两个胶合木柄 +4、只用一个 +2；弩 1 / 2 个 +2 / +4，长弓 1 / 3 个 +2 / +6；
      * 固化后的工具换任何部件都会被校验拒绝；固化配方只接受一格胶合木板
      */
 
@@ -2062,12 +2062,18 @@ public final class TinkerFighterTests
         StringBuilder log = new StringBuilder();
         MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
         MaterialVariant glued = MaterialVariant.of((MaterialVariantId) TFMaterialIds.GLUED_WOOD);
+        MaterialVariant woodPart = MaterialVariant.of((MaterialVariantId) MaterialIds.wood);
+        MaterialVariant stringPart = MaterialVariant.of((MaterialVariantId) MaterialIds.string);
         Item pickaxe = TinkerTools.pickaxe.get();
         Item sword = TinkerTools.sword.get();
         Object[][] tools = {
                 {"pickaxe", pickaxe, MaterialNBT.of(iron, glued, iron)},
                 {"sword2", sword, MaterialNBT.of(iron, glued, glued)},
-                {"sword1", sword, MaterialNBT.of(iron, glued, iron)}};
+                {"sword1", sword, MaterialNBT.of(iron, glued, iron)},
+                {"crossbow1", TinkerTools.crossbow.get(), MaterialNBT.of(glued, woodPart, stringPart)},
+                {"crossbow2", TinkerTools.crossbow.get(), MaterialNBT.of(glued, glued, stringPart)},
+                {"longbow1", TinkerTools.longbow.get(), MaterialNBT.of(glued, woodPart, woodPart, stringPart)},
+                {"longbow3", TinkerTools.longbow.get(), MaterialNBT.of(glued, glued, glued, stringPart)}};
         for (Object[] row : tools)
         {
             Item item = (Item) row[1];
@@ -2088,7 +2094,7 @@ public final class TinkerFighterTests
         var curing = new com.diacletia.tinkerfighter.content.recipe.CuringRecipe(TinkerFighter.getResource("test_curing"), net.minecraft.world.item.crafting.Ingredient.of(TFItems.GLUED_PLANKS));
         log.append("recipe:").append(curing.matches(tinkerStation(uncured.createStack(), new ItemStack(TFItems.GLUED_PLANKS)), helper.getLevel()))
                 .append(curing.matches(tinkerStation(uncured.createStack(), new ItemStack(TFItems.GLUED_PLANKS), new ItemStack(net.minecraft.world.item.Items.STICK)), helper.getLevel()));
-        String expected = "pickaxe:+2 swap:true sword2:+3 sword1:+1 recipe:truefalse";
+        String expected = "pickaxe:+2 swap:true sword2:+4 sword1:+2 crossbow1:+2 crossbow2:+4 longbow1:+2 longbow3:+6 recipe:truefalse";
         report(helper, expected.contentEquals(log) ? null : "got \"" + log + "\", expected \"" + expected + "\"");
     }
 
