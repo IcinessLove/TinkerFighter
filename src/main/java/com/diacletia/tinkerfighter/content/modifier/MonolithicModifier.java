@@ -1,55 +1,150 @@
 package com.diacletia.tinkerfighter.content.modifier;
 
+import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.registry.TFModifiers;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.TooltipFlag;
 import slimeknights.mantle.client.TooltipKey;
+import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.materials.MaterialRegistry;
+import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
-import slimeknights.tconstruct.library.modifiers.hook.build.VolatileDataModifierHook;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.modifiers.ModifierManager;
+import slimeknights.tconstruct.library.modifiers.hook.build.ModifierTraitHook;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
-import slimeknights.tconstruct.library.tools.SlotType;
+import slimeknights.tconstruct.library.tools.definition.module.material.ToolMaterialHook;
+import slimeknights.tconstruct.library.tools.nbt.IModDataView;
 import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
+import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 
 import javax.annotation.Nullable;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * 一体成型（胶合木·手柄 / 坚韧手柄 / 弓把 / 弓臂）：工具固化后获得 2 × mdl 个额外升级槽，mdl = 胶合木部件数（各部件的词条等级相加）。
- * 整件工具只结算一次。没固化时不给槽位，见 {@link CuredModifier}。
+ * 一体成型（胶合木·手柄 / 坚韧手柄 / 弓把 / 弓臂）：固化时挑出工具上等级最高的词条（强化、能力或材料特性），
+ * 并列时取工具提示里排在最前的（匠魂按词条优先级排序，同优先级按添加先后），记在工具上；
+ * 之后这个词条的等级 + mdl（mdl = 胶合木部件数）。不给升级槽。
+ * 目标在固化时定下，之后再加强化也不变；目标被拆掉后加成随之消失（固化只能做一次，不会改选别的）。
+ * 不参与挑选：一体成型本身、已固化、无槽位强化（匠魂 slotless 标签：书写、超载黏液、染色等）、
+ * 不在提示里显示的强化、工具类型自带的特性。没固化时不加，见 {@link CuredModifier}。
  */
-public class MonolithicModifier extends TFModifier implements VolatileDataModifierHook
+public class MonolithicModifier extends TFModifier implements ModifierTraitHook
 {
+    /** 固化时选中的词条 id；空字符串表示固化时没有可选的词条 */
+    public static final ResourceLocation TARGET = TinkerFighter.getResource("monolithic_target");
+
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder)
     {
         super.registerHooks(hookBuilder);
-        hookBuilder.addHook(this, ModifierHooks.VOLATILE_DATA);
+        hookBuilder.addHook(this, ModifierHooks.MODIFIER_TRAITS);
     }
 
     @Override
-    public void addVolatileData(IToolContext context, ModifierEntry modifier, ToolDataNBT volatileData)
+    public void addTraits(IToolContext context, ModifierEntry modifier, TraitBuilder builder, boolean firstEncounter)
     {
-        if (context.getModifierLevel(TFModifiers.CURED.getId()) > 0)
+        if (context.getModifierLevel(TFModifiers.CURED.getId()) <= 0)
         {
-            volatileData.addSlots(SlotType.UPGRADE, extraSlots(modifier.getLevel()));
+            return;
         }
+        ModifierId target = target(context);
+        // 这里的 context 只含强化和材料特性（还没加上词条带来的词条），目标被拆掉后就不在里面了
+        if (target != null && context.getModifiers().getLevel(target) > 0)
+        {
+            builder.add(new ModifierEntry(target, modifier.getLevel()));
+        }
+    }
+
+    /**
+     * 要提升的词条：固化时记下的那个。旧版本（0.2.x）固化的工具没有记录，按同样的规则从当前词条里挑。
+     */
+    @Nullable
+    public static ModifierId target(IToolContext tool)
+    {
+        IModDataView data = tool.getPersistentData();
+        if (!data.contains(TARGET, Tag.TAG_STRING))
+        {
+            return pickTarget(tool);
+        }
+        String id = data.getString(TARGET);
+        return id.isEmpty() ? null : ModifierId.tryParse(id);
+    }
+
+    /** 挑出等级最高的词条，并列取列表里最前的；没有可选的词条时为 null */
+    @Nullable
+    public static ModifierId pickTarget(IToolContext tool)
+    {
+        Set<ModifierId> candidates = new HashSet<>();
+        tool.getUpgrades().getModifiers().forEach(entry -> candidates.add(entry.getId()));
+        List<MaterialStatsId> stats = ToolMaterialHook.stats(tool.getDefinition());
+        MaterialNBT materials = tool.getMaterials();
+        for (int i = 0; i < stats.size() && i < materials.size(); i++)
+        {
+            MaterialRegistry.getInstance().getTraits(materials.get(i).getId(), stats.get(i)).forEach(entry -> candidates.add(entry.getId()));
+        }
+        ModifierEntry best = null;
+        for (ModifierEntry entry : tool.getModifierList())
+        {
+            if (candidates.contains(entry.getId()) && eligible(entry) && (best == null || entry.getLevel() > best.getLevel()))
+            {
+                best = entry;
+            }
+        }
+        return best == null ? null : best.getId();
+    }
+
+    private static boolean eligible(ModifierEntry entry)
+    {
+        ModifierId id = entry.getId();
+        return entry.isBound() && !id.equals(TFModifiers.MONOLITHIC.getId()) && !id.equals(TFModifiers.CURED.getId())
+                && entry.getModifier().shouldDisplay(false) && !ModifierManager.isInTag(id, TinkerTags.Modifiers.SLOTLESS);
     }
 
     @Override
     public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey key, TooltipFlag flag)
     {
-        int slots = extraSlots(modifier.getLevel());
-        boolean cured = tool.getModifierLevel(TFModifiers.CURED.getId()) > 0;
-        tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.monolithic.stat" + (cured ? "" : ".uncured"), slots)));
+        int bonus = modifier.getLevel();
+        if (tool.getModifierLevel(TFModifiers.CURED.getId()) <= 0)
+        {
+            tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.monolithic.stat.uncured", bonus)));
+            return;
+        }
+        ModifierId target = target(tool);
+        if (target != null && tool.getUpgrades().getLevel(target) + materialTraitLevel(tool, target) > 0)
+        {
+            tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.monolithic.stat",
+                    ModifierManager.INSTANCE.get(target).getDisplayName(), bonus)));
+        }
+        else
+        {
+            tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.monolithic.stat.lost")));
+        }
     }
 
-    /** 固化后额外的升级槽数 */
-    public static int extraSlots(int gluedParts)
+    /** 材料特性里这个词条的等级（目标是材料特性时，部件锁定，不会被拆掉） */
+    private static int materialTraitLevel(IToolStackView tool, ModifierId id)
     {
-        return Math.max(0, 2 * gluedParts);
+        int level = 0;
+        List<MaterialStatsId> stats = ToolMaterialHook.stats(tool.getDefinition());
+        MaterialNBT materials = tool.getMaterials();
+        for (int i = 0; i < stats.size() && i < materials.size(); i++)
+        {
+            for (ModifierEntry entry : MaterialRegistry.getInstance().getTraits(materials.get(i).getId(), stats.get(i)))
+            {
+                if (entry.getId().equals(id))
+                {
+                    level += entry.getLevel();
+                }
+            }
+        }
+        return level;
     }
 }

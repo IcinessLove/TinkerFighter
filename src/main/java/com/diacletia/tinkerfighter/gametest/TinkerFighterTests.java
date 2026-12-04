@@ -2052,50 +2052,73 @@ public final class TinkerFighterTests
     }
 
     /*
-     * 一体成型：固化前不给槽位；固化后每个胶合木部件 +2：单柄镐 +2、剑用两个胶合木柄 +4、只用一个 +2；弩 1 / 2 个 +2 / +4，长弓 1 / 3 个 +2 / +6；
-     * 固化后的工具换任何部件都会被校验拒绝；固化配方只接受一格胶合木板
+     * 一体成型：固化时挑出等级最高的词条并记下，之后它的等级 + mdl，不给升级槽：
+     * 铁镐（磁吸 II）→ 磁吸 III；剑（两个胶合木柄）+ 锋利 III → 锋利 V；固化后再加更高的强化，目标不变；
+     * 拆掉目标后加成消失；无槽位强化不参与挑选；并列时取提示里排在最前的；旧版本固化的工具没有记录时按同样规则挑；
+     * 固化后换部件被校验拒绝；固化配方只接受一格胶合木板
      */
 
     @GameTest(template = TEMPLATE)
-    public static void monolithicSlots(GameTestHelper helper)
+    public static void monolithicBoost(GameTestHelper helper)
     {
         StringBuilder log = new StringBuilder();
         MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
         MaterialVariant glued = MaterialVariant.of((MaterialVariantId) TFMaterialIds.GLUED_WOOD);
-        MaterialVariant woodPart = MaterialVariant.of((MaterialVariantId) MaterialIds.wood);
-        MaterialVariant stringPart = MaterialVariant.of((MaterialVariantId) MaterialIds.string);
         Item pickaxe = TinkerTools.pickaxe.get();
         Item sword = TinkerTools.sword.get();
-        Object[][] tools = {
-                {"pickaxe", pickaxe, MaterialNBT.of(iron, glued, iron)},
-                {"sword2", sword, MaterialNBT.of(iron, glued, glued)},
-                {"sword1", sword, MaterialNBT.of(iron, glued, iron)},
-                {"crossbow1", TinkerTools.crossbow.get(), MaterialNBT.of(glued, woodPart, stringPart)},
-                {"crossbow2", TinkerTools.crossbow.get(), MaterialNBT.of(glued, glued, stringPart)},
-                {"longbow1", TinkerTools.longbow.get(), MaterialNBT.of(glued, woodPart, woodPart, stringPart)},
-                {"longbow3", TinkerTools.longbow.get(), MaterialNBT.of(glued, glued, glued, stringPart)}};
-        for (Object[] row : tools)
-        {
-            Item item = (Item) row[1];
-            ToolStack tool = ToolStack.createTool(item, ((IModifiable) item).getToolDefinition(), (MaterialNBT) row[2]);
-            int before = tool.getFreeSlots(slimeknights.tconstruct.library.tools.SlotType.UPGRADE);
-            com.diacletia.tinkerfighter.content.modifier.CuredModifier.cure(tool, TFModifiers.CURED.get());
-            int after = tool.getFreeSlots(slimeknights.tconstruct.library.tools.SlotType.UPGRADE);
-            log.append(row[0]).append(":+").append(after - before).append(' ');
-            if (row[0].equals("pickaxe"))
-            {
-                // 固化后换镐头：校验拒绝
-                tool.replaceMaterial(0, MaterialVariantId.create(MaterialIds.cobalt, ""));
-                log.append("swap:").append(tool.tryValidate() != null).append(' ');
-            }
-        }
+        var upgrade = slimeknights.tconstruct.library.tools.SlotType.UPGRADE;
+        var cured = TFModifiers.CURED.get();
+        java.util.function.BiFunction<Item, MaterialNBT, ToolStack> make = (item, materials) -> ToolStack.createTool(item, ((IModifiable) item).getToolDefinition(), materials);
+        var sharpness = slimeknights.tconstruct.tools.data.ModifierIds.sharpness;
+        var magnetic = slimeknights.tconstruct.tools.data.ModifierIds.magnetic;
+        // 铁镐：铁头 + 铁绑定 = 磁吸 II，一个胶合木柄
+        ToolStack pick = make.apply(pickaxe, MaterialNBT.of(iron, glued, iron));
+        int pickBefore = pick.getModifierLevel(magnetic);
+        int pickSlots = pick.getFreeSlots(upgrade);
+        com.diacletia.tinkerfighter.content.modifier.CuredModifier.cure(pick, cured);
+        log.append("pick:").append(pick.getPersistentData().getString(com.diacletia.tinkerfighter.content.modifier.MonolithicModifier.TARGET))
+                .append('=').append(pickBefore).append("->").append(pick.getModifierLevel(magnetic))
+                .append(",+").append(pick.getFreeSlots(upgrade) - pickSlots).append(' ');
+        // 固化后换镐头：校验拒绝
+        pick.replaceMaterial(0, MaterialVariantId.create(MaterialIds.cobalt, ""));
+        log.append("swap:").append(pick.tryValidate() != null).append(' ');
+        // 剑：两个胶合木柄（一体成型 II）+ 锋利 III
+        ToolStack blade = make.apply(sword, MaterialNBT.of(iron, glued, glued));
+        blade.addModifier(sharpness, 3);
+        int bladeSlots = blade.getFreeSlots(upgrade);
+        com.diacletia.tinkerfighter.content.modifier.CuredModifier.cure(blade, cured);
+        log.append("sword:").append(blade.getPersistentData().getString(com.diacletia.tinkerfighter.content.modifier.MonolithicModifier.TARGET))
+                .append("=3->").append(blade.getModifierLevel(sharpness)).append(",+").append(blade.getFreeSlots(upgrade) - bladeSlots).append(' ');
+        // 固化后再加 4 级亡灵杀手：目标还是锋利
+        blade.addModifier(slimeknights.tconstruct.tools.data.ModifierIds.smite, 4);
+        log.append("later:smite").append(blade.getModifierLevel(slimeknights.tconstruct.tools.data.ModifierIds.smite))
+                .append(",sharp").append(blade.getModifierLevel(sharpness)).append(' ');
+        // 拆掉锋利：加成消失，不转给亡灵杀手
+        blade.removeModifier(sharpness, 3);
+        log.append("removed:").append(blade.getModifierLevel(sharpness)).append(",smite").append(blade.getModifierLevel(slimeknights.tconstruct.tools.data.ModifierIds.smite)).append(' ');
+        // 无槽位强化（世界绑定）等级再高也不选
+        ToolStack bound = make.apply(pickaxe, MaterialNBT.of(iron, glued, iron));
+        bound.addModifier(slimeknights.tconstruct.tools.data.ModifierIds.worldbound, 5);
+        log.append("slotless:").append(com.diacletia.tinkerfighter.content.modifier.MonolithicModifier.pickTarget(bound)).append(' ');
+        // 并列：钴镐头（轻盈 I）+ 胶合木柄 + 铜绑定，取提示里排在最前的那个
+        ToolStack tie = make.apply(pickaxe, MaterialNBT.of(MaterialVariant.of((MaterialVariantId) MaterialIds.cobalt), glued, MaterialVariant.of((MaterialVariantId) MaterialIds.copper)));
+        String tieList = tie.getModifierList().toString();
+        log.append("tie:").append(com.diacletia.tinkerfighter.content.modifier.MonolithicModifier.pickTarget(tie)).append(' ');
+        // 旧版本固化的工具：没有记录，按同样规则挑
+        ToolStack legacy = make.apply(sword, MaterialNBT.of(iron, glued, glued));
+        legacy.addModifier(sharpness, 2);
+        com.diacletia.tinkerfighter.content.modifier.CuredModifier.cure(legacy, cured);
+        legacy.getPersistentData().remove(com.diacletia.tinkerfighter.content.modifier.MonolithicModifier.TARGET);
+        legacy.rebuildStats();
+        log.append("legacy:").append(legacy.getModifierLevel(sharpness)).append(' ');
         // 固化配方：只放一格胶合木板时匹配，多放别的东西不匹配
-        ToolStack uncured = ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(), MaterialNBT.of(iron, glued, iron));
+        ToolStack uncured = make.apply(pickaxe, MaterialNBT.of(iron, glued, iron));
         var curing = new com.diacletia.tinkerfighter.content.recipe.CuringRecipe(TinkerFighter.getResource("test_curing"), net.minecraft.world.item.crafting.Ingredient.of(TFItems.GLUED_PLANKS));
         log.append("recipe:").append(curing.matches(tinkerStation(uncured.createStack(), new ItemStack(TFItems.GLUED_PLANKS)), helper.getLevel()))
                 .append(curing.matches(tinkerStation(uncured.createStack(), new ItemStack(TFItems.GLUED_PLANKS), new ItemStack(net.minecraft.world.item.Items.STICK)), helper.getLevel()));
-        String expected = "pickaxe:+2 swap:true sword2:+4 sword1:+2 crossbow1:+2 crossbow2:+4 longbow1:+2 longbow3:+6 recipe:truefalse";
-        report(helper, expected.contentEquals(log) ? null : "got \"" + log + "\", expected \"" + expected + "\"");
+        String expected = "pick:tconstruct:magnetic=2->3,+0 swap:true sword:tconstruct:sharpness=3->5,+0 later:smite4,sharp5 removed:0,smite4 "
+                + "slotless:tconstruct:magnetic tie:tconstruct:lightweight legacy:4 recipe:truefalse";
+        report(helper, expected.contentEquals(log) ? null : "got \"" + log + "\", expected \"" + expected + "\"; tie list " + tieList);
     }
 
     /** 只读的工匠站容器：工具 + 若干输入格 */
