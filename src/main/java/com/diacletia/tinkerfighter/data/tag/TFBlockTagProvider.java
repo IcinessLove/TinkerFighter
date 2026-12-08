@@ -34,7 +34,7 @@ public class TFBlockTagProvider extends BlockTagsProvider
     protected void addTags(HolderLookup.Provider provider)
     {
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
         {
             tag(metal.getBlockTag()).add(metal.get());
             tag(Tags.Blocks.STORAGE_BLOCKS).addTag(metal.getBlockTag());

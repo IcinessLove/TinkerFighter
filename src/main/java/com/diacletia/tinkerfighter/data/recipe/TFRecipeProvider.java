@@ -89,7 +89,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
     {
         String folder = "common/materials/";
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
         {
             metalCrafting(consumer, metal, folder);
         }
@@ -190,10 +190,10 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
                 .setFluidAndTime(TinkerFluids.moltenSlimesteel, FluidValues.INGOT)
                 .setCast(Items.ECHO_SHARD, true)
                 .save(consumer, location(folder + "sonic_steel_ingot"));
-        // 积竹柲块：竹板 + 1000mB 乳漆（浇铸盆），漆要阴干：冷却 600 秒（一个白天）
+        // 积竹柲块：竹板 + 1000mB 乳漆（浇铸盆），冷却 60 秒
         ItemCastingRecipeBuilder.basinRecipe(TFItems.JIZHU_BLOCK)
                 .setFluidAndTime(TFFluids.MILK_LACQUER, 1000)
-                .setCoolingTime(600 * 20)
+                .setCoolingTime(60 * 20)
                 .setCast(Items.BAMBOO_PLANKS, true)
                 .save(consumer, location(folder + "jizhu_block"));
         // 待加热的覆土钢锭：铁锭 + 250mB 熔融黏土
@@ -217,6 +217,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         metalMaterialRecipe(consumer, HIGH_CARBON_STEEL, folder, "high_carbon_steel", false);
         metalMaterialRecipe(consumer, HIGH_SPEED_STEEL, folder, "high_speed_steel", false);
         metalMaterialRecipe(consumer, SONIC_STEEL, folder, "sonic_steel", false);
+        metalMaterialRecipe(consumer, BRASS, folder, "brass", false);
         metalMaterialRecipe(consumer, BLACK_STEEL, folder, "black_steel", true);
         materialRecipe(consumer, CARBORUNDUM, Ingredient.of(forgeItem("gems/carborundum")), 1, 1, folder + "carborundum/gem");
         materialRecipe(consumer, CARBORUNDUM, Ingredient.of(forgeItem("storage_blocks/carborundum")), 9, 1, folder + "carborundum/block");
@@ -236,6 +237,8 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialMeltingCasting(consumer, HIGH_CARBON_STEEL, TFFluids.MOLTEN_HIGH_CARBON_STEEL, folder);
         materialMeltingCasting(consumer, HIGH_SPEED_STEEL, TFFluids.MOLTEN_HIGH_SPEED_STEEL, folder);
         materialMeltingCasting(consumer, SONIC_STEEL, TFFluids.MOLTEN_SONIC_STEEL, folder);
+        // 黄铜用匠魂自带的熔融黄铜（锭 / 粒 / 块的熔铸和铜 + 锌合金配方由匠魂提供，有了 forge:ingots/brass 就启用）
+        materialMeltingCasting(consumer, BRASS, TinkerFluids.moltenBrass, folder);
         materialMeltingCasting(consumer, CARBORUNDUM, TFFluids.MOLTEN_CARBORUNDUM, FluidValues.GEM, folder);
         compatMeltingCasting(consumer, BLACK_STEEL, TFFluids.MOLTEN_BLACK_STEEL, folder);
         // 硬玉：每份材料 100mB，可用铸模直接浇铸部件，部件熔化回熔融硬玉
@@ -289,8 +292,8 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
 
     /**
      * 树脂、树胶材料：
-     * 胶合木板 = 木板 + 250mB 金合欢胶（浇铸盆，60 秒）；浸脂木板 = 木板 + 250mB 松脂（600 秒）；
-     * 木质部件直接浇（每份材料同样的量，胶合木 60 秒、浸脂木 600 秒）；蕨束前体 = 2 蕨 + 1 木棍，浇 100mB 松脂（5 秒）得到蕨编束；
+     * 胶合木板 = 木板 + 250mB 金合欢胶（浇铸盆，60 秒）；浸脂木板 = 木板 + 250mB 松脂（60 秒）；
+     * 木质部件直接浇（每份材料同样的量，都是 60 秒）；蕨束前体 = 2 蕨 + 1 木棍，浇 100mB 松脂（5 秒）得到蕨编束；
      * 松脂作为黏液材料浇黏液装备得到琥珀，每份 250mB；胶合木工具 + 胶合木板在工匠站里固化。
      */
     private void addResinRecipes(Consumer<FinishedRecipe> consumer)
@@ -303,11 +306,11 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
                 .save(consumer, location("smeltery/casting/glued_planks"));
         ItemCastingRecipeBuilder.basinRecipe(TFItems.RESIN_PLANKS)
                 .setFluid(TFFluids.PINE_RESIN.getLocalTag(), FluidValues.SLIMEBALL)
-                .setCoolingTime(600 * 20)
+                .setCoolingTime(60 * 20)
                 .setCast(ItemTags.PLANKS, true)
                 .save(consumer, location("smeltery/casting/resin_planks"));
         timedComposite(consumer, TFFluids.ACACIA_GUM.getLocalTag(), 60, GLUED_WOOD, folder + "composite/glued_wood");
-        timedComposite(consumer, TFFluids.PINE_RESIN.getLocalTag(), 600, RESIN_WOOD, folder + "composite/resin_wood");
+        timedComposite(consumer, TFFluids.PINE_RESIN.getLocalTag(), 60, RESIN_WOOD, folder + "composite/resin_wood");
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, TFItems.FERN_BUNDLE_PRECURSOR)
                 .requires(Items.FERN).requires(Items.FERN).requires(Tags.Items.RODS_WOODEN)

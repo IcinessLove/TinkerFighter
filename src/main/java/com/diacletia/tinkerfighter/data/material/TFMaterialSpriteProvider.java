@@ -77,6 +77,11 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
                 .fallbacks("crystal", "metal")
                 .colorMapper(palette(0xFF009529, 0xFF00AA2C, 0xFF17DD62, 0xFF41F384, 0xFF82F6AD, 0xFFDBFFEB));
         // 冰玉：结着霜的浅青绿，高光近白；同时生成冰玉物品贴图（宝石形）
+        // 黄铜：暖黄的铜锌合金，同时生成锭 / 粒 / 块贴图
+        buildMaterial(BRASS).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, StatlessMaterialStats.BINDING.getIdentifier(), LimbMaterialStats.ID, GripMaterialStats.ID,
+                        TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
+                .fallbacks("metal")
+                .colorMapper(palette(0xFF3F2C0C, 0xFF654812, 0xFF8C6A1C, 0xFFB38E2C, 0xFFD6B04A, 0xFFF3DE8E));
         buildMaterial(ICE_JADE).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, LimbMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.GEM)
                 .fallbacks("crystal", "metal")
                 .colorMapper(palette(0xFF1C4A45, 0xFF2A675F, 0xFF3D8A80, 0xFF5DAEA2, 0xFF8FD3C7, 0xFFE0FAF4));
@@ -113,14 +118,14 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         buildMaterial(AMBER).slime().fallbacks("slime")
                 .colorMapper(palette(0xFF4A2205, 0xFF7A3B08, 0xFFA85A10, 0xFFD07F1C, 0xFFE8A53A, 0xFFF8D27A));
         // 胶合木：浅黄褐色的胶合板，同时生成胶合木板方块贴图
-        buildMaterial(GLUED_WOOD).statType(HandleMaterialStats.ID, GripMaterialStats.ID, LimbMaterialStats.ID, TFPartSpriteProvider.PLANKS)
+        buildMaterial(GLUED_WOOD).shieldCore().statType(HandleMaterialStats.ID, GripMaterialStats.ID, LimbMaterialStats.ID, TFPartSpriteProvider.PLANKS)
                 .fallbacks("wood", "stick")
                 .colorMapper(palette(0xFF4E3A1C, 0xFF6F5428, 0xFF927237, 0xFFB39248, 0xFFD0B062, 0xFFEBD596));
         // 蕨编束：蕨叶绿
         buildMaterial(FERN_BUNDLE).statType(HandleMaterialStats.ID, StatlessMaterialStats.BINDING.getIdentifier()).fallbacks("vine", "wood")
                 .colorMapper(palette(0xFF1F3A12, 0xFF2D5219, 0xFF3E6B22, 0xFF548A2E, 0xFF6FA83E, 0xFFA2CF6A));
         // 浸脂木：油亮的深琥珀褐色，同时生成浸脂木板方块贴图
-        buildMaterial(RESIN_WOOD).statType(HandleMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.PLANKS).fallbacks("wood", "stick")
+        buildMaterial(RESIN_WOOD).shieldCore().statType(HandleMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.PLANKS).fallbacks("wood", "stick")
                 .colorMapper(palette(0xFF2A1406, 0xFF46220B, 0xFF673512, 0xFF8B4C1B, 0xFFB06A2B, 0xFFDDA05A));
 
         // 矿床提炼出的四种金属：锡银白偏蓝、锌浅蓝灰、铅深蓝紫灰、镍淡黄银白

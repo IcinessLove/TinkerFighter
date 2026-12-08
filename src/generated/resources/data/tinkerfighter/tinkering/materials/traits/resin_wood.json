@@ -4,5 +4,13 @@
       "level": 1,
       "name": "tinkerfighter:steady_grip"
     }
-  ]
+  ],
+  "perStat": {
+    "tconstruct:shield_core": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:braced"
+      }
+    ]
+  }
 }

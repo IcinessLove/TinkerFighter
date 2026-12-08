@@ -1,6 +1,8 @@
 package com.diacletia.tinkerfighter;
 
 import com.diacletia.tinkerfighter.content.modifier.CheeseCureModule;
+import com.diacletia.tinkerfighter.content.modifier.GrappleCooldownModule;
+import com.diacletia.tinkerfighter.content.modifier.SlingCooldownModule;
 import com.diacletia.tinkerfighter.content.quench.QuenchHandler;
 import com.diacletia.tinkerfighter.data.TFDataGenerators;
 import com.diacletia.tinkerfighter.registry.TFRegisters;
@@ -49,6 +51,9 @@ public class TinkerFighter
         if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER)
         {
             ModifierModule.LOADER.register(getResource("edible_cure_random_effect"), CheeseCureModule.LOADER);
+            // 匠魂位移技能的冷却，加在覆盖的匠魂词条 JSON 里（见 MobilityAbility）
+            ModifierModule.LOADER.register(getResource("sling_cooldown"), SlingCooldownModule.LOADER);
+            ModifierModule.LOADER.register(getResource("grapple_cooldown"), GrappleCooldownModule.LOADER);
         }
     }
 

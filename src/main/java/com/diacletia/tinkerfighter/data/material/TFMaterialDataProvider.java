@@ -49,6 +49,8 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         // 冰玉 III、诱导木 I（第五期）：冰玉、诱导木板在部件制作台使用，1 个 = 1 份
         addMaterial(ICE_JADE, 3, ORDER_WEAPON, true);
         addMaterial(INDUCED_WOOD, 1, ORDER_SPECIAL, true);
+        // 黄铜 III：熔融黄铜用匠魂自带的；和匠魂的金属一样部件只能浇铸，锭用来修理
+        addMaterial(BRASS, 3, ORDER_GENERAL, false);
         // 铭文青铜：五类铭文各一种材料，III 级（同青铜），铭文青铜锭在部件制作台使用，1 锭 = 1 份
         for (Inscription inscription : Inscription.values())
         {

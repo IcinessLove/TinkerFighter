@@ -5,6 +5,7 @@
     "#forge:ingots/clay_coated_steel",
     "#forge:ingots/high_carbon_steel",
     "#forge:ingots/high_speed_steel",
-    "#forge:ingots/sonic_steel"
+    "#forge:ingots/sonic_steel",
+    "#forge:ingots/brass"
   ]
 }

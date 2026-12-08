@@ -3,10 +3,14 @@ package com.diacletia.tinkerfighter.gametest;
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.item.HotItem;
 import com.diacletia.tinkerfighter.content.item.PrecursorPartItem;
+import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
 import com.diacletia.tinkerfighter.content.modifier.BrittleModifier;
+import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.recipe.HeatingRecipe;
 import com.diacletia.tinkerfighter.content.recipe.PrecursorCastingRecipe;
 import com.diacletia.tinkerfighter.library.InscriptionGlow;
+import com.diacletia.tinkerfighter.library.MobilityAbility;
+import com.diacletia.tinkerfighter.library.TFCooldowns;
 import com.diacletia.tinkerfighter.library.TFMaterialIds;
 import com.diacletia.tinkerfighter.registry.TFEffects;
 import com.diacletia.tinkerfighter.registry.TFFluids;
@@ -250,7 +254,7 @@ public final class TinkerFighterTests
         report(helper, partOk && hcRejected && ingotOk ? null : "ichor on steel pick head -> " + hssPrecursor + ", on high carbon steel head rejected " + hcRejected + ", on steel ingot -> " + ingotResult);
     }
 
-    /** 积竹柲块：乳漆浇竹板，浇铸盆冷却 600 秒 */
+    /** 积竹柲块：乳漆浇竹板，浇铸盆冷却 60 秒 */
     @GameTest(template = TEMPLATE)
     public static void jizhuCooling(GameTestHelper helper)
     {
@@ -263,7 +267,7 @@ public final class TinkerFighterTests
             return;
         }
         int ticks = recipe.get().getCoolingTime(inv);
-        report(helper, ticks == 600 * 20 ? null : "jizhu cooling should be 12000 ticks, got " + ticks);
+        report(helper, ticks == 60 * 20 ? null : "jizhu cooling should be 1200 ticks, got " + ticks);
     }
 
     /* 淬火与冷却（在世界里） */
@@ -877,6 +881,129 @@ public final class TinkerFighterTests
         return player;
     }
 
+    /*
+     * 稳架：脚踏地面、没疾跑、连续举盾 15 刻后架稳；架稳时盾被禁用（100 刻）→ 只禁用 80 刻；
+     * 疾跑或离地时重新计数；普通盾牌不算；每件浸脂木基底的层板盔甲再 -5%，合计最多 -30%
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void bracedShield(GameTestHelper helper)
+    {
+        Item plateShield = TinkerTools.plateShield.get();
+        net.minecraft.world.entity.player.Player player = bracingPlayer(helper, shieldWithCore(TFMaterialIds.RESIN_WOOD));
+        if (ModifierUtil.getModifierLevel(player.getUseItem(), TFModifiers.BRACED.getId()) <= 0 || player.getUseItem().getItem() != plateShield)
+        {
+            helper.fail("the resin wood plate shield should be in use with braced: " + player.getUseItem() + " " + ToolStack.from(player.getUseItem()).getModifierList());
+            return;
+        }
+        braceTicks(player, BracedModifier.BRACE_TICKS - 1);
+        float early = BracedModifier.reduction(player);
+        braceTicks(player, 1);
+        float braced = BracedModifier.reduction(player);
+        // 禁用流程：格挡 → 原版加 100 刻冷却 → 这一刻结束时缩短
+        BracedModifier.onBlock(player);
+        player.getCooldowns().addCooldown(plateShield, 100);
+        BracedModifier.onServerTickEnd();
+        int disabled = cooldownTotal(player.getCooldowns(), plateShield);
+        // 盾已经在冷却中：不再缩短
+        BracedModifier.onBlock(player);
+        BracedModifier.onServerTickEnd();
+        int again = cooldownTotal(player.getCooldowns(), plateShield);
+        // 没被禁用的格挡：什么都不做
+        net.minecraft.world.entity.player.Player blockedOnly = bracingPlayer(helper, shieldWithCore(TFMaterialIds.RESIN_WOOD));
+        braceTicks(blockedOnly, BracedModifier.BRACE_TICKS);
+        BracedModifier.onBlock(blockedOnly);
+        BracedModifier.onServerTickEnd();
+        boolean blockedCooling = blockedOnly.getCooldowns().isOnCooldown(plateShield);
+        // 疾跑一刻：重新计数
+        net.minecraft.world.entity.player.Player sprinter = bracingPlayer(helper, shieldWithCore(TFMaterialIds.RESIN_WOOD));
+        braceTicks(sprinter, BracedModifier.BRACE_TICKS);
+        sprinter.setSprinting(true);
+        braceTicks(sprinter, 1);
+        sprinter.setSprinting(false);
+        braceTicks(sprinter, BracedModifier.BRACE_TICKS - 1);
+        float afterSprint = BracedModifier.reduction(sprinter);
+        // 离地：当下就不算架稳
+        net.minecraft.world.entity.player.Player jumper = bracingPlayer(helper, shieldWithCore(TFMaterialIds.RESIN_WOOD));
+        braceTicks(jumper, BracedModifier.BRACE_TICKS);
+        jumper.setOnGround(false);
+        float airborne = BracedModifier.reduction(jumper);
+        // 普通盾牌 / 其他基底
+        net.minecraft.world.entity.player.Player vanilla = bracingPlayer(helper, new ItemStack(net.minecraft.world.item.Items.SHIELD));
+        braceTicks(vanilla, BracedModifier.BRACE_TICKS);
+        net.minecraft.world.entity.player.Player soulwood = bracingPlayer(helper, soulwoodShield());
+        braceTicks(soulwood, BracedModifier.BRACE_TICKS);
+        float others = BracedModifier.reduction(vanilla) + BracedModifier.reduction(soulwood);
+        if (!near(early, 0) || !near(braced, 0.20f) || disabled != 80 || again != 80 || blockedCooling || !near(afterSprint, 0) || !near(airborne, 0) || !near(others, 0))
+        {
+            helper.fail("before 15 ticks " + early + ", braced " + braced + ", disabled for " + disabled + " (expected 80), again " + again
+                    + ", cooling without a disable " + blockedCooling + ", after a sprint " + afterSprint + ", airborne " + airborne + ", vanilla/soulwood " + others);
+            return;
+        }
+        // 有 Tinkers' Things 时：一件浸脂木基底的层板盔甲 -25%，四件封顶 -30%；只穿盔甲、拿普通盾牌不起作用
+        if (net.minecraftforge.fml.ModList.get().isLoaded("tinkers_things"))
+        {
+            net.minecraft.world.entity.player.Player onePiece = bracingPlayer(helper, shieldWithCore(TFMaterialIds.RESIN_WOOD));
+            net.minecraft.world.entity.player.Player fourPieces = bracingPlayer(helper, shieldWithCore(TFMaterialIds.RESIN_WOOD));
+            net.minecraft.world.entity.player.Player armorOnly = bracingPlayer(helper, new ItemStack(net.minecraft.world.item.Items.SHIELD));
+            MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
+            {
+                String piece = switch (slot) { case HEAD -> "helmet"; case CHEST -> "chestplate"; case LEGS -> "leggings"; default -> "boots"; };
+                Item item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("tinkers_things", "laminar_" + piece));
+                ItemStack armor = ToolStack.createTool(item, ((IModifiable) item).getToolDefinition(), MaterialNBT.of(iron, iron, MaterialVariant.of((MaterialVariantId) TFMaterialIds.RESIN_WOOD))).createStack();
+                if (slot == EquipmentSlot.HEAD)
+                {
+                    onePiece.setItemSlot(slot, armor.copy());
+                }
+                fourPieces.setItemSlot(slot, armor.copy());
+                armorOnly.setItemSlot(slot, armor.copy());
+            }
+            for (net.minecraft.world.entity.player.Player each : List.of(onePiece, fourPieces, armorOnly))
+            {
+                braceTicks(each, BracedModifier.BRACE_TICKS);
+            }
+            float one = BracedModifier.reduction(onePiece);
+            float four = BracedModifier.reduction(fourPieces);
+            float alone = BracedModifier.reduction(armorOnly);
+            BracedModifier.onBlock(fourPieces);
+            fourPieces.getCooldowns().addCooldown(plateShield, 100);
+            BracedModifier.onServerTickEnd();
+            int capped = cooldownTotal(fourPieces.getCooldowns(), plateShield);
+            if (!near(one, 0.25f) || !near(four, 0.30f) || !near(alone, 0) || capped != 70)
+            {
+                helper.fail("one laminar piece " + one + ", four " + four + " (disabled for " + capped + ", expected 70), armor with a vanilla shield " + alone);
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    /** 站在地上、没疾跑、副手举着盾的模拟玩家 */
+    private static net.minecraft.world.entity.player.Player bracingPlayer(GameTestHelper helper, ItemStack shield)
+    {
+        net.minecraft.world.entity.player.Player player = shieldedPlayer(helper, shield);
+        player.setOnGround(true);
+        player.setSprinting(false);
+        return player;
+    }
+
+    private static void braceTicks(net.minecraft.world.entity.player.Player player, int ticks)
+    {
+        for (int i = 0; i < ticks; i++)
+        {
+            BracedModifier.onPlayerTick(player);
+        }
+    }
+
+    /** 物品冷却的总长（刻），没有冷却时为 0 */
+    private static int cooldownTotal(net.minecraft.world.item.ItemCooldowns cooldowns, Item item)
+    {
+        float now = cooldowns.getCooldownPercent(item, 0);
+        float later = cooldowns.getCooldownPercent(item, 1);
+        return now <= later ? 0 : Math.round(1 / (now - later));
+    }
+
     /* 积竹箭杆：箭伤按与目标的相对速度结算；穿透时每次重新按新的相对速度算 */
 
     @GameTest(template = TEMPLATE)
@@ -934,9 +1061,15 @@ public final class TinkerFighterTests
 
     private static ItemStack soulwoodShield()
     {
+        return shieldWithCore(TFMaterialIds.SOULWOOD);
+    }
+
+    /** 指定盾牌基底的匠魂镶板盾牌 */
+    private static ItemStack shieldWithCore(MaterialId core)
+    {
         Item plateShield = TinkerTools.plateShield.get();
         return ToolStack.createTool(plateShield, ((IModifiable) plateShield).getToolDefinition(),
-                MaterialNBT.of(MaterialVariant.of((MaterialVariantId) TFMaterialIds.SOULWOOD))).createStack();
+                MaterialNBT.of(MaterialVariant.of((MaterialVariantId) core))).createStack();
     }
 
     /** 燧石箭头 + 指定箭杆 + 羽毛箭羽 */
@@ -2003,17 +2136,24 @@ public final class TinkerFighterTests
                 {TFMaterialIds.AMBER, slimeknights.tconstruct.tools.stats.SlimeStats.ID, TFModifiers.STILL_FRAME.getId()},
                 {TFMaterialIds.GLUED_WOOD, slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID, TFModifiers.MONOLITHIC.getId()},
                 {TFMaterialIds.FERN_BUNDLE, slimeknights.tconstruct.tools.stats.StatlessMaterialStats.BINDING.getIdentifier(), TFModifiers.EFFORTLESS.getId()},
-                {TFMaterialIds.RESIN_WOOD, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID, TFModifiers.STEADY_GRIP.getId()}};
+                {TFMaterialIds.RESIN_WOOD, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID, TFModifiers.STEADY_GRIP.getId()},
+                {TFMaterialIds.GLUED_WOOD, slimeknights.tconstruct.tools.stats.StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.MONOLITHIC.getId()},
+                {TFMaterialIds.RESIN_WOOD, slimeknights.tconstruct.tools.stats.StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.BRACED.getId()}};
         for (Object[] row : traits)
         {
-            var traitList = registry.getTraits((MaterialId) row[0], (slimeknights.tconstruct.library.materials.stats.MaterialStatsId) row[1]);
+            var statsId = (slimeknights.tconstruct.library.materials.stats.MaterialStatsId) row[1];
+            var traitList = registry.getTraits((MaterialId) row[0], statsId);
             if (traitList.stream().noneMatch(entry -> entry.getId().equals(row[2])))
             {
                 errors.append(row[0]).append(" ").append(row[1]).append(" traits ").append(traitList).append("; ");
             }
+            if (registry.getMaterialStats((MaterialId) row[0], statsId).isEmpty())
+            {
+                errors.append(row[0]).append(" has no ").append(row[1]).append(" stats; ");
+            }
         }
         // 浇铸盆：木板 + 胶液
-        Object[][] basin = {{net.minecraft.world.item.Items.OAK_PLANKS, TFFluids.ACACIA_GUM.get(), "glued_planks", 1200}, {net.minecraft.world.item.Items.SPRUCE_PLANKS, TFFluids.PINE_RESIN.get(), "resin_planks", 12000}};
+        Object[][] basin = {{net.minecraft.world.item.Items.OAK_PLANKS, TFFluids.ACACIA_GUM.get(), "glued_planks", 1200}, {net.minecraft.world.item.Items.SPRUCE_PLANKS, TFFluids.PINE_RESIN.get(), "resin_planks", 1200}};
         for (Object[] row : basin)
         {
             ICastingContainer inv = container(new ItemStack((Item) row[0]), (Fluid) row[1]);
@@ -2042,6 +2182,19 @@ public final class TinkerFighterTests
         if (!handleResult.equals(TFMaterialIds.GLUED_WOOD + "/250/1200"))
         {
             errors.append("wood handle + acacia gum -> ").append(handleResult).append("; ");
+        }
+        // 木质盾牌基底（4 份材料）+ 松脂 → 浸脂木盾牌基底，1000mB、60 秒；胶合木同理
+        var shieldCore = (slimeknights.tconstruct.library.tools.part.IMaterialItem) net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("tconstruct", "shield_core"));
+        for (Object[] row : new Object[][] {{TFFluids.PINE_RESIN.get(), TFMaterialIds.RESIN_WOOD}, {TFFluids.ACACIA_GUM.get(), TFMaterialIds.GLUED_WOOD}})
+        {
+            ICastingContainer core = container(shieldCore.withMaterial(MaterialIds.wood), (Fluid) row[0]);
+            String coreResult = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), core, level)
+                    .map(recipe -> shieldCore.getMaterial(recipe.assemble(core, level.registryAccess())).getId() + "/" + recipe.getFluidAmount(core)
+                            + "/" + recipe.getCoolingTime(core)).orElse("none");
+            if (!coreResult.equals(row[1] + "/1000/1200"))
+            {
+                errors.append("wood shield core + ").append(row[0]).append(" -> ").append(coreResult).append("; ");
+            }
         }
         ItemStack woodHead = TinkerToolParts.pickHead.get().withMaterial(MaterialIds.wood);
         if (level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), container(woodHead, TFFluids.ACACIA_GUM.get()), level).isPresent())
@@ -2617,6 +2770,182 @@ public final class TinkerFighterTests
         report(helper, errors.isEmpty() ? null : errors.toString());
     }
 
+    /* 黄铜 III：头部 / 手柄 / 绑定结 / 弓臂 / 弓把属性和钎料；黄铜锭挂 forge:ingots/brass，匠魂的铜锌合金、熔融黄铜浇锭、铸模浇部件都可用 */
+
+    @GameTest(template = TEMPLATE)
+    public static void brassMaterial(GameTestHelper helper)
+    {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        IMaterialRegistry registry = MaterialRegistry.getInstance();
+        StringBuilder errors = new StringBuilder();
+        if (registry.getMaterial(TFMaterialIds.BRASS).getTier() != 3)
+        {
+            errors.append("brass tier ").append(registry.getMaterial(TFMaterialIds.BRASS).getTier()).append("; ");
+        }
+        var head = registry.getMaterialStats(TFMaterialIds.BRASS, HeadMaterialStats.ID).map(s -> (HeadMaterialStats) s).orElse(null);
+        if (head == null || head.durability() != 520 || !near(head.miningSpeed(), 7.0f) || !near(head.attack(), 1.75f) || head.tier() != net.minecraft.world.item.Tiers.DIAMOND)
+        {
+            errors.append("brass head ").append(head).append("; ");
+        }
+        var handle = registry.<slimeknights.tconstruct.tools.stats.HandleMaterialStats>getMaterialStats(
+                TFMaterialIds.BRASS, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID).orElse(null);
+        if (handle == null || !near(handle.durability(), 0.20f) || !near(handle.attackDamage(), -0.10f)
+                || !near(handle.meleeSpeed(), 0f) || !near(handle.miningSpeed(), 0.20f))
+        {
+            errors.append("brass handle ").append(handle).append("; ");
+        }
+        var limb = registry.getMaterialStats(TFMaterialIds.BRASS, slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID).map(s -> (slimeknights.tconstruct.tools.stats.LimbMaterialStats) s).orElse(null);
+        if (limb == null || limb.durability() != 520 || !near(limb.drawSpeed(), 0.05f) || !near(limb.velocity(), -0.10f) || !near(limb.accuracy(), 0.15f))
+        {
+            errors.append("brass limb ").append(limb).append("; ");
+        }
+        var grip = registry.getMaterialStats(TFMaterialIds.BRASS, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID).map(s -> (slimeknights.tconstruct.tools.stats.GripMaterialStats) s).orElse(null);
+        if (grip == null || !near(grip.durability(), 0.10f) || !near(grip.accuracy(), 0.20f) || !near(grip.meleeDamage(), 1.75f))
+        {
+            errors.append("brass grip ").append(grip).append("; ");
+        }
+        var binding = slimeknights.tconstruct.tools.stats.StatlessMaterialStats.BINDING.getIdentifier();
+        if (registry.getMaterialStats(TFMaterialIds.BRASS, binding).isEmpty())
+        {
+            errors.append("brass should have a binding; ");
+        }
+        for (var stat : List.of(HeadMaterialStats.ID, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID, binding,
+                slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID))
+        {
+            var traits = registry.getTraits(TFMaterialIds.BRASS, stat).stream().map(ModifierEntry::getId).toList();
+            if (!traits.equals(List.of(TFModifiers.SOLDER.getId())))
+            {
+                errors.append("brass ").append(stat).append(" traits ").append(traits).append("; ");
+            }
+        }
+        // 锭的标签、匠魂的铜锌合金
+        if (!new ItemStack(TFItems.BRASS.getIngot()).is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("forge", "ingots/brass"))))
+        {
+            errors.append("brass ingot is not in forge:ingots/brass; ");
+        }
+        if (level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("tconstruct", "smeltery/alloys/molten_brass")).isEmpty())
+        {
+            errors.append("tconstruct brass alloy is not loaded; ");
+        }
+        // 熔融黄铜：锭铸模 → 黄铜锭（90mB），镐头铸模 → 黄铜镐头（180mB）
+        ICastingContainer ingot = container(new ItemStack(slimeknights.tconstruct.smeltery.TinkerSmeltery.ingotCast.get()), TinkerFluids.moltenBrass.get());
+        String ingotResult = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), ingot, level)
+                .map(recipe -> net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(recipe.assemble(ingot, level.registryAccess()).getItem()) + "/" + recipe.getFluidAmount(ingot)).orElse("none");
+        if (!ingotResult.equals(TinkerFighter.getResource("brass_ingot") + "/90"))
+        {
+            errors.append("ingot cast + molten brass -> ").append(ingotResult).append("; ");
+        }
+        ICastingContainer pickHead = container(new ItemStack(slimeknights.tconstruct.smeltery.TinkerSmeltery.pickHeadCast.get()), TinkerFluids.moltenBrass.get());
+        String headResult = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), pickHead, level)
+                .map(recipe -> TinkerToolParts.pickHead.get().getMaterial(recipe.assemble(pickHead, level.registryAccess())).getId() + "/" + recipe.getFluidAmount(pickHead)).orElse("none");
+        if (!headResult.equals(TFMaterialIds.BRASS + "/180"))
+        {
+            errors.append("pick head cast + molten brass -> ").append(headResult).append("; ");
+        }
+        // 黄铜锭 = 1 份黄铜（修理用）
+        ItemStack ingotStack = new ItemStack(TFItems.BRASS.getIngot());
+        String material = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.MATERIAL.get(), (slimeknights.mantle.recipe.container.ISingleStackContainer) () -> ingotStack, level)
+                .map(recipe -> recipe.getMaterial().getId() + "/" + recipe.getValue() + "/" + recipe.getNeeded()).orElse("none");
+        if (!material.equals(TFMaterialIds.BRASS + "/1/1"))
+        {
+            errors.append("brass ingot material -> ").append(material).append("; ");
+        }
+        report(helper, errors.isEmpty() ? null : errors.toString());
+    }
+
+    /*
+     * 钎料：黄铜镐头 + 黄铜手柄（钎料 II，20%）在工匠站上用红石加急速（每级 45 个），服务端这一刻结束时返还：
+     * 一格 64 个 → 用掉 45、返还 9，剩 28；一格正好 45 个 → 用光后 9 个放回原格；
+     * 22 + 64 分两格 → 合计用掉 45、按合计返还 9（逐格取整只有 8），叠进还有红石的那格；
+     * 原格被别的东西占了 → 进背包；没有钎料的铁镐不返还（剩 19）；比例 10% / 级，封顶 50%
+     */
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void solderRefund(GameTestHelper helper)
+    {
+        if (SolderModifier.percent(1) != 10 || SolderModifier.percent(5) != 50 || SolderModifier.percent(8) != 50)
+        {
+            helper.fail("percent 1/5/8: " + SolderModifier.percent(1) + "/" + SolderModifier.percent(5) + "/" + SolderModifier.percent(8));
+            return;
+        }
+        MaterialVariant brass = MaterialVariant.of((MaterialVariantId) TFMaterialIds.BRASS);
+        MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+        Item pickaxe = TinkerTools.pickaxe.get();
+        ItemStack brassPick = ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(), MaterialNBT.of(brass, brass, iron)).createStack();
+        ItemStack ironPick = ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(), MaterialNBT.of(iron, iron, iron)).createStack();
+        int solder = ModifierUtil.getModifierLevel(brassPick, TFModifiers.SOLDER.getId());
+        // 镐头、手柄、绑定结全是黄铜：钎料 III
+        int allBrass = ModifierUtil.getModifierLevel(ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(), MaterialNBT.of(brass, brass, brass)).createStack(), TFModifiers.SOLDER.getId());
+        if (solder != 2 || allBrass != 3)
+        {
+            helper.fail("brass head + handle should give solder II (got " + solder + "), an all-brass pickaxe III (got " + allBrass + ")");
+            return;
+        }
+        Item redstone = net.minecraft.world.item.Items.REDSTONE;
+        StationCraft full = craftAtStation(helper, new BlockPos(0, 1, 0), brassPick, new ItemStack(redstone, 64));
+        StationCraft exact = craftAtStation(helper, new BlockPos(1, 1, 0), brassPick, new ItemStack(redstone, 45));
+        StationCraft split = craftAtStation(helper, new BlockPos(2, 1, 0), brassPick, new ItemStack(redstone, 22), new ItemStack(redstone, 64));
+        StationCraft plain = craftAtStation(helper, new BlockPos(0, 1, 1), ironPick, new ItemStack(redstone, 64));
+        StationCraft blocked = craftAtStation(helper, new BlockPos(1, 1, 1), brassPick, new ItemStack(redstone, 45));
+        for (StationCraft craft : List.of(full, exact, split, plain, blocked))
+        {
+            if (craft.result().isEmpty() || ModifierUtil.getModifierLevel(craft.result(), slimeknights.tconstruct.tools.data.ModifierIds.haste) != 1)
+            {
+                helper.fail("haste was not added: " + craft.result() + " " + (craft.result().isEmpty() ? "" : ToolStack.from(craft.result()).getModifierList()));
+                return;
+            }
+        }
+        // 匠魂当场扣掉 45 个，返还要等这一刻结束
+        String before = redstoneIn(full.station());
+        // 原来那格被占：返还进背包
+        blocked.station().setItem(1, new ItemStack(net.minecraft.world.item.Items.STICK));
+        helper.runAfterDelay(1, () -> {
+            String after = redstoneIn(full.station()) + " " + redstoneIn(exact.station()) + " " + redstoneIn(split.station()) + " " + redstoneIn(plain.station());
+            int backpack = blocked.player().getInventory().countItem(redstone);
+            String expected = "28 9 0,50 19";
+            report(helper, before.equals("19") && after.equals(expected) && backpack == 9 && blocked.station().getItem(1).is(net.minecraft.world.item.Items.STICK) ? null
+                    : "right after crafting " + before + " (expected 19), after the tick \"" + after + "\" (expected \"" + expected + "\"), backpack " + backpack + " (expected 9)");
+        });
+    }
+
+    private record StationCraft(slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity station, net.minecraft.world.entity.player.Player player, ItemStack result) {}
+
+    /** 放一个工匠站，模拟玩家打开它、放好工具和材料、取出成品 */
+    private static StationCraft craftAtStation(GameTestHelper helper, BlockPos pos, ItemStack tool, ItemStack... inputs)
+    {
+        helper.setBlock(pos, slimeknights.tconstruct.tables.TinkerTables.tinkerStation.get());
+        var station = (slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity) helper.getBlockEntity(pos);
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        player.containerMenu = new slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu(1, player.getInventory(), station);
+        station.setItem(0, tool.copy());
+        for (int i = 0; i < inputs.length; i++)
+        {
+            station.setItem(i + 1, inputs[i].copy());
+        }
+        ItemStack result = station.calcResult(player);
+        if (!result.isEmpty())
+        {
+            station.onCraft(player, result, 1);
+        }
+        return new StationCraft(station, player, result);
+    }
+
+    /** 各输入格里的红石数，逗号分隔，末尾的空格省略 */
+    private static String redstoneIn(slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity station)
+    {
+        List<String> counts = new java.util.ArrayList<>();
+        for (int i = 0; i < station.getInputCount(); i++)
+        {
+            ItemStack stack = station.getItem(i + 1);
+            counts.add(String.valueOf(stack.is(net.minecraft.world.item.Items.REDSTONE) ? stack.getCount() : 0));
+        }
+        while (counts.size() > 1 && counts.get(counts.size() - 1).equals("0"))
+        {
+            counts.remove(counts.size() - 1);
+        }
+        return String.join(",", counts);
+    }
+
     /*
      * 文字颜色（mantle/colors.json）：本模组每个材料（含两个变体）和每个词条都有颜色，
      * 否则工匠大百科的页面标题、工具提示里的名字会是默认色；也不留没有对应材料 / 词条的键
@@ -3014,6 +3343,124 @@ public final class TinkerFighterTests
         Item item = TinkerTools.sword.get();
         MaterialNBT materials = MaterialNBT.of(MaterialVariant.of((MaterialVariantId) blade), MaterialVariant.of((MaterialVariantId) MaterialIds.wood), MaterialVariant.of((MaterialVariantId) MaterialIds.wood));
         return ToolStack.createTool(item, ((IModifiable) item).getToolDefinition(), materials);
+    }
+
+    /*
+     * 匠魂位移技能冷却：基础秒数 / 拉弓速度，成功时开始；冷却中拦下右键 / 头盔快捷键；
+     * 抓钩冷却中抛出的只是普通鱼钩；末影传送换位时不算目标的冷却
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void mobilityCooldowns(GameTestHelper helper)
+    {
+        StringBuilder log = new StringBuilder();
+        var right = slimeknights.tconstruct.library.modifiers.hook.interaction.InteractionSource.RIGHT_CLICK;
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var interactHook = slimeknights.tconstruct.library.modifiers.ModifierHooks.GENERAL_INTERACT;
+        var armorHook = slimeknights.tconstruct.library.modifiers.ModifierHooks.ARMOR_INTERACT;
+        MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+        Item pickaxe = TinkerTools.pickaxe.get();
+        // 弹弓类：铁镐（没有拉弓速度，按 1 算）上加这个技能和另一个弹弓技能
+        for (MobilityAbility ability : List.of(MobilityAbility.BONKING, MobilityAbility.FLINGING, MobilityAbility.SPRINGING, MobilityAbility.WARPING))
+        {
+            net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+            ToolStack tool = ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(), MaterialNBT.of(iron, iron, iron));
+            ModifierId otherId = ability == MobilityAbility.BONKING ? MobilityAbility.FLINGING.id() : MobilityAbility.BONKING.id();
+            tool.addModifier(ability.id(), 1);
+            tool.addModifier(otherId, 1);
+            ModifierEntry entry = tool.getModifiers().getEntry(ability.id());
+            ModifierEntry other = tool.getModifiers().getEntry(otherId);
+            var before = entry.getHook(interactHook).onToolUse(tool, entry, player, hand, right);
+            // 另一个技能弹出：不算这个技能的冷却
+            slimeknights.tconstruct.library.modifiers.hook.special.sling.SlingLaunchModifierHook.afterSlingLaunch(tool, player, player, other, 1, 1, net.minecraft.world.phys.Vec3.ZERO);
+            boolean stillReady = ability.isReady(player);
+            slimeknights.tconstruct.library.modifiers.hook.special.sling.SlingLaunchModifierHook.afterSlingLaunch(tool, player, player, entry, 1, 1, net.minecraft.world.phys.Vec3.ZERO);
+            int ticks = TFCooldowns.remaining(player, ability.effect());
+            var during = entry.getHook(interactHook).onToolUse(tool, entry, player, hand, right);
+            boolean helmet = entry.getHook(armorHook).startInteract(tool, entry, player, EquipmentSlot.HEAD, slimeknights.mantle.client.TooltipKey.NORMAL);
+            float overlay = TFCooldowns.overlayFraction(player, tool.createStack());
+            log.append(ability.id().getPath()).append(':').append(before).append(',').append(stillReady).append(',').append(ticks)
+                    .append(',').append(during).append(',').append(helmet).append(',').append(overlay).append(' ');
+        }
+
+        // 抓钩：钓鱼竿（快速装填 II 改了拉弓速度）
+        net.minecraft.world.entity.player.Player angler = helper.makeMockPlayer();
+        Item rodItem = TinkerTools.fishingRod.get();
+        ToolStack rod = ToolStack.createTool(rodItem, ((IModifiable) rodItem).getToolDefinition(), MaterialNBT.of(MaterialVariant.of((MaterialVariantId) MaterialIds.wood),
+                MaterialVariant.of((MaterialVariantId) MaterialIds.string), MaterialVariant.of((MaterialVariantId) MaterialIds.flint)));
+        rod.addModifier(MobilityAbility.GRAPPLE.id(), 1);
+        rod.addModifier(slimeknights.tconstruct.tools.data.ModifierIds.quickCharge, 2);
+        float draw = rod.getStats().get(slimeknights.tconstruct.library.tools.stat.ToolStats.DRAW_SPEED);
+        ModifierEntry grapple = rod.getModifiers().getEntry(MobilityAbility.GRAPPLE.id());
+        var first = new slimeknights.tconstruct.tools.entity.CombatFishingHook(angler, helper.getLevel(), 0, 0, 1, 0);
+        first.setGrapple(slimeknights.tconstruct.tools.entity.CombatFishingHook.GrappleType.DASH);
+        grapple.getHook(slimeknights.tconstruct.library.modifiers.ModifierHooks.PROJECTILE_LAUNCH).onProjectileLaunch(rod, grapple, angler, first, null, new slimeknights.tconstruct.library.tools.nbt.ModDataNBT(), true);
+        String ready = com.diacletia.tinkerfighter.content.modifier.GrappleCooldownModule.READY;
+        boolean flagged = first.getPersistentData().getBoolean(ready) && isGrapple(first);
+        // 挂在方块上收竿：开始冷却
+        grapple.getHook(slimeknights.tconstruct.library.modifiers.ModifierHooks.LAUNCHER_HIT).onLauncherHitBlock(rod, grapple, first, angler, BlockPos.ZERO);
+        int grappleTicks = TFCooldowns.remaining(angler, MobilityAbility.GRAPPLE.effect());
+        // 已经拉过的钩子：收竿前去掉抓钩
+        angler.fishing = first;
+        com.diacletia.tinkerfighter.content.modifier.GrappleCooldownModule.beforeRetrieve(angler);
+        boolean spentGrapple = isGrapple(first);
+        // 冷却中抛出的钩子：没有抓钩，也没有标记
+        var second = new slimeknights.tconstruct.tools.entity.CombatFishingHook(angler, helper.getLevel(), 0, 0, 1, 0);
+        second.setGrapple(slimeknights.tconstruct.tools.entity.CombatFishingHook.GrappleType.DASH);
+        grapple.getHook(slimeknights.tconstruct.library.modifiers.ModifierHooks.PROJECTILE_LAUNCH).onProjectileLaunch(rod, grapple, angler, second, null, new slimeknights.tconstruct.library.tools.nbt.ModDataNBT(), true);
+        log.append("grapple:").append(flagged).append(',').append(Math.abs(draw - 1) > 1e-3).append(',').append(grappleTicks == Math.round(300 / draw))
+                .append(',').append(spentGrapple).append(',').append(isGrapple(second) || second.getPersistentData().contains(ready)).append(' ');
+
+        // 末影传送：使用者传送开始冷却；紧接着目标被送回使用者原位置不算目标的冷却；冷却中取消
+        net.minecraft.world.entity.player.Player user = helper.makeMockPlayer();
+        user.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
+        Pig pig = helper.spawn(EntityType.PIG, new BlockPos(3, 1, 3));
+        ModifierEntry ender = new ModifierEntry(MobilityAbility.ENDERPORTING.id(), 1);
+        net.minecraft.world.phys.Vec3 from = user.position();
+        boolean userFirst = enderport(user, pig.position(), ender);
+        int enderTicks = TFCooldowns.remaining(user, MobilityAbility.ENDERPORTING.effect());
+        boolean swap = enderport(pig, from.add(0, -1, 0), ender);
+        boolean pigReady = MobilityAbility.ENDERPORTING.isReady(pig);
+        boolean userAgain = enderport(user, pig.position(), ender);
+        // 别的词条发的同类事件不管
+        boolean otherModifier = enderport(user, pig.position(), new ModifierEntry(slimeknights.tconstruct.tools.data.ModifierIds.enderclearance, 1));
+        // 猪自己传送（落点不是谁的原位置）：照常算猪的冷却
+        boolean pigOwn = enderport(pig, from.add(4, 0, 4), ender);
+        boolean pigCooling = !MobilityAbility.ENDERPORTING.isReady(pig);
+        // 冷却按手里带末影传送的工具的拉弓速度算
+        ToolStack enderRod = rod.copy();
+        enderRod.addModifier(MobilityAbility.ENDERPORTING.id(), 1);
+        user.setItemInHand(hand, enderRod.createStack());
+        boolean drawFromHand = Math.abs(com.diacletia.tinkerfighter.event.MobilityCooldownEvents.enderportingDrawSpeed(user) - draw) < 1e-6;
+        log.append("ender:").append(userFirst).append(',').append(enderTicks).append(',').append(swap).append(pigReady).append(',').append(userAgain)
+                .append(',').append(otherModifier).append(',').append(pigOwn).append(pigCooling).append(',').append(drawFromHand);
+
+        String expected = "bonking:SUCCESS,true,200,CONSUME,true,1.0 flinging:SUCCESS,true,300,CONSUME,true,1.0 "
+                + "springing:SUCCESS,true,400,CONSUME,true,1.0 warping:SUCCESS,true,400,CONSUME,true,1.0 "
+                + "grapple:true,true,true,false,false ender:true,600,truetrue,false,true,truetrue,true";
+        report(helper, log.toString().equals(expected) ? null : "got " + log + " (rod draw speed " + draw + ")");
+    }
+
+    private static boolean isGrapple(slimeknights.tconstruct.tools.entity.CombatFishingHook hook)
+    {
+        try
+        {
+            var method = slimeknights.tconstruct.tools.entity.CombatFishingHook.class.getDeclaredMethod("isGrapple");
+            method.setAccessible(true);
+            return (boolean) method.invoke(hook);
+        }
+        catch (ReflectiveOperationException e)
+        {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** 发一次末影传送事件，返回是否没被取消 */
+    @SuppressWarnings("deprecation")
+    private static boolean enderport(net.minecraft.world.entity.Entity entity, net.minecraft.world.phys.Vec3 target, ModifierEntry modifier)
+    {
+        var event = new slimeknights.tconstruct.library.events.teleport.EnderportingTeleportEvent(entity, target.x, target.y, target.z, modifier);
+        return !net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
     }
 
     private static ICastingContainer container(ItemStack stack, Fluid fluid)

@@ -1,6 +1,7 @@
 package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
+import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
 import com.diacletia.tinkerfighter.content.modifier.CutStringModifier;
 import com.diacletia.tinkerfighter.content.modifier.FollowThroughModifier;
 import com.diacletia.tinkerfighter.content.modifier.GrooveModifier;
@@ -88,7 +89,10 @@ public final class TFReactionEvents
         }
     }
 
-    /* 借势：格挡 → 攻击（攻击冷却还没重置，蓄力准确）→ 命中 → 下一 tick 补上缩短的刻数 */
+    /*
+     * 借势：格挡 → 攻击（攻击冷却还没重置，蓄力准确）→ 命中 → 下一 tick 补上缩短的刻数。
+     * 稳架：格挡时记下能缩短多少，这一刻结束时盾若被禁用就改短（见 TFCombatEvents#onServerTick）
+     */
 
     @SubscribeEvent
     public static void onShieldBlock(ShieldBlockEvent event)
@@ -96,6 +100,7 @@ public final class TFReactionEvents
         if (event.getEntity() instanceof Player player)
         {
             LeverageModifier.onBlock(player);
+            BracedModifier.onBlock(player);
         }
     }
 
@@ -114,6 +119,11 @@ public final class TFReactionEvents
         if (event.phase == TickEvent.Phase.START && event.side.isServer())
         {
             LeverageModifier.onPlayerTickStart(event.player);
+        }
+        // 稳架：站稳举盾的连续刻数
+        if (event.phase == TickEvent.Phase.END && event.side.isServer())
+        {
+            BracedModifier.onPlayerTick(event.player);
         }
     }
 

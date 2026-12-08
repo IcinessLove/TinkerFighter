@@ -1,14 +1,15 @@
-// 1.20.1	2026-12-04T16:41:55.5874841	TinkerFighter Material Stats
+// 1.20.1	2026-12-08T09:51:09.9214381	TinkerFighter Material Stats
 07233954a4d656c6473d55b27ecc050778d0db54 data/tconstruct/tinkering/materials/stats/jadeite.json
 0e53a9b4ac5ec395492cdfa85b6cc269538f17fa data/tinkerfighter/tinkering/materials/stats/amber.json
 39e4c67c20ce979f8396584f8157da1e9244f727 data/tinkerfighter/tinkering/materials/stats/black_steel.json
+980015123e3f194fc3b57b261542f901a4055c95 data/tinkerfighter/tinkering/materials/stats/brass.json
 0584c2db143cf7e332d86df4da8666d4fc7c0028 data/tinkerfighter/tinkering/materials/stats/carborundum.json
 2f562094573ded1d95d2516cabc8feb368871939 data/tinkerfighter/tinkering/materials/stats/chain.json
 78d968af742aff90403d1afc176991b7e964ff16 data/tinkerfighter/tinkering/materials/stats/clay_coated_steel.json
 17e288a61a8b9a3f98cf0cbe0b08b63c79925692 data/tinkerfighter/tinkering/materials/stats/earth_grass_rope.json
 f80e4aeeb99a161410236fc5b4b6f720eb3ccbca data/tinkerfighter/tinkering/materials/stats/ender_grass_rope.json
 9abd62cd2fe92708b89e3053d86abee64154cf36 data/tinkerfighter/tinkering/materials/stats/fern_bundle.json
-4c1e4a9ed87a33e53af009105f64c772a52389a6 data/tinkerfighter/tinkering/materials/stats/glued_wood.json
+22a199d23cd05069d98e772cc60ecd7565982fbf data/tinkerfighter/tinkering/materials/stats/glued_wood.json
 f83a0884c72ac46bcdfc46dbbfffc3799c1adf79 data/tinkerfighter/tinkering/materials/stats/high_carbon_steel.json
 a3b737fdeeb6105f2656cb913936b59307c35bab data/tinkerfighter/tinkering/materials/stats/high_speed_steel.json
 3865889e3a3fcb9fe423eafe96e9ecc190da8188 data/tinkerfighter/tinkering/materials/stats/ice_jade.json
@@ -21,7 +22,7 @@ d3a517dc11ed73cb69325a2454620a1677b8ff95 data/tinkerfighter/tinkering/materials/
 199443ab86c25209506eac7b9840bc9fbec1131d data/tinkerfighter/tinkering/materials/stats/inscribed_bronze_war.json
 9b68bd246504a5320b48438c33673a966787c9c4 data/tinkerfighter/tinkering/materials/stats/jizhu.json
 ae78834564f4e87ce043cc6190317393cf687b08 data/tinkerfighter/tinkering/materials/stats/liquid_wither.json
-861f3754b1c70718940e40c10a2b6c68c38fc2d7 data/tinkerfighter/tinkering/materials/stats/resin_wood.json
+bd409259c631f3ad7d71f67611a91bce48b2ae7e data/tinkerfighter/tinkering/materials/stats/resin_wood.json
 85a59a7fccb374ec8c393d2739ed5bfdcbdc8fa2 data/tinkerfighter/tinkering/materials/stats/sky_grass_rope.json
 26974fff3574d1d53329aeaa54a57c9fc800c7f7 data/tinkerfighter/tinkering/materials/stats/sonic_steel.json
 f48c21f57e1a8700a7d8df9c9faa8f883a3dfb43 data/tinkerfighter/tinkering/materials/stats/soulwood.json

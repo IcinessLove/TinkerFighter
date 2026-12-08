@@ -10,6 +10,7 @@
       "melee_damage": 0.0,
       "melee_speed": 0.0,
       "mining_speed": 0.0
-    }
+    },
+    "tconstruct:shield_core": {}
   }
 }

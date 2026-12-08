@@ -34,6 +34,8 @@ public final class TFItems
     public static final MetalItemObject HIGH_CARBON_STEEL = BLOCKS.registerMetal("high_carbon_steel", metal(MapColor.COLOR_GRAY), BLOCK_ITEM, PROPS);
     public static final MetalItemObject HIGH_SPEED_STEEL = BLOCKS.registerMetal("high_speed_steel", metal(MapColor.COLOR_LIGHT_BLUE), BLOCK_ITEM, PROPS);
     public static final MetalItemObject SONIC_STEEL = BLOCKS.registerMetal("sonic_steel", metal(MapColor.COLOR_CYAN), BLOCK_ITEM, PROPS);
+    /** 黄铜：用匠魂自带的熔融黄铜（铜 + 锌，605 度）；有了 forge:ingots/brass，匠魂的黄铜合金和锭 / 粒 / 块熔铸配方就会启用 */
+    public static final MetalItemObject BRASS = BLOCKS.registerMetal("brass", metal(MapColor.GOLD), BLOCK_ITEM, PROPS);
 
     // 金刚砂：宝石 + 宝石块
     public static final ItemObject<Item> CARBORUNDUM = ITEMS.register("carborundum", PROPS);

@@ -4,6 +4,8 @@ import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.effect.BleedingEffect;
 import com.diacletia.tinkerfighter.content.effect.CooldownEffect;
 import com.diacletia.tinkerfighter.content.modifier.AdamantModifier;
+import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
+import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.modifier.ExecuteModifier;
 import com.diacletia.tinkerfighter.library.TFCooldowns;
 import com.diacletia.tinkerfighter.library.MotionTracker;
@@ -358,6 +360,8 @@ public final class TFCombatEvents
         if (event.phase == TickEvent.Phase.END)
         {
             ExecuteModifier.onServerTickEnd();
+            BracedModifier.onServerTickEnd();
+            SolderModifier.onServerTickEnd();
         }
     }
 

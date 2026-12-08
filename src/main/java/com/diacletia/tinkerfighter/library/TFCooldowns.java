@@ -139,6 +139,11 @@ public final class TFCooldowns
                 fraction = Math.max(fraction, left / (float) total);
             }
         }
+        // 匠魂的位移技能
+        for (MobilityAbility ability : MobilityAbility.values())
+        {
+            fraction = Math.max(fraction, ability.overlayFraction(player, stack));
+        }
         return Math.min(1, fraction);
     }
 

@@ -2,19 +2,21 @@ package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.modifier.EffortlessModifier;
+import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.modifier.SteadyGripModifier;
 import com.diacletia.tinkerfighter.content.modifier.StillFrameModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 树脂、树胶材料的词条：定格（减疗）、省力（退还饥饿消耗）、稳握（减水平击退）。
+ * 树脂、树胶材料的词条：定格（减疗）、省力（退还饥饿消耗）、稳握（减水平击退）；黄铜的钎料（返还强化材料）。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TFMaterialEvents
@@ -34,6 +36,13 @@ public final class TFMaterialEvents
         {
             event.setAmount(event.getAmount() * multiplier);
         }
+    }
+
+    /** 钎料：工匠站 / 工匠砧加强化时（匠魂扣材料之前）算出要返还的材料，这一刻结束时放回工匠台 */
+    @SubscribeEvent
+    public static void onCrafted(PlayerEvent.ItemCraftedEvent event)
+    {
+        SolderModifier.onCrafted(event.getEntity(), event.getCrafting(), event.getInventory());
     }
 
     /** 省力：破坏方块前退还一部分挖掘的饥饿消耗 */

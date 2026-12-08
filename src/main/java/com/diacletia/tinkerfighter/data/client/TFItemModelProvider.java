@@ -36,6 +36,7 @@ public class TFItemModelProvider extends ItemModelProvider
         metal(TFItems.HIGH_CARBON_STEEL, "high_carbon_steel");
         metal(TFItems.HIGH_SPEED_STEEL, "high_speed_steel");
         metal(TFItems.SONIC_STEEL, "sonic_steel");
+        metal(TFItems.BRASS, "brass");
         metal(TFOres.TIN, "tin");
         metal(TFOres.ZINC, "zinc");
         metal(TFOres.LEAD, "lead");

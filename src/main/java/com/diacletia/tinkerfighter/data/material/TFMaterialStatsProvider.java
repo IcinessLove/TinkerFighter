@@ -119,6 +119,13 @@ public class TFMaterialStatsProvider extends AbstractMaterialStatsDataProvider
                 new GripMaterialStats(0.10f, 0.05f, 2.5f));
         // 诱导木 I：只有头部
         addMaterialStats(INDUCED_WOOD, new HeadMaterialStats(60, 1.0f, WOOD, 1.75f));
+        // 黄铜 III：头部、手柄、绑定结、弓臂、弓把
+        addMaterialStats(BRASS,
+                new HeadMaterialStats(520, 7.0f, DIAMOND, 1.75f),
+                handle(1.20f, 0.90f, 1.00f, 1.20f),
+                StatlessMaterialStats.BINDING,
+                new LimbMaterialStats(520, 0.05f, -0.10f, 0.15f),
+                new GripMaterialStats(0.10f, 0.20f, 1.75f));
 
         // 黑钢 II：一切与匠魂铁相同
         addMaterialStats(BLACK_STEEL,
@@ -139,15 +146,16 @@ public class TFMaterialStatsProvider extends AbstractMaterialStatsDataProvider
         // 黏液靴绑带材料（设计稿没给修复量，参照匠魂的藤蔓 75~180、线 140）
         // 琥珀：黏液材料，耐久 150、黏液覆层 0
         addMaterialStats(AMBER, new SlimeStats(150, 0));
-        // 胶合木：手柄同普通木柄；弓把 -10% 耐久、-0.05 精确度；弓臂 60 耐久、-0.10 拉弓速度、-0.05 初速度
+        // 胶合木：手柄同普通木柄；弓把 -10% 耐久、-0.05 精确度；弓臂 60 耐久、-0.10 拉弓速度、-0.05 初速度；盾牌基底（无数值）
         addMaterialStats(GLUED_WOOD,
                 handle(1.00f, 1.00f, 1.00f, 1.00f),
                 new GripMaterialStats(-0.10f, -0.05f, 0f),
-                new LimbMaterialStats(60, -0.10f, -0.05f, 0f));
+                new LimbMaterialStats(60, -0.10f, -0.05f, 0f),
+                StatlessMaterialStats.SHIELD_CORE);
         // 蕨编束：手柄 +10% 耐久；绑定结只提供词条
         addMaterialStats(FERN_BUNDLE, handle(1.10f, 1.00f, 1.00f, 1.00f), StatlessMaterialStats.BINDING);
-        // 浸脂木：手柄 +20% 耐久；弓把 +20% 耐久、+0.05 精确度
-        addMaterialStats(RESIN_WOOD, handle(1.20f, 1.00f, 1.00f, 1.00f), new GripMaterialStats(0.20f, 0.05f, 0f));
+        // 浸脂木：手柄 +20% 耐久；弓把 +20% 耐久、+0.05 精确度；盾牌基底（无数值）
+        addMaterialStats(RESIN_WOOD, handle(1.20f, 1.00f, 1.00f, 1.00f), new GripMaterialStats(0.20f, 0.05f, 0f), StatlessMaterialStats.SHIELD_CORE);
         // 铭文青铜：沿用匠魂青铜的工具部件属性（头部、手柄、绑定结、弓臂、弓把；铭文词条只对工具有意义，不做盔甲）
         for (Inscription inscription : Inscription.values())
         {

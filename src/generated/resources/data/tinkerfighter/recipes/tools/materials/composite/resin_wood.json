@@ -1,7 +1,7 @@
 {
   "type": "tinkerfighter:timed_composite_casting",
   "amount_per_unit": 250,
-  "cooling_time": 12000,
+  "cooling_time": 1200,
   "fluid": {
     "amount": 250,
     "tag": "tinkerfighter:pine_resin"

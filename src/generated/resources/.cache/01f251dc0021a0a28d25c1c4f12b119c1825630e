@@ -1,5 +1,6 @@
-// 1.20.1	2026-12-04T16:41:55.5386496	Block States: tinkerfighter
+// 1.20.1	2026-12-08T09:44:53.8003065	Block States: tinkerfighter
 028f6e21bb32fba46defc4e65d50a90704a61f37 assets/tinkerfighter/blockstates/acacia_gum_fluid.json
+64c71cb65c3f4fa884df95d62919edf3ba4d6868 assets/tinkerfighter/blockstates/brass_block.json
 d846402c235fecc7734f938326f484e975015a8f assets/tinkerfighter/blockstates/carborundum_block.json
 310be2276dce2086d5eff8586294cb747a333b83 assets/tinkerfighter/blockstates/clay_coated_steel_block.json
 7af2727aef4f7da741bc6a3197d825ebf63d1842 assets/tinkerfighter/blockstates/glued_planks.json
@@ -34,6 +35,7 @@ f62f305bf91417b8d93da0feab17bcffa4d32cc0 assets/tinkerfighter/blockstates/tin_bl
 cf35476e755172db130f11f2fe50ca5c78189e0d assets/tinkerfighter/blockstates/withered_block.json
 ba3015866bcf86508b0771b8cee2a82fb18298cd assets/tinkerfighter/blockstates/xeno_bronze_block.json
 b3d8624ae3168fcf2ce619247ef609f8c633d908 assets/tinkerfighter/blockstates/zinc_block.json
+9af95cec99afb77b846d3ffda77684dd2541cded assets/tinkerfighter/models/block/brass_block.json
 05938e5f43d326f7f7f995d92fe3c218b05d3a13 assets/tinkerfighter/models/block/carborundum_block.json
 b883fa9c9aaa275de6002fea57ee0412ffc8abf7 assets/tinkerfighter/models/block/clay_coated_steel_block.json
 80a16f492f9c1716ecfab41bfa89b482f8b6ef4f assets/tinkerfighter/models/block/glued_planks.json
@@ -54,6 +56,7 @@ b9bdd93774bab7663e1336e6310b78e1e0531eda assets/tinkerfighter/models/block/tin_b
 5462d8206b55e6b26509598e1fa85f5155931c49 assets/tinkerfighter/models/block/withered_block.json
 ff06c002e26f7aea30b0b8eab2634efbf23fb8ce assets/tinkerfighter/models/block/xeno_bronze_block.json
 8bd190ad143765ea9513f9112f3df2c1cc0ee8ad assets/tinkerfighter/models/block/zinc_block.json
+5d92dc2343da360fb34c3f07fe3a36b4e2c05776 assets/tinkerfighter/models/item/brass_block.json
 ee72f170f93064082c74dffda0bf7761defa99a6 assets/tinkerfighter/models/item/carborundum_block.json
 14383bfc5ead1d57c38a052b091b2bf04673ec68 assets/tinkerfighter/models/item/clay_coated_steel_block.json
 e9cf1460105139d012b28200c9d9ceea8c9c96b5 assets/tinkerfighter/models/item/glued_planks.json

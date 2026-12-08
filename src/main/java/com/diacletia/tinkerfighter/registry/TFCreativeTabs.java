@@ -17,7 +17,7 @@ public final class TFCreativeTabs
             .icon(() -> new ItemStack(TFItems.HIGH_SPEED_STEEL.getIngot()))
             .displayItems((params, output) -> {
                 for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                        TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL})
+                        TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
                 {
                     output.accept(metal.getIngot());
                     output.accept(metal.getNugget());

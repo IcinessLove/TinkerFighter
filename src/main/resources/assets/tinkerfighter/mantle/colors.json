@@ -31,6 +31,7 @@
     "cured": "#B39248",
     "effortless": "#6FA83E",
     "steady_grip": "#B06A2B",
+    "braced": "#8B4C1B",
     "succession": "#C9A44C",
     "lingering_might": "#B0452D",
     "chorus": "#D46A8C",
@@ -38,7 +39,8 @@
     "pioneer": "#4E8FB8",
     "concealed_edge": "#82F6AD",
     "frost_crack": "#7CC9BA",
-    "matchmaker": "#BA8669"
+    "matchmaker": "#BA8669",
+    "solder": "#D6B04A"
   },
   "material.tinkerfighter": {
     "liquid_wither": "#57515D",
@@ -67,6 +69,7 @@
     "resin_wood": "#B06A2B",
     "ice_jade": "#7CC9BA",
     "induced_wood": "#BA8669",
+    "brass": "#D6B04A",
     "inscribed_bronze_war": "#D49765",
     "inscribed_bronze_exploration": "#D49765",
     "inscribed_bronze_production": "#D49765",

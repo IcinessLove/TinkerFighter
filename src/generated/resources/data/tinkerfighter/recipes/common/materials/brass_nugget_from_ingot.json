@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:brass_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:brass_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:brass_nugget"
+  }
+}

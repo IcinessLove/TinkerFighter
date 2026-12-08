@@ -62,6 +62,9 @@ public final class TFMaterialIds
     /** 冰玉 III：铸造盆里的浮冰浇 100mB 熔融绿宝石，头部、手柄、弓臂、弓把 */
     public static final MaterialId ICE_JADE = id("ice_jade");
 
+    /** 黄铜 III：匠魂自带的熔融黄铜（铜 + 锌），头部、手柄、绑定结、弓臂、弓把 */
+    public static final MaterialId BRASS = id("brass");
+
     /** 硬玉：匠魂 3.12 自带的材料（原本只用于黏液骨架），本模组追加头部 / 手柄 / 弓臂 / 弓把属性 */
     public static final MaterialId JADEITE = new MaterialId("tconstruct", "jadeite");
 

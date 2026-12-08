@@ -42,6 +42,15 @@ public final class TFEffects
     /** 迅刃内置冷却 */
     public static final RegistryObject<CooldownEffect> SWIFT_EDGE_COOLDOWN = MOB_EFFECTS.register("swift_edge_cooldown", () -> new CooldownEffect(0x8CA9BC, true));
 
+    /* 匠魂位移技能的冷却（见 MobilityAbility），画在带该技能的工具图标上 */
+
+    public static final RegistryObject<CooldownEffect> BONKING_COOLDOWN = MOB_EFFECTS.register("bonking_cooldown", () -> new CooldownEffect(0xB0743C, true));
+    public static final RegistryObject<CooldownEffect> FLINGING_COOLDOWN = MOB_EFFECTS.register("flinging_cooldown", () -> new CooldownEffect(0x6FB24F, true));
+    public static final RegistryObject<CooldownEffect> SPRINGING_COOLDOWN = MOB_EFFECTS.register("springing_cooldown", () -> new CooldownEffect(0x58A7D6, true));
+    public static final RegistryObject<CooldownEffect> WARPING_COOLDOWN = MOB_EFFECTS.register("warping_cooldown", () -> new CooldownEffect(0x7B3FB4, true));
+    public static final RegistryObject<CooldownEffect> GRAPPLE_COOLDOWN = MOB_EFFECTS.register("grapple_cooldown", () -> new CooldownEffect(0x8C8C8C, true));
+    public static final RegistryObject<CooldownEffect> ENDERPORTING_COOLDOWN = MOB_EFFECTS.register("enderporting_cooldown", () -> new CooldownEffect(0x2E8B7A, true));
+
     private TFEffects() {}
 
     static void init() {}

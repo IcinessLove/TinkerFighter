@@ -2,6 +2,7 @@ package com.diacletia.tinkerfighter.registry;
 
 import com.diacletia.tinkerfighter.content.modifier.AdamantModifier;
 import com.diacletia.tinkerfighter.content.modifier.BackstepModifier;
+import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
 import com.diacletia.tinkerfighter.content.modifier.BrittleModifier;
 import com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier;
 import com.diacletia.tinkerfighter.content.modifier.CuredModifier;
@@ -28,6 +29,7 @@ import com.diacletia.tinkerfighter.content.modifier.LionheartModifier;
 import com.diacletia.tinkerfighter.content.modifier.ResilientModifier;
 import com.diacletia.tinkerfighter.content.modifier.ResonanceModifier;
 import com.diacletia.tinkerfighter.content.modifier.ShadowStepModifier;
+import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.modifier.StatTooltipModifier;
 import com.diacletia.tinkerfighter.content.modifier.SwiftEdgeModifier;
 import com.diacletia.tinkerfighter.content.modifier.WheatScentModifier;
@@ -106,7 +108,7 @@ public final class TFModifiers
 
     /** 定格（琥珀·黏液装备）：+(1 + mdl) 护甲值，生命恢复 × (1 - 10% - 10% × mdl)，多件相乘 */
     public static final StaticModifier<StillFrameModifier> STILL_FRAME = MODIFIERS.register("still_frame", StillFrameModifier::new);
-    /** 一体成型（胶合木·手柄 / 弓把 / 弓臂）：固化后额外 2 × mdl - 1 个升级槽（只有一个胶合木部件位时为 2） */
+    /** 一体成型（胶合木·手柄 / 弓把 / 弓臂 / 盾牌基底）：固化后工具上等级最高的词条 + mdl */
     public static final StaticModifier<MonolithicModifier> MONOLITHIC = MODIFIERS.register("monolithic", MonolithicModifier::new);
     /** 已固化：胶合木工具与胶合木板组合后加上，之后不能更换任何部件 */
     public static final StaticModifier<CuredModifier> CURED = MODIFIERS.register("cured", CuredModifier::new);
@@ -114,6 +116,8 @@ public final class TFModifiers
     public static final StaticModifier<EffortlessModifier> EFFORTLESS = MODIFIERS.register("effortless", EffortlessModifier::new);
     /** 稳握（浸脂木·手柄 / 弓把）：站稳持握时受到的水平击退 -15% × mdl，最多 -30% */
     public static final StaticModifier<SteadyGripModifier> STEADY_GRIP = MODIFIERS.register("steady_grip", SteadyGripModifier::new);
+    /** 稳架（浸脂木·盾牌基底）：站稳举盾 15 刻后架稳，此时被破盾，禁用时间 -20%，每件稳架盔甲再 -5%，最多 -30% */
+    public static final StaticModifier<BracedModifier> BRACED = MODIFIERS.register("braced", BracedModifier::new);
 
     /* 铭文青铜（第四期）：每类铭文一个词条 */
 
@@ -136,6 +140,9 @@ public final class TFModifiers
     public static final StaticModifier<FrostCrackModifier> FROST_CRACK = MODIFIERS.register("frost_crack", FrostCrackModifier::new);
     /** 催情（诱导木·头部）：满蓄力命中动物，剩余繁殖冷却 × 0.5^mdl */
     public static final StaticModifier<MatchmakerModifier> MATCHMAKER = MODIFIERS.register("matchmaker", MatchmakerModifier::new);
+
+    /** 钎料（黄铜）：工匠站 / 工匠砧上加强化时，每级返还 10% 的强化材料（向下取整），最多 50%，留在工匠台上 */
+    public static final StaticModifier<SolderModifier> SOLDER = MODIFIERS.register("solder", SolderModifier::new);
 
     private TFModifiers() {}
 

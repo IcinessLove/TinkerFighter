@@ -4,7 +4,7 @@
     "tag": "minecraft:planks"
   },
   "cast_consumed": true,
-  "cooling_time": 12000,
+  "cooling_time": 1200,
   "fluid": {
     "amount": 250,
     "tag": "tinkerfighter:pine_resin"

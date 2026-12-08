@@ -64,11 +64,13 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
 
         addTraits(VISCOUS_SOUL, SlimeStats.ID, TFModifiers.MEMORY);
 
-        // 树脂、树胶材料：胶合木只有一体成型，不继承普通木材的词条
+        // 树脂、树胶材料：胶合木只有一体成型（盾牌基底也是），不继承普通木材的词条
         addTraits(AMBER, SlimeStats.ID, TFModifiers.STILL_FRAME);
         addDefaultTraits(GLUED_WOOD, TFModifiers.MONOLITHIC);
         addDefaultTraits(FERN_BUNDLE, TFModifiers.EFFORTLESS);
+        // 浸脂木：手柄、弓把是稳握，盾牌基底是稳架
         addDefaultTraits(RESIN_WOOD, TFModifiers.STEADY_GRIP);
+        addTraits(RESIN_WOOD, StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.BRACED);
 
         // 硬玉（匠魂材料）：头部、手柄、弓臂、弓把由贪婪换成藏锋；生成到 data/tconstruct/…/traits/jadeite.json，
         // 只写 perStat，和匠魂的 default（贪婪）合并，黏液肋架仍是贪婪
@@ -78,6 +80,7 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addTraits(JADEITE, GripMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
         addDefaultTraits(ICE_JADE, TFModifiers.FROST_CRACK);
         addDefaultTraits(INDUCED_WOOD, TFModifiers.MATCHMAKER);
+        addDefaultTraits(BRASS, TFModifiers.SOLDER);
 
         // 铭文青铜：每类铭文替换青铜原有的词条
         addDefaultTraits(Inscription.PRODUCTION.material(), TFModifiers.SUCCESSION);

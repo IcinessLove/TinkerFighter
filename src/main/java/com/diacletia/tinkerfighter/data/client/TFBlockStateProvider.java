@@ -36,6 +36,7 @@ public class TFBlockStateProvider extends BlockStateProvider
         storage(TFItems.HIGH_CARBON_STEEL.get(), "high_carbon_steel");
         storage(TFItems.HIGH_SPEED_STEEL.get(), "high_speed_steel");
         storage(TFItems.SONIC_STEEL.get(), "sonic_steel");
+        storage(TFItems.BRASS.get(), "brass");
         storage(TFItems.CARBORUNDUM_BLOCK.get(), "carborundum");
         lacquered(TFItems.JIZHU_BLOCK.get(), "jizhu");
         planks(TFItems.SOULWOOD_PLANKS.get(), "soulwood");

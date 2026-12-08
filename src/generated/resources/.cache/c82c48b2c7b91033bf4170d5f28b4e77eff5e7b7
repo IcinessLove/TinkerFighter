@@ -1,8 +1,9 @@
-// 1.20.1	2026-12-04T16:41:55.5791219	TinkerFighter Material Traits
+// 1.20.1	2026-12-08T09:44:53.8264506	TinkerFighter Material Traits
 86b0ab36ac6acfa7bbdfcd9fa68fee95cdb97915 data/tconstruct/tinkering/materials/traits/cheese.json
 f123932c49f4522f99ef8bc6974962ff351d7fce data/tconstruct/tinkering/materials/traits/jadeite.json
 236a282038cd7f989f4697fd42b495b312ff7410 data/tinkerfighter/tinkering/materials/traits/amber.json
 5896820bd45599572d042fd9a04e0694361426f5 data/tinkerfighter/tinkering/materials/traits/black_steel.json
+5b1eea26e4cb5639cff4e2fc56a8630c4136b6e7 data/tinkerfighter/tinkering/materials/traits/brass.json
 011ecffc7f571f0f3f18b58acec7226ce17c123e data/tinkerfighter/tinkering/materials/traits/carborundum.json
 a9b34d50433283f58535d567e3ba27ac2d089b13 data/tinkerfighter/tinkering/materials/traits/chain.json
 ad7d2b84b905c72898463e4898470bbeec487bcb data/tinkerfighter/tinkering/materials/traits/clay_coated_steel.json
@@ -22,7 +23,7 @@ e6f9f77e250257a22aa87dbc7d9ae6e1699a73a6 data/tinkerfighter/tinkering/materials/
 3c1e941429b0e446fb1a76a4ff75a0604b533c47 data/tinkerfighter/tinkering/materials/traits/inscribed_bronze_war.json
 e4cb87d4f2990d3a6d947a7421b6d9341fd7c5b9 data/tinkerfighter/tinkering/materials/traits/jizhu.json
 519b48cf1e00e5335cf6846b9419bc304d021db1 data/tinkerfighter/tinkering/materials/traits/liquid_wither.json
-d8aa58e942752e1ac75b3c63e3df887fbabd4d31 data/tinkerfighter/tinkering/materials/traits/resin_wood.json
+03cc12de3ba0741fe5c518a31e111e8f6de85457 data/tinkerfighter/tinkering/materials/traits/resin_wood.json
 94e18db7eecd7b517bdabb850933798b6abe2ac2 data/tinkerfighter/tinkering/materials/traits/sky_grass_rope.json
 6cae159f2e5ba7c94dd75b1f898edd4239c31b6e data/tinkerfighter/tinkering/materials/traits/sonic_steel.json
 fa73ce929845aeaeba3e8ea578ea61249e21c0c4 data/tinkerfighter/tinkering/materials/traits/soulwood.json
