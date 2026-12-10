@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:casting_table",
+  "cooling_time": 47,
+  "fluid": {
+    "amount": 250,
+    "tag": "forge:pine_resin"
+  },
+  "result": "tinkerfighter:pine_resin_ball"
+}

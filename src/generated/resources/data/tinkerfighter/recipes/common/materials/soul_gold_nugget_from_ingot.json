@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:soul_gold_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:soul_gold_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:soul_gold_nugget"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:slimeball/pine_resin"
+  },
+  "result": {
+    "amount": 250,
+    "tag": "forge:pine_resin"
+  },
+  "temperature": 0,
+  "time": 28
+}

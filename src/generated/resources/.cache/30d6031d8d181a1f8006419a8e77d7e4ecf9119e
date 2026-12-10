@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-08T09:51:09.9214381	TinkerFighter Material Stats
+// 1.20.1	2026-12-10T14:53:28.2237561	TinkerFighter Material Stats
 07233954a4d656c6473d55b27ecc050778d0db54 data/tconstruct/tinkering/materials/stats/jadeite.json
 0e53a9b4ac5ec395492cdfa85b6cc269538f17fa data/tinkerfighter/tinkering/materials/stats/amber.json
 39e4c67c20ce979f8396584f8157da1e9244f727 data/tinkerfighter/tinkering/materials/stats/black_steel.json
@@ -26,6 +26,7 @@ bd409259c631f3ad7d71f67611a91bce48b2ae7e data/tinkerfighter/tinkering/materials/
 85a59a7fccb374ec8c393d2739ed5bfdcbdc8fa2 data/tinkerfighter/tinkering/materials/stats/sky_grass_rope.json
 26974fff3574d1d53329aeaa54a57c9fc800c7f7 data/tinkerfighter/tinkering/materials/stats/sonic_steel.json
 f48c21f57e1a8700a7d8df9c9faa8f883a3dfb43 data/tinkerfighter/tinkering/materials/stats/soulwood.json
+b70a06c4938d4eb942cf40b942da59add5e3cdcd data/tinkerfighter/tinkering/materials/stats/soul_gold.json
 3a49df6628cf2357066a1d3b7347dd5b59c96cb1 data/tinkerfighter/tinkering/materials/stats/viscous_soul.json
 3fcb4a4dfa78c8ae234d4e39d9cfd5c3b5d79580 data/tinkerfighter/tinkering/materials/stats/wheat.json
 622826ccd5757d934e784e8b8109e0748924db69 data/tinkerfighter/tinkering/materials/stats/withered.json

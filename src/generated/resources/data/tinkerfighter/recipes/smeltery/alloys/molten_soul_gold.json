@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 90,
+      "tag": "forge:molten_gold"
+    },
+    {
+      "amount": 250,
+      "tag": "forge:viscous_soul"
+    }
+  ],
+  "result": {
+    "amount": 180,
+    "tag": "forge:molten_soul_gold"
+  },
+  "temperature": 800
+}

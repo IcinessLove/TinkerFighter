@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-08T09:51:09.9368937	TinkerFighter Material Render Info
+// 1.20.1	2026-12-10T14:54:58.2648773	TinkerFighter Material Render Info
 59f7e1842971e1391dfde5fee2ab501c900cd0dc assets/tinkerfighter/tinkering/materials/amber.json
 ac464cf75a885bef7b84b1f8953a330f01beecb8 assets/tinkerfighter/tinkering/materials/black_steel.json
 b2bfe5570d5a6a5d2fd6e0af847dd5a9552469fe assets/tinkerfighter/tinkering/materials/brass.json
@@ -22,12 +22,13 @@ d9e1bc4742bb946a1eb630f54a7e4dde6013c23f assets/tinkerfighter/tinkering/material
 366386959a04f79c4b80225baa912607ba430515 assets/tinkerfighter/tinkering/materials/inscribed_bronze_production.json
 366386959a04f79c4b80225baa912607ba430515 assets/tinkerfighter/tinkering/materials/inscribed_bronze_war.json
 80aea1d3bb033de611fccd5d914a7d2e06bbb6c9 assets/tinkerfighter/tinkering/materials/jizhu.json
-2ac43b1797976722413e93194435bc41ef6e4957 assets/tinkerfighter/tinkering/materials/liquid_wither.json
+f4d04a67d0a0fd6e411daf7927a2d3514fe86bef assets/tinkerfighter/tinkering/materials/liquid_wither.json
 f8bb45df95f35bebae2d9caa4d666ad819137679 assets/tinkerfighter/tinkering/materials/resin_wood.json
 9c4fb8e5ef5f17e30d8ebe5f3cf2a9148a6e6e66 assets/tinkerfighter/tinkering/materials/sky_grass_rope.json
 07bb09a59bf6435dae534619acab18045cc7a74a assets/tinkerfighter/tinkering/materials/sonic_steel.json
 e7c10f54c7720a4aac82c3fe63ce183efb3d82b4 assets/tinkerfighter/tinkering/materials/soulwood.json
-69114e0edfdfac606a1cef4e45eed2241064dcb9 assets/tinkerfighter/tinkering/materials/viscous_soul.json
+6e7369246f9d56a7b6a18cf3dc3f112d261dabe5 assets/tinkerfighter/tinkering/materials/soul_gold.json
+bc7b4935064d3268ae3a024881c95c19ff3a159b assets/tinkerfighter/tinkering/materials/viscous_soul.json
 126d66dd0e5e60afc822c736eeda218edfdfdb9f assets/tinkerfighter/tinkering/materials/wheat.json
 4b0ccadcf0358d41904377812706fdf2e7268315 assets/tinkerfighter/tinkering/materials/withered.json
 68f533ca8252b9612386b7420c367b25be752d63 assets/tinkerfighter/tinkering/materials/xeno_bronze.json

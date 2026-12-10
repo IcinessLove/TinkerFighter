@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-04T12:57:56.6656919	TinkerFighter Fluid Textures
+// 1.20.1	2026-12-10T14:54:58.2573386	TinkerFighter Fluid Textures
 6a342b2310b0d69e02a9e718b4973433ed0dfe92 assets/tinkerfighter/mantle/fluid_texture/acacia_gum.json
 667e1152d911e95e04405e110edffbf3e7fdfb94 assets/tinkerfighter/mantle/fluid_texture/liquid_wither.json
 ca370abaed3377f02c794bb6dd236e8110f2ce8e assets/tinkerfighter/mantle/fluid_texture/milk_lacquer.json
@@ -10,6 +10,7 @@ ee688c8f68494a2105dd1c0eac213b42d5e29e42 assets/tinkerfighter/mantle/fluid_textu
 b094250ba44a33fc45028a43607d7566e166e50f assets/tinkerfighter/mantle/fluid_texture/molten_high_speed_steel.json
 77f37e1d74bcaecae73b30571c98cdb32d6a637c assets/tinkerfighter/mantle/fluid_texture/molten_jadeite.json
 b91ba6abb5a592a15eb393f5ae48c5dfae8cd3b3 assets/tinkerfighter/mantle/fluid_texture/molten_sonic_steel.json
+bdd5c86e919a66f347a74a4404f6ae91caf5cfbb assets/tinkerfighter/mantle/fluid_texture/molten_soul_gold.json
 9ac629dcfcb934dd9ad9bfb862ab1e4fa30cede3 assets/tinkerfighter/mantle/fluid_texture/molten_withered.json
 d4f472fb673f6a58b4bb731cf88eada2eb04f9a6 assets/tinkerfighter/mantle/fluid_texture/molten_xeno_bronze.json
 8166543b14519c21b1a3cf096fead1b39631f2a7 assets/tinkerfighter/mantle/fluid_texture/pine_resin.json

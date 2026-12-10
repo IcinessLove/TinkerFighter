@@ -14,6 +14,7 @@ import com.diacletia.tinkerfighter.content.modifier.MatchmakerModifier;
 import com.diacletia.tinkerfighter.content.modifier.MonolithicModifier;
 import com.diacletia.tinkerfighter.content.modifier.SteadyGripModifier;
 import com.diacletia.tinkerfighter.content.modifier.StillFrameModifier;
+import com.diacletia.tinkerfighter.content.modifier.VengeanceModifier;
 import com.diacletia.tinkerfighter.content.modifier.EarthStrideModifier;
 import com.diacletia.tinkerfighter.content.modifier.FollowThroughModifier;
 import com.diacletia.tinkerfighter.content.modifier.GodspeedModifier;
@@ -143,6 +144,8 @@ public final class TFModifiers
 
     /** 钎料（黄铜）：工匠站 / 工匠砧上加强化时，每级返还 10% 的强化材料（向下取整），最多 50%，留在工匠台上 */
     public static final StaticModifier<SolderModifier> SOLDER = MODIFIERS.register("solder", SolderModifier::new);
+    /** 复仇（灵魂金·头部 / 手柄）：记下锻造者最近 5 次被谁杀死，攻击匹配的目标时每条 +5% × mdl 伤害 */
+    public static final StaticModifier<VengeanceModifier> VENGEANCE = MODIFIERS.register("vengeance", VengeanceModifier::new);
 
     private TFModifiers() {}
 

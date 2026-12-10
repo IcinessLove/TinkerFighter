@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:slimeball/acacia_gum"
+  },
+  "result": {
+    "amount": 250,
+    "tag": "forge:acacia_gum"
+  },
+  "temperature": 0,
+  "time": 28
+}

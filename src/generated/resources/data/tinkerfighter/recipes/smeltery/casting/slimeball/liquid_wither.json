@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:casting_table",
+  "cooling_time": 125,
+  "fluid": {
+    "amount": 250,
+    "tag": "forge:liquid_wither"
+  },
+  "result": "tinkerfighter:liquid_wither_ball"
+}

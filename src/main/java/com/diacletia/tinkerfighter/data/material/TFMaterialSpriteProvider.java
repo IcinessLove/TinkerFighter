@@ -30,7 +30,7 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
     protected void addAllMaterials()
     {
         // 液化凋零：炭黑偏紫的黏液
-        buildMaterial(LIQUID_WITHER).slime().fallbacks("slime")
+        buildMaterial(LIQUID_WITHER).slime().statType(TFPartSpriteProvider.SLIMEBALL).fallbacks("slime")
                 .colorMapper(palette(0xFF141216, 0xFF211E24, 0xFF2F2B33, 0xFF403B45, 0xFF57515D, 0xFF757080));
         // 凋零锭：黑底暗紫红高光
         buildMaterial(WITHERED).meleeHarvest().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
@@ -82,6 +82,11 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
                         TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
                 .fallbacks("metal")
                 .colorMapper(palette(0xFF3F2C0C, 0xFF654812, 0xFF8C6A1C, 0xFFB38E2C, 0xFFD6B04A, 0xFFF3DE8E));
+        // 灵魂金：被灵魂熏暗的旧金色，同时生成锭 / 粒 / 块贴图
+        buildMaterial(SOUL_GOLD).statType(HeadMaterialStats.ID, HandleMaterialStats.ID,
+                        TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
+                .fallbacks("metal")
+                .colorMapper(palette(0xFF3A2D1A, 0xFF574426, 0xFF765D33, 0xFF977A42, 0xFFB89A56, 0xFFDCC99A));
         buildMaterial(ICE_JADE).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, LimbMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.GEM)
                 .fallbacks("crystal", "metal")
                 .colorMapper(palette(0xFF1C4A45, 0xFF2A675F, 0xFF3D8A80, 0xFF5DAEA2, 0xFF8FD3C7, 0xFFE0FAF4));
@@ -90,7 +95,7 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
                 .colorMapper(palette(0xFF36211A, 0xFF563629, 0xFF774D39, 0xFF98674E, 0xFFBA8669, 0xFFE0B596));
         // 黑钢：灰蓝黑
         // 粘稠灵魂：浑浊的灵魂褐色
-        buildMaterial(VISCOUS_SOUL).slime().fallbacks("slime")
+        buildMaterial(VISCOUS_SOUL).slime().statType(TFPartSpriteProvider.SLIMEBALL).fallbacks("slime")
                 .colorMapper(palette(0xFF34281E, 0xFF443428, 0xFF574333, 0xFF6D543F, 0xFF876A50, 0xFFB8A288));
         // 锁链：发蓝的铁灰
         buildMaterial(CHAIN).statType(StatlessMaterialStats.BINDING).laces().fallbacks("metal")
@@ -127,6 +132,12 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         // 浸脂木：油亮的深琥珀褐色，同时生成浸脂木板方块贴图
         buildMaterial(RESIN_WOOD).shieldCore().statType(HandleMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.PLANKS).fallbacks("wood", "stick")
                 .colorMapper(palette(0xFF2A1406, 0xFF46220B, 0xFF673512, 0xFF8B4C1B, 0xFFB06A2B, 0xFFDDA05A));
+
+        // 松脂球、金合欢胶球（这两种液体没有同名材料，只生成黏液球贴图）：松脂同琥珀，金合欢胶按液体的浅黄色
+        buildMaterial(new MaterialId(TinkerFighter.MOD_ID, "pine_resin")).statType(TFPartSpriteProvider.SLIMEBALL).fallbacks("slime")
+                .colorMapper(palette(0xFF4A2205, 0xFF7A3B08, 0xFFA85A10, 0xFFD07F1C, 0xFFE8A53A, 0xFFF8D27A));
+        buildMaterial(new MaterialId(TinkerFighter.MOD_ID, "acacia_gum")).statType(TFPartSpriteProvider.SLIMEBALL).fallbacks("slime")
+                .colorMapper(palette(0xFF5A4716, 0xFF7E6626, 0xFFA38739, 0xFFC4A851, 0xFFE3CB6E, 0xFFF6EAB4));
 
         // 矿床提炼出的四种金属：锡银白偏蓝、锌浅蓝灰、铅深蓝紫灰、镍淡黄银白
         metalSprites("tin", palette(0xFF3E4650, 0xFF5B6570, 0xFF7C8792, 0xFFA2ACB5, 0xFFC8D0D6, 0xFFEFF3F5));

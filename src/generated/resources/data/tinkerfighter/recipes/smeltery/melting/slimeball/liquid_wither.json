@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:slimeball/liquid_wither"
+  },
+  "result": {
+    "amount": 250,
+    "tag": "forge:liquid_wither"
+  },
+  "temperature": 1300,
+  "time": 75
+}

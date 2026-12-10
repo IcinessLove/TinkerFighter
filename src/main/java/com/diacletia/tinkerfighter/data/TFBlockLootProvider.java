@@ -26,7 +26,7 @@ public class TFBlockLootProvider extends BlockLootSubProvider
     protected void generate()
     {
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
         {
             dropSelf(metal.get());
         }

@@ -51,6 +51,8 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         addMaterial(INDUCED_WOOD, 1, ORDER_SPECIAL, true);
         // 黄铜 III：熔融黄铜用匠魂自带的；和匠魂的金属一样部件只能浇铸，锭用来修理
         addMaterial(BRASS, 3, ORDER_GENERAL, false);
+        // 灵魂金 III：同样只能浇铸部件，锭用来修理
+        addMaterial(SOUL_GOLD, 3, ORDER_WEAPON, false);
         // 铭文青铜：五类铭文各一种材料，III 级（同青铜），铭文青铜锭在部件制作台使用，1 锭 = 1 份
         for (Inscription inscription : Inscription.values())
         {

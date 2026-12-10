@@ -64,6 +64,8 @@ public final class TFMaterialIds
 
     /** 黄铜 III：匠魂自带的熔融黄铜（铜 + 锌），头部、手柄、绑定结、弓臂、弓把 */
     public static final MaterialId BRASS = id("brass");
+    /** 灵魂金 III：熔融金 + 粘稠灵魂合金，头部、手柄 */
+    public static final MaterialId SOUL_GOLD = id("soul_gold");
 
     /** 硬玉：匠魂 3.12 自带的材料（原本只用于黏液骨架），本模组追加头部 / 手柄 / 弓臂 / 弓把属性 */
     public static final MaterialId JADEITE = new MaterialId("tconstruct", "jadeite");

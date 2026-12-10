@@ -2,6 +2,8 @@ package com.diacletia.tinkerfighter;
 
 import com.diacletia.tinkerfighter.content.modifier.CheeseCureModule;
 import com.diacletia.tinkerfighter.content.modifier.GrappleCooldownModule;
+import com.diacletia.tinkerfighter.content.modifier.CappedFreezingAttackModule;
+import com.diacletia.tinkerfighter.content.modifier.CappedFreezingCounterModule;
 import com.diacletia.tinkerfighter.content.modifier.SlingCooldownModule;
 import com.diacletia.tinkerfighter.content.quench.QuenchHandler;
 import com.diacletia.tinkerfighter.data.TFDataGenerators;
@@ -54,6 +56,9 @@ public class TinkerFighter
             // 匠魂位移技能的冷却，加在覆盖的匠魂词条 JSON 里（见 MobilityAbility）
             ModifierModule.LOADER.register(getResource("sling_cooldown"), SlingCooldownModule.LOADER);
             ModifierModule.LOADER.register(getResource("grapple_cooldown"), GrappleCooldownModule.LOADER);
+            // 匠魂冰冻改成每次叠 2 秒、按等级封顶，用在覆盖的 tconstruct:freezing 词条 JSON 里
+            ModifierModule.LOADER.register(getResource("freezing_attack"), CappedFreezingAttackModule.LOADER);
+            ModifierModule.LOADER.register(getResource("freezing_counter"), CappedFreezingCounterModule.LOADER);
         }
     }
 

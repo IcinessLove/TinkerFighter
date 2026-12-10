@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:slimeball/viscous_soul"
+  },
+  "result": {
+    "amount": 250,
+    "tag": "forge:viscous_soul"
+  },
+  "temperature": 700,
+  "time": 57
+}

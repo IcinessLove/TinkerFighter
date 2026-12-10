@@ -5,7 +5,10 @@ import com.diacletia.tinkerfighter.content.modifier.EffortlessModifier;
 import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.modifier.SteadyGripModifier;
 import com.diacletia.tinkerfighter.content.modifier.StillFrameModifier;
+import com.diacletia.tinkerfighter.content.modifier.VengeanceModifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -16,7 +19,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 树脂、树胶材料的词条：定格（减疗）、省力（退还饥饿消耗）、稳握（减水平击退）；黄铜的钎料（返还强化材料）。
+ * 树脂、树胶材料的词条：定格（减疗）、省力（退还饥饿消耗）、稳握（减水平击退）；黄铜的钎料（返还强化材料）；
+ * 灵魂金的复仇（确定锻造者、记录锻造者的死亡）。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TFMaterialEvents
@@ -43,6 +47,17 @@ public final class TFMaterialEvents
     public static void onCrafted(PlayerEvent.ItemCraftedEvent event)
     {
         SolderModifier.onCrafted(event.getEntity(), event.getCrafting(), event.getInventory());
+        VengeanceModifier.onCrafted(event.getEntity(), event.getCrafting());
+    }
+
+    /** 复仇：玩家被玩家或生物杀死时记下凶手；放在最后，被其他模组取消的死亡不算 */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDeath(LivingDeathEvent event)
+    {
+        if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player)
+        {
+            VengeanceModifier.onPlayerDeath(player, event.getSource());
+        }
     }
 
     /** 省力：破坏方块前退还一部分挖掘的饥饿消耗 */

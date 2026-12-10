@@ -126,6 +126,10 @@ public class TFMaterialStatsProvider extends AbstractMaterialStatsDataProvider
                 StatlessMaterialStats.BINDING,
                 new LimbMaterialStats(520, 0.05f, -0.10f, 0.15f),
                 new GripMaterialStats(0.10f, 0.20f, 1.75f));
+        // 灵魂金 III：头部、手柄
+        addMaterialStats(SOUL_GOLD,
+                new HeadMaterialStats(350, 6.0f, IRON, 2.5f),
+                handle(0.80f, 1.00f, 1.10f, 0.90f));
 
         // 黑钢 II：一切与匠魂铁相同
         addMaterialStats(BLACK_STEEL,

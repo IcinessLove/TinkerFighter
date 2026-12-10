@@ -36,6 +36,8 @@ public final class TFItems
     public static final MetalItemObject SONIC_STEEL = BLOCKS.registerMetal("sonic_steel", metal(MapColor.COLOR_CYAN), BLOCK_ITEM, PROPS);
     /** 黄铜：用匠魂自带的熔融黄铜（铜 + 锌，605 度）；有了 forge:ingots/brass，匠魂的黄铜合金和锭 / 粒 / 块熔铸配方就会启用 */
     public static final MetalItemObject BRASS = BLOCKS.registerMetal("brass", metal(MapColor.GOLD), BLOCK_ITEM, PROPS);
+    /** 灵魂金：熔融金 + 粘稠灵魂合金 */
+    public static final MetalItemObject SOUL_GOLD = BLOCKS.registerMetal("soul_gold", metal(MapColor.GOLD), BLOCK_ITEM, PROPS);
 
     // 金刚砂：宝石 + 宝石块
     public static final ItemObject<Item> CARBORUNDUM = ITEMS.register("carborundum", PROPS);
@@ -88,6 +90,12 @@ public final class TFItems
     public static final ItemObject<Item> SKY_GRASS_ROPE = ITEMS.register("sky_grass_rope", PROPS);
     public static final ItemObject<Item> ICHOR_GRASS_ROPE = ITEMS.register("ichor_grass_rope", PROPS);
     public static final ItemObject<Item> ENDER_GRASS_ROPE = ITEMS.register("ender_grass_rope", PROPS);
+
+    // 黏液球：每个 = 250mB 对应液体（同匠魂的黏液球），浇铸台不用铸模浇出，熔化回 250mB；挂 forge:slimeball/xxx 和 forge:slimeballs
+    public static final ItemObject<Item> PINE_RESIN_BALL = ITEMS.register("pine_resin_ball", PROPS);
+    public static final ItemObject<Item> ACACIA_GUM_BALL = ITEMS.register("acacia_gum_ball", PROPS);
+    public static final ItemObject<Item> LIQUID_WITHER_BALL = ITEMS.register("liquid_wither_ball", PROPS);
+    public static final ItemObject<Item> VISCOUS_SOUL_BALL = ITEMS.register("viscous_soul_ball", PROPS);
 
     // 淬火流程的中间产物
     /** 待加热的覆土钢锭：铁锭浇熔融黏土 */

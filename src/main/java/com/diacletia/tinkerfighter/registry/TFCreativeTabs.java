@@ -17,7 +17,7 @@ public final class TFCreativeTabs
             .icon(() -> new ItemStack(TFItems.HIGH_SPEED_STEEL.getIngot()))
             .displayItems((params, output) -> {
                 for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                        TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
+                        TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
                 {
                     output.accept(metal.getIngot());
                     output.accept(metal.getNugget());
@@ -40,6 +40,8 @@ public final class TFCreativeTabs
                 output.accept(TFItems.FERN_BUNDLE);
                 output.accept(TFFluids.PINE_RESIN);
                 output.accept(TFFluids.ACACIA_GUM);
+                output.accept(TFItems.PINE_RESIN_BALL);
+                output.accept(TFItems.ACACIA_GUM_BALL);
                 for (var inscription : com.diacletia.tinkerfighter.library.Inscription.values())
                 {
                     output.accept(TFItems.INSCRIBED_SAND_CASTS.get(inscription));
@@ -57,8 +59,10 @@ public final class TFCreativeTabs
                 output.accept(TFItems.UNHEATED_CLAY_COATED_STEEL_INGOT);
                 output.accept(TFItems.HIGH_SPEED_STEEL_PRECURSOR_INGOT);
                 output.accept(TFFluids.LIQUID_WITHER);
+                output.accept(TFItems.LIQUID_WITHER_BALL);
                 output.accept(TFFluids.MILK_LACQUER);
                 output.accept(TFFluids.VISCOUS_SOUL);
+                output.accept(TFItems.VISCOUS_SOUL_BALL);
                 output.accept(TFFluids.MOLTEN_CRYING_OBSIDIAN);
                 output.accept(TFFluids.MOLTEN_CARBORUNDUM);
                 output.accept(TFFluids.MOLTEN_JADEITE);

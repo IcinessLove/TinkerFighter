@@ -37,6 +37,7 @@ public class TFItemModelProvider extends ItemModelProvider
         metal(TFItems.HIGH_SPEED_STEEL, "high_speed_steel");
         metal(TFItems.SONIC_STEEL, "sonic_steel");
         metal(TFItems.BRASS, "brass");
+        metal(TFItems.SOUL_GOLD, "soul_gold");
         metal(TFOres.TIN, "tin");
         metal(TFOres.ZINC, "zinc");
         metal(TFOres.LEAD, "lead");
@@ -58,6 +59,10 @@ public class TFItemModelProvider extends ItemModelProvider
         generated(TFItems.SKY_GRASS_ROPE.get(), rope("sky_grass_rope"));
         generated(TFItems.ICHOR_GRASS_ROPE.get(), rope("ichor_grass_rope"));
         generated(TFItems.ENDER_GRASS_ROPE.get(), rope("ender_grass_rope"));
+        generated(TFItems.PINE_RESIN_BALL.get(), slimeball("pine_resin"));
+        generated(TFItems.ACACIA_GUM_BALL.get(), slimeball("acacia_gum"));
+        generated(TFItems.LIQUID_WITHER_BALL.get(), slimeball("liquid_wither"));
+        generated(TFItems.VISCOUS_SOUL_BALL.get(), slimeball("viscous_soul"));
         generated(TFItems.UNHEATED_CLAY_COATED_STEEL_INGOT.get(), ingot("clay_coated_steel_unheated"));
         generated(TFItems.HIGH_SPEED_STEEL_PRECURSOR_INGOT.get(), ingot("high_speed_steel_precursor"));
         // 运行时会被代理模型替换，这里只是占位
@@ -86,6 +91,11 @@ public class TFItemModelProvider extends ItemModelProvider
     private static ResourceLocation rope(String material)
     {
         return new ResourceLocation(MOD, "item/generator/rope_" + MOD + "_" + material);
+    }
+
+    private static ResourceLocation slimeball(String palette)
+    {
+        return new ResourceLocation(MOD, "item/generator/slimeball_" + MOD + "_" + palette);
     }
 
     private void metal(MetalItemObject metal, String material)

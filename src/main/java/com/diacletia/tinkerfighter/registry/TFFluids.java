@@ -56,11 +56,13 @@ public final class TFFluids
 
     /** 熔融硬玉：烈焰血 + 熔融绿宝石 1470 度合金；浇铸部件时每份 100mB */
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_JADEITE = molten("molten_jadeite", 1770, MapColor.EMERALD);
+    /** 熔融灵魂金：熔融金 90 + 粘稠灵魂 250 → 180，800 度合金 */
+    public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_SOUL_GOLD = molten("molten_soul_gold", 1100, MapColor.GOLD);
 
     /** 熔融金属（有桶、forge:molten_xxx 标签），用于熔化/浇铸/提示框 */
     public static final List<FlowingFluidObject<ForgeFlowingFluid>> MOLTEN_METALS = List.of(
             MOLTEN_WITHERED, MOLTEN_XENO_BRONZE, MOLTEN_CLAY_COATED_STEEL, MOLTEN_HIGH_CARBON_STEEL,
-            MOLTEN_HIGH_SPEED_STEEL, MOLTEN_SONIC_STEEL, MOLTEN_BLACK_STEEL);
+            MOLTEN_HIGH_SPEED_STEEL, MOLTEN_SONIC_STEEL, MOLTEN_BLACK_STEEL, MOLTEN_SOUL_GOLD);
 
     private TFFluids() {}
 

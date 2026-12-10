@@ -5,7 +5,7 @@ import slimeknights.tconstruct.library.client.data.material.AbstractPartSpritePr
 import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
 
 /**
- * 匠魂没有粒和宝石的灰度底图，这里补上两张（由匠魂的 hollow_nugget / hollow_gem 转成 6 阶灰度），
+ * 匠魂没有粒和宝石的灰度底图，这里补上两张（由匠魂的 hollow_nugget / hollow_gem 转成 6 阶灰度），黏液球同理（由碧空黏液球转成），
  * 让 MaterialPartTextureGenerator 用材料调色板染色。
  */
 public class TFPartSpriteProvider extends AbstractPartSpriteProvider
@@ -20,6 +20,8 @@ public class TFPartSpriteProvider extends AbstractPartSpriteProvider
     public static final MaterialStatsId PLANKS = new MaterialStatsId(TinkerFighter.MOD_ID, "planks");
     /** 草绳物品，底图为手绘灰度 */
     public static final MaterialStatsId ROPE = new MaterialStatsId(TinkerFighter.MOD_ID, "rope");
+    /** 黏液球物品，底图由匠魂的碧空黏液球按亮度转成灰度 */
+    public static final MaterialStatsId SLIMEBALL = new MaterialStatsId(TinkerFighter.MOD_ID, "slimeball");
 
     public TFPartSpriteProvider()
     {
@@ -41,5 +43,6 @@ public class TFPartSpriteProvider extends AbstractPartSpriteProvider
         addTexture("block/generator/jizhu_end", LACQUER_BLOCK);
         addTexture("block/generator/planks", PLANKS);
         addTexture("item/generator/rope", ROPE);
+        addTexture("item/generator/slimeball", SLIMEBALL);
     }
 }

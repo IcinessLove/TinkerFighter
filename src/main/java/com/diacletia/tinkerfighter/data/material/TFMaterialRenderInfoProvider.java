@@ -52,6 +52,7 @@ public class TFMaterialRenderInfoProvider extends AbstractMaterialRenderInfoProv
         buildRenderInfo(ICE_JADE).color(0x7CC9BA).fallbacks("crystal", "metal");
         buildRenderInfo(INDUCED_WOOD).color(0xBA8669).fallbacks("wood", "stick");
         buildRenderInfo(BRASS).color(0xD6B04A).fallbacks("metal");
+        buildRenderInfo(SOUL_GOLD).color(0xB89A56).fallbacks("metal");
     }
 
     @Override

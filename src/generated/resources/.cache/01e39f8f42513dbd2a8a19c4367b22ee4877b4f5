@@ -1,5 +1,5 @@
-// 1.20.1	2026-12-08T09:44:53.8036614	Tags for minecraft:block mod id tinkerfighter
-798a3c7d3a3f909842036db14f466460b17f13f1 data/forge/tags/blocks/storage_blocks.json
+// 1.20.1	2026-12-10T14:53:28.182337	Tags for minecraft:block mod id tinkerfighter
+485b3d741211133e448e4781b7fb8ceb237e885f data/forge/tags/blocks/storage_blocks.json
 a0602ffa4159623b5d3576f88e2d2e3cfe92191b data/forge/tags/blocks/storage_blocks/black_steel.json
 c2241011b372d872f08280b3f14276591aebc69f data/forge/tags/blocks/storage_blocks/brass.json
 e374ded0853a6d7a5e803c87676232643ccc221a data/forge/tags/blocks/storage_blocks/carborundum.json
@@ -9,14 +9,15 @@ e1583fb3fe70202438e355fba8bc634455e29869 data/forge/tags/blocks/storage_blocks/h
 243743447967665c0d72288fc1324ddc05570f04 data/forge/tags/blocks/storage_blocks/lead.json
 5e9def47198284bea1d876097e18c451d31b3da0 data/forge/tags/blocks/storage_blocks/nickel.json
 4d347e1bfabb524072ad4bb71bb4633c05d84278 data/forge/tags/blocks/storage_blocks/sonic_steel.json
+bb0fe5047c74e68f1ecd75a5176df24a882ad92d data/forge/tags/blocks/storage_blocks/soul_gold.json
 9c8f1b89fc69d120ae3e1620154ead0a6a30c678 data/forge/tags/blocks/storage_blocks/tin.json
 6205e7488879e9254f450f2a0b8ded358c716cdc data/forge/tags/blocks/storage_blocks/withered.json
 e266c8634079614ce7ef657b7b602725a49d5311 data/forge/tags/blocks/storage_blocks/xeno_bronze.json
 6edbd0abc2a71a3fa0c6ead3609f1283d651a9ed data/forge/tags/blocks/storage_blocks/zinc.json
-c70b70ea20f14597ca2fd8a669b7e0b2fd0ff8f4 data/minecraft/tags/blocks/beacon_base_blocks.json
+ce404f929cbbf8f584e88d2a281886104b3fe747 data/minecraft/tags/blocks/beacon_base_blocks.json
 c019c850c1c8ca7e025f76cf7bc37194dd82b3d2 data/minecraft/tags/blocks/mineable/axe.json
-388d89cc011cb89540568f38f6077d3c96ff9cac data/minecraft/tags/blocks/mineable/pickaxe.json
+51941c0467267473cc0a7b39476782d8ec1af0ba data/minecraft/tags/blocks/mineable/pickaxe.json
 4059f8b345fdf9bace210d2f6d1b39d5ff22685f data/minecraft/tags/blocks/mineable/shovel.json
 e374ded0853a6d7a5e803c87676232643ccc221a data/minecraft/tags/blocks/needs_diamond_tool.json
-7311d6e75a782033c45fa910067e634dac9e5bd2 data/minecraft/tags/blocks/needs_iron_tool.json
+f340bfd6076f4cd5f0acc0e494cc56090ae7761d data/minecraft/tags/blocks/needs_iron_tool.json
 cf6d557006f13ac038601716194b4047b0caedc8 data/minecraft/tags/blocks/needs_stone_tool.json

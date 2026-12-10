@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-08T09:44:53.8243923	TinkerFighter Materials
+// 1.20.1	2026-12-10T14:53:28.2153816	TinkerFighter Materials
 ec8fd984711600f14823d65201f679d872aa2c06 data/tinkerfighter/tinkering/materials/definition/amber.json
 b729b835cc3b740ad7280ae19b9a05b89b9146c2 data/tinkerfighter/tinkering/materials/definition/black_steel.json
 4469fdd3a5ff58bc30dae8cef36d817c30cbf118 data/tinkerfighter/tinkering/materials/definition/brass.json
@@ -25,6 +25,7 @@ a6bf73f47a2bc0557700b35b2e88dc296e53e6d0 data/tinkerfighter/tinkering/materials/
 4f97b0ba6cf5e65376d8196a3339ad71c2577e99 data/tinkerfighter/tinkering/materials/definition/sky_grass_rope.json
 28037d210f8aad881f653fd4486efc1aaeb4ac60 data/tinkerfighter/tinkering/materials/definition/sonic_steel.json
 65165d1e972ee79bb7ba02716259efed4879390f data/tinkerfighter/tinkering/materials/definition/soulwood.json
+360a6cdefee9bf72f2848481065171dca9cc292b data/tinkerfighter/tinkering/materials/definition/soul_gold.json
 28037d210f8aad881f653fd4486efc1aaeb4ac60 data/tinkerfighter/tinkering/materials/definition/viscous_soul.json
 16d1a83476882c52a3b137b81ae145620e1b696b data/tinkerfighter/tinkering/materials/definition/wheat.json
 baf0d1f27f87bc3fdd8cb76ee12b2c4bc18292b9 data/tinkerfighter/tinkering/materials/definition/withered.json

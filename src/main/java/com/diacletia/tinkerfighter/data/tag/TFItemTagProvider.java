@@ -35,7 +35,7 @@ public class TFItemTagProvider extends ItemTagsProvider
     protected void addTags(HolderLookup.Provider provider)
     {
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
         {
             tag(metal.getIngotTag()).add(metal.getIngot());
             tag(metal.getNuggetTag()).add(metal.getNugget());
@@ -71,6 +71,15 @@ public class TFItemTagProvider extends ItemTagsProvider
         tag(Tags.Items.GEMS).addTag(gem);
         copy(TFBlockTagProvider.forge("storage_blocks/carborundum"), forge("storage_blocks/carborundum"));
         tag(Tags.Items.STORAGE_BLOCKS).addTag(forge("storage_blocks/carborundum"));
+
+        // 黏液球：各自的 forge:slimeball/xxx（熔化配方按它匹配），并算作通用黏液球
+        for (var ball : java.util.List.of(java.util.Map.entry("pine_resin", TFItems.PINE_RESIN_BALL), java.util.Map.entry("acacia_gum", TFItems.ACACIA_GUM_BALL),
+                java.util.Map.entry("liquid_wither", TFItems.LIQUID_WITHER_BALL), java.util.Map.entry("viscous_soul", TFItems.VISCOUS_SOUL_BALL)))
+        {
+            TagKey<Item> tag = forge("slimeball/" + ball.getKey());
+            tag(tag).add(ball.getValue().get());
+            tag(Tags.Items.SLIMEBALLS).addTag(tag);
+        }
 
         // 灾变黑钢（可选）
         tag(forge("ingots/black_steel")).addOptional(new ResourceLocation("cataclysm", "black_steel_ingot"));

@@ -81,6 +81,7 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addDefaultTraits(ICE_JADE, TFModifiers.FROST_CRACK);
         addDefaultTraits(INDUCED_WOOD, TFModifiers.MATCHMAKER);
         addDefaultTraits(BRASS, TFModifiers.SOLDER);
+        addDefaultTraits(SOUL_GOLD, TFModifiers.VENGEANCE);
 
         // 铭文青铜：每类铭文替换青铜原有的词条
         addDefaultTraits(Inscription.PRODUCTION.material(), TFModifiers.SUCCESSION);

@@ -77,7 +77,30 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         addQuenchingRecipes(consumer);
         addOreProcessingRecipes(consumer);
         addResinRecipes(consumer);
+        addSlimeballRecipes(consumer);
         addInscribedBronzeRecipes(consumer);
+    }
+
+    /**
+     * 松脂、金合欢胶、液化凋零、粘稠灵魂的黏液球：同匠魂的黏液球，浇铸台不用铸模浇 250mB 得到 1 个（冷却按匠魂公式），
+     * 熔化 1 个（按 forge:slimeball/xxx 匹配）得到 250mB，熔化温度 = 液体温度 - 300
+     */
+    private void addSlimeballRecipes(Consumer<FinishedRecipe> consumer)
+    {
+        slimeball(consumer, "pine_resin", TFItems.PINE_RESIN_BALL, TFFluids.PINE_RESIN);
+        slimeball(consumer, "acacia_gum", TFItems.ACACIA_GUM_BALL, TFFluids.ACACIA_GUM);
+        slimeball(consumer, "liquid_wither", TFItems.LIQUID_WITHER_BALL, TFFluids.LIQUID_WITHER);
+        slimeball(consumer, "viscous_soul", TFItems.VISCOUS_SOUL_BALL, TFFluids.VISCOUS_SOUL);
+    }
+
+    private void slimeball(Consumer<FinishedRecipe> consumer, String name, net.minecraft.world.level.ItemLike ball,
+                           slimeknights.mantle.registration.object.FluidObject<?> fluid)
+    {
+        ItemCastingRecipeBuilder.tableRecipe(ball)
+                .setFluidAndTime(fluid, FluidValues.SLIMEBALL)
+                .save(consumer, location("smeltery/casting/slimeball/" + name));
+        MeltingRecipeBuilder.melting(Ingredient.of(forgeItem("slimeball/" + name)), fluid, FluidValues.SLIMEBALL, 1.0f)
+                .save(consumer, location("smeltery/melting/slimeball/" + name));
     }
 
     private static TagKey<Item> forgeItem(String path)
@@ -89,7 +112,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
     {
         String folder = "common/materials/";
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
         {
             metalCrafting(consumer, metal, folder);
         }
@@ -156,6 +179,11 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
                 .addInput(TinkerFluids.venom.ingredient(100))
                 .addInput(TinkerFluids.searedStone.ingredient(1000))
                 .save(consumer, location("smeltery/alloys/viscous_soul"));
+        // 熔融灵魂金 800 度：熔融金 90 + 粘稠灵魂 250 → 180
+        AlloyRecipeBuilder.alloy(TFFluids.MOLTEN_SOUL_GOLD, FluidValues.INGOT * 2)
+                .addInput(TinkerFluids.moltenGold.ingredient(FluidValues.INGOT))
+                .addInput(TFFluids.VISCOUS_SOUL.ingredient(FluidValues.SLIMEBALL))
+                .save(consumer, location("smeltery/alloys/molten_soul_gold"));
         AlloyRecipeBuilder.alloy(TFFluids.MILK_LACQUER, FluidValues.SLIMEBALL * 2)
                 .addInput(TinkerFluids.earthSlime.ingredient(FluidValues.SLIMEBALL))
                 .addInput(Tags.Fluids.MILK, FluidValues.SLIMEBALL)
@@ -218,6 +246,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         metalMaterialRecipe(consumer, HIGH_SPEED_STEEL, folder, "high_speed_steel", false);
         metalMaterialRecipe(consumer, SONIC_STEEL, folder, "sonic_steel", false);
         metalMaterialRecipe(consumer, BRASS, folder, "brass", false);
+        metalMaterialRecipe(consumer, SOUL_GOLD, folder, "soul_gold", false);
         metalMaterialRecipe(consumer, BLACK_STEEL, folder, "black_steel", true);
         materialRecipe(consumer, CARBORUNDUM, Ingredient.of(forgeItem("gems/carborundum")), 1, 1, folder + "carborundum/gem");
         materialRecipe(consumer, CARBORUNDUM, Ingredient.of(forgeItem("storage_blocks/carborundum")), 9, 1, folder + "carborundum/block");
@@ -239,6 +268,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialMeltingCasting(consumer, SONIC_STEEL, TFFluids.MOLTEN_SONIC_STEEL, folder);
         // 黄铜用匠魂自带的熔融黄铜（锭 / 粒 / 块的熔铸和铜 + 锌合金配方由匠魂提供，有了 forge:ingots/brass 就启用）
         materialMeltingCasting(consumer, BRASS, TinkerFluids.moltenBrass, folder);
+        materialMeltingCasting(consumer, SOUL_GOLD, TFFluids.MOLTEN_SOUL_GOLD, folder);
         materialMeltingCasting(consumer, CARBORUNDUM, TFFluids.MOLTEN_CARBORUNDUM, FluidValues.GEM, folder);
         compatMeltingCasting(consumer, BLACK_STEEL, TFFluids.MOLTEN_BLACK_STEEL, folder);
         // 硬玉：每份材料 100mB，可用铸模直接浇铸部件，部件熔化回熔融硬玉

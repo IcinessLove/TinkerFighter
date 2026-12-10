@@ -6,6 +6,8 @@ import com.diacletia.tinkerfighter.content.item.PrecursorPartItem;
 import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
 import com.diacletia.tinkerfighter.content.modifier.BrittleModifier;
 import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
+import com.diacletia.tinkerfighter.content.modifier.VengeanceLedger;
+import com.diacletia.tinkerfighter.content.modifier.VengeanceModifier;
 import com.diacletia.tinkerfighter.content.recipe.HeatingRecipe;
 import com.diacletia.tinkerfighter.content.recipe.PrecursorCastingRecipe;
 import com.diacletia.tinkerfighter.library.InscriptionGlow;
@@ -156,6 +158,66 @@ public final class TinkerFighterTests
         }
         boolean ok = outputs.size() == 1 && outputs.get(0).equals(com.diacletia.tinkerfighter.registry.TFFluids.LIQUID_WITHER.getId() + "@1300");
         report(helper, ok ? null : "wither skeleton skull melting recipes: " + outputs);
+    }
+
+    /* 松脂、金合欢胶、液化凋零、粘稠灵魂的黏液球：forge:slimeballs 和各自的 forge:slimeball/xxx；浇铸台不用铸模浇 250mB 得到 1 个；熔化 1 个得到 250mB，温度 = 液体温度 - 300 */
+
+    @GameTest(template = TEMPLATE)
+    public static void slimeballs(GameTestHelper helper)
+    {
+        Level level = helper.getLevel();
+        StringBuilder log = new StringBuilder();
+        for (var entry : List.of(
+                java.util.Map.entry(TFItems.PINE_RESIN_BALL.get(), TFFluids.PINE_RESIN.get()),
+                java.util.Map.entry(TFItems.ACACIA_GUM_BALL.get(), TFFluids.ACACIA_GUM.get()),
+                java.util.Map.entry(TFItems.LIQUID_WITHER_BALL.get(), TFFluids.LIQUID_WITHER.get()),
+                java.util.Map.entry(TFItems.VISCOUS_SOUL_BALL.get(), TFFluids.VISCOUS_SOUL.get())))
+        {
+            ItemStack ball = new ItemStack(entry.getKey());
+            String name = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(entry.getKey()).getPath();
+            String type = name.substring(0, name.length() - "_ball".length());
+            log.append(name).append(':').append(ball.is(net.minecraftforge.common.Tags.Items.SLIMEBALLS)).append(',')
+                    .append(ball.is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("forge", "slimeball/" + type)))).append(',');
+            ICastingContainer inv = container(ItemStack.EMPTY, entry.getValue());
+            log.append(level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), inv, level)
+                    .map(recipe -> (recipe.assemble(inv, level.registryAccess()).getItem() == entry.getKey()) + "/" + recipe.getFluidAmount(inv)).orElse("none"));
+            for (var recipe : level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.MELTING.get()))
+            {
+                if (recipe instanceof slimeknights.tconstruct.library.recipe.melting.MeltingRecipe melting && melting.getInput().test(ball))
+                {
+                    log.append(',').append(net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(melting.getOutput().getFluid()).getPath())
+                            .append(melting.getOutput().getAmount()).append('@').append(melting.getTemperature());
+                }
+            }
+            log.append(' ');
+        }
+        String expected = "pine_resin_ball:true,true,true/250,pine_resin250@0 acacia_gum_ball:true,true,true/250,acacia_gum250@0 "
+                + "liquid_wither_ball:true,true,true/250,liquid_wither250@1300 viscous_soul_ball:true,true,true/250,viscous_soul250@700 ";
+        report(helper, log.toString().equals(expected) ? null : "got " + log);
+    }
+
+    /*
+     * 熔融玫瑰金的流体效果改成每级 90mB（覆盖 tconstruct:molten_rose_gold）：按咕噜 1 级喝一口（强度 1），
+     * 罐里够时扣 90mB、伤害吸收 II 加 8 点；只剩 45mB 时按比例扣 45mB（吸收仍是 8 点，只是时间减半）；熔融金不变，扣 10mB
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void roseGoldFluidCost(GameTestHelper helper)
+    {
+        var manager = slimeknights.tconstruct.library.modifiers.fluid.FluidEffectManager.INSTANCE;
+        StringBuilder log = new StringBuilder();
+        java.util.function.BiConsumer<Fluid, Integer> drink = (fluid, amount) -> {
+            net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+            var effects = manager.find(fluid);
+            int consumed = effects.applyToEntity(new net.minecraftforge.fluids.FluidStack(fluid, amount), 1.0f,
+                    slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext.builder(helper.getLevel()).user(player, player).target(player),
+                    net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            log.append(effects.getAmount(fluid)).append('/').append(consumed).append('/').append((int) player.getAbsorptionAmount()).append(' ');
+        };
+        drink.accept(TinkerFluids.moltenRoseGold.get(), 1000);
+        drink.accept(TinkerFluids.moltenRoseGold.get(), 45);
+        drink.accept(TinkerFluids.moltenGold.get(), 1000);
+        report(helper, log.toString().equals("90/90/8 90/45/8 10/10/0 ") ? null : "got " + log);
     }
 
     /* 加热 */
@@ -2946,6 +3008,192 @@ public final class TinkerFighterTests
         return String.join(",", counts);
     }
 
+    /* 灵魂金 III：头部 / 手柄属性和复仇；熔融金 90 + 粘稠灵魂 250 → 180（800 度）；锭 / 粒 / 块熔铸，铸模浇部件，锭 = 1 份材料 */
+
+    @GameTest(template = TEMPLATE)
+    public static void soulGoldMaterial(GameTestHelper helper)
+    {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        IMaterialRegistry registry = MaterialRegistry.getInstance();
+        StringBuilder errors = new StringBuilder();
+        if (registry.getMaterial(TFMaterialIds.SOUL_GOLD).getTier() != 3)
+        {
+            errors.append("soul gold tier ").append(registry.getMaterial(TFMaterialIds.SOUL_GOLD).getTier()).append("; ");
+        }
+        var head = registry.getMaterialStats(TFMaterialIds.SOUL_GOLD, HeadMaterialStats.ID).map(s -> (HeadMaterialStats) s).orElse(null);
+        if (head == null || head.durability() != 350 || !near(head.miningSpeed(), 6.0f) || !near(head.attack(), 2.5f) || head.tier() != net.minecraft.world.item.Tiers.IRON)
+        {
+            errors.append("soul gold head ").append(head).append("; ");
+        }
+        var handle = registry.<slimeknights.tconstruct.tools.stats.HandleMaterialStats>getMaterialStats(
+                TFMaterialIds.SOUL_GOLD, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID).orElse(null);
+        if (handle == null || !near(handle.durability(), -0.20f) || !near(handle.attackDamage(), 0f)
+                || !near(handle.meleeSpeed(), 0.10f) || !near(handle.miningSpeed(), -0.10f))
+        {
+            errors.append("soul gold handle ").append(handle).append("; ");
+        }
+        for (var stat : List.of(slimeknights.tconstruct.tools.stats.StatlessMaterialStats.BINDING.getIdentifier(),
+                slimeknights.tconstruct.tools.stats.LimbMaterialStats.ID, slimeknights.tconstruct.tools.stats.GripMaterialStats.ID))
+        {
+            if (registry.getMaterialStats(TFMaterialIds.SOUL_GOLD, stat).isPresent())
+            {
+                errors.append("soul gold should not have ").append(stat).append("; ");
+            }
+        }
+        for (var stat : List.of(HeadMaterialStats.ID, slimeknights.tconstruct.tools.stats.HandleMaterialStats.ID))
+        {
+            var traits = registry.getTraits(TFMaterialIds.SOUL_GOLD, stat).stream().map(ModifierEntry::getId).toList();
+            if (!traits.equals(List.of(TFModifiers.VENGEANCE.getId())))
+            {
+                errors.append("soul gold ").append(stat).append(" traits ").append(traits).append("; ");
+            }
+        }
+        if (!new ItemStack(TFItems.SOUL_GOLD.getIngot()).is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("forge", "ingots/soul_gold"))))
+        {
+            errors.append("soul gold ingot is not in forge:ingots/soul_gold; ");
+        }
+        // 合金：输出量 @ 温度，输入按名字排序
+        var alloy = level.getRecipeManager().byKey(TinkerFighter.getResource("smeltery/alloys/molten_soul_gold")).orElse(null);
+        String alloyText = alloy instanceof slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe recipe
+                ? net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(recipe.getOutput().getFluid()).getPath() + recipe.getOutput().getAmount() + "@" + recipe.getTemperature() + " "
+                        + recipe.getInputs().stream().map(input -> {
+                            var fluid = input.fluid().getFluids().get(0);
+                            return net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(fluid.getFluid()).getPath() + fluid.getAmount();
+                        }).sorted().toList()
+                : "none";
+        if (!alloyText.equals("molten_soul_gold180@800 [molten_gold90, viscous_soul250]"))
+        {
+            errors.append("alloy ").append(alloyText).append("; ");
+        }
+        // 熔融灵魂金：锭铸模 → 灵魂金锭（90mB），镐头铸模 → 灵魂金镐头（180mB）；锭熔化回 90mB，800 度
+        ICastingContainer ingot = container(new ItemStack(slimeknights.tconstruct.smeltery.TinkerSmeltery.ingotCast.get()), TFFluids.MOLTEN_SOUL_GOLD.get());
+        String ingotResult = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), ingot, level)
+                .map(recipe -> net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(recipe.assemble(ingot, level.registryAccess()).getItem()) + "/" + recipe.getFluidAmount(ingot)).orElse("none");
+        if (!ingotResult.equals(TinkerFighter.getResource("soul_gold_ingot") + "/90"))
+        {
+            errors.append("ingot cast + molten soul gold -> ").append(ingotResult).append("; ");
+        }
+        ICastingContainer pickHead = container(new ItemStack(slimeknights.tconstruct.smeltery.TinkerSmeltery.pickHeadCast.get()), TFFluids.MOLTEN_SOUL_GOLD.get());
+        String headResult = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.CASTING_TABLE.get(), pickHead, level)
+                .map(recipe -> TinkerToolParts.pickHead.get().getMaterial(recipe.assemble(pickHead, level.registryAccess())).getId() + "/" + recipe.getFluidAmount(pickHead)).orElse("none");
+        if (!headResult.equals(TFMaterialIds.SOUL_GOLD + "/180"))
+        {
+            errors.append("pick head cast + molten soul gold -> ").append(headResult).append("; ");
+        }
+        ItemStack ingotStack = new ItemStack(TFItems.SOUL_GOLD.getIngot());
+        List<String> melting = new java.util.ArrayList<>();
+        for (var recipe : level.getRecipeManager().getAllRecipesFor(TinkerRecipeTypes.MELTING.get()))
+        {
+            if (recipe instanceof slimeknights.tconstruct.library.recipe.melting.MeltingRecipe melt && melt.getInput().test(ingotStack))
+            {
+                melting.add(net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(melt.getOutput().getFluid()).getPath() + melt.getOutput().getAmount() + "@" + melt.getTemperature());
+            }
+        }
+        if (!melting.equals(List.of("molten_soul_gold90@800")))
+        {
+            errors.append("ingot melting ").append(melting).append("; ");
+        }
+        String material = level.getRecipeManager().getRecipeFor(TinkerRecipeTypes.MATERIAL.get(), (slimeknights.mantle.recipe.container.ISingleStackContainer) () -> ingotStack, level)
+                .map(recipe -> recipe.getMaterial().getId() + "/" + recipe.getValue() + "/" + recipe.getNeeded()).orElse("none");
+        if (!material.equals(TFMaterialIds.SOUL_GOLD + "/1/1"))
+        {
+            errors.append("soul gold ingot material -> ").append(material).append("; ");
+        }
+        report(helper, errors.isEmpty() ? null : errors.toString());
+    }
+
+    /*
+     * 复仇：灵魂金镐头 + 灵魂金手柄 + 铁绑定结 = 复仇 II。
+     * ① 打造前的 1 次死亡不算；打造后 6 次死亡只留最近 5 条（僵尸、B、B、骷髅、B）：对 B +30%、僵尸 +10%、骷髅 +10%、苦力怕 0；
+     *    第 4 次之后才打造的第二把只有之后的 2 条（骷髅、B）：对 B +10%、僵尸 0
+     * ② 死亡事件：来源是僵尸 → 记僵尸；摔死但刚被骷髅打过 → 按原版击杀归属记骷髅；自杀（即使刚被骷髅打过）、无人归属的摔死不记
+     * ③ 工匠站取出成品：取出的玩家成为锻造者、起点 0；已有锻造者的武器加强化后不变
+     * ④ 换掉灵魂金镐头仍有复仇 I，记录保留（对 B +15%）；再换掉手柄失去复仇，锻造者和起点清除
+     * ⑤ 拿在背包里：刷新提示框用的 5 条记录副本；没有锻造者的复仇武器由持有者当锻造者
+     */
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void vengeance(GameTestHelper helper)
+    {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        VengeanceLedger ledger = VengeanceLedger.get(server);
+        ModifierId vengeance = TFModifiers.VENGEANCE.getId();
+        MaterialVariant soulGold = MaterialVariant.of((MaterialVariantId) TFMaterialIds.SOUL_GOLD);
+        MaterialVariant iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+        Item pickaxe = TinkerTools.pickaxe.get();
+        java.util.function.Supplier<ToolStack> newTool = () -> ToolStack.createTool(pickaxe, ((IModifiable) pickaxe).getToolDefinition(), MaterialNBT.of(soulGold, soulGold, iron));
+        java.util.function.BiFunction<ToolStack, net.minecraft.world.entity.Entity, Integer> percent =
+                (tool, target) -> Math.round(100 * VengeanceModifier.bonus(tool, tool.getModifierLevel(vengeance), target, server));
+        StringBuilder log = new StringBuilder();
+
+        // ① 记录、挤出、起点、伤害加成
+        ToolStack first = newTool.get();
+        ToolStack second = newTool.get();
+        log.append(first.getModifierLevel(vengeance)).append(' ');
+        java.util.UUID forger = java.util.UUID.randomUUID();
+        net.minecraft.world.entity.player.Player enemy = helper.makeMockPlayer();
+        net.minecraft.world.entity.Entity zombie = EntityType.ZOMBIE.create(level);
+        net.minecraft.world.entity.Entity skeleton = EntityType.SKELETON.create(level);
+        net.minecraft.world.entity.Entity creeper = EntityType.CREEPER.create(level);
+        java.util.function.Consumer<net.minecraft.world.entity.Entity> kill = killer -> ledger.record(forger, VengeanceLedger.key(killer), VengeanceLedger.name(killer));
+        kill.accept(enemy);
+        VengeanceModifier.forge(first, forger, server);
+        List.of(enemy, zombie, enemy, enemy).forEach(kill);
+        VengeanceModifier.forge(second, forger, server);
+        List.of(skeleton, enemy).forEach(kill);
+        log.append(VengeanceModifier.records(first, server).size()).append(':').append(percent.apply(first, enemy)).append(',').append(percent.apply(first, zombie))
+                .append(',').append(percent.apply(first, skeleton)).append(',').append(percent.apply(first, creeper)).append(' ')
+                .append(VengeanceModifier.records(second, server).size()).append(':').append(percent.apply(second, enemy)).append(',').append(percent.apply(second, zombie)).append(' ');
+
+        // ② 死亡事件
+        net.minecraftforge.common.util.FakePlayer victim = net.minecraftforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "tf_vengeance_victim"));
+        ToolStack third = newTool.get();
+        VengeanceModifier.forge(third, victim.getUUID(), server);
+        net.minecraft.world.entity.monster.Zombie zombieMob = EntityType.ZOMBIE.create(level);
+        net.minecraft.world.entity.monster.Skeleton skeletonMob = EntityType.SKELETON.create(level);
+        var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(victim, level.damageSources().mobAttack(zombieMob)));
+        victim.setLastHurtByMob(skeletonMob);
+        bus.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(victim, level.damageSources().fall()));
+        // 自杀：即使刚被骷髅打过也不记
+        bus.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(victim, level.damageSources().playerAttack(victim)));
+        victim.setLastHurtByMob(null);
+        bus.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(victim, level.damageSources().fall()));
+        log.append(String.join(",", VengeanceModifier.records(third, server).stream().map(VengeanceLedger.Entry::key).toList())).append(' ');
+
+        // ③ 工匠站取出成品
+        StationCraft crafted = craftAtStation(helper, new BlockPos(0, 1, 0), newTool.get().createStack(), new ItemStack(net.minecraft.world.item.Items.REDSTONE, 45));
+        ToolStack craftedTool = ToolStack.from(crafted.result());
+        log.append(crafted.player().getUUID().equals(VengeanceModifier.forger(craftedTool))).append(',')
+                .append(craftedTool.getPersistentData().get(VengeanceModifier.SINCE, net.minecraft.nbt.CompoundTag::getLong)).append(' ');
+        StationCraft upgraded = craftAtStation(helper, new BlockPos(1, 1, 0), first.createStack(), new ItemStack(net.minecraft.world.item.Items.REDSTONE, 45));
+        log.append(forger.equals(VengeanceModifier.forger(ToolStack.from(upgraded.result())))).append(' ');
+
+        // ④ 换部件
+        StationCraft swapHead = craftAtStation(helper, new BlockPos(2, 1, 0), first.createStack(), TinkerToolParts.pickHead.get().withMaterial(MaterialIds.iron));
+        ToolStack halfSwapped = ToolStack.from(swapHead.result());
+        log.append(halfSwapped.getModifierLevel(vengeance)).append(',').append(forger.equals(VengeanceModifier.forger(halfSwapped))).append(',')
+                .append(VengeanceModifier.records(halfSwapped, server).size()).append(',').append(percent.apply(halfSwapped, enemy)).append(' ');
+        StationCraft swapHandle = craftAtStation(helper, new BlockPos(0, 1, 1), swapHead.result(), TinkerToolParts.toolHandle.get().withMaterial(MaterialIds.iron));
+        ToolStack plain = ToolStack.from(swapHandle.result());
+        log.append(plain.getModifierLevel(vengeance)).append(',').append(VengeanceModifier.forger(plain) == null).append(',')
+                .append(plain.getPersistentData().contains(VengeanceModifier.SINCE)).append(' ');
+
+        // ⑤ 背包刻
+        net.minecraft.world.entity.player.Player holder = helper.makeMockPlayer();
+        ItemStack held = first.createStack();
+        held.inventoryTick(level, holder, 0, true);
+        log.append(ToolStack.from(held).getPersistentData().getList(VengeanceModifier.RECORDS, net.minecraft.nbt.Tag.TAG_COMPOUND).size()).append(' ');
+        ItemStack unforged = newTool.get().createStack();
+        unforged.inventoryTick(level, holder, 1, false);
+        log.append(holder.getUUID().equals(VengeanceModifier.forger(ToolStack.from(unforged)))).append(' ');
+
+        String expected = "2 5:30,10,10,0 2:10,0 minecraft:zombie,minecraft:skeleton true,0 true 1,true,5,15 0,true,false 5 true ";
+        report(helper, log.toString().equals(expected) ? null : "got \"" + log + "\", expected \"" + expected + "\"");
+    }
+
     /*
      * 文字颜色（mantle/colors.json）：本模组每个材料（含两个变体）和每个词条都有颜色，
      * 否则工匠大百科的页面标题、工具提示里的名字会是默认色；也不留没有对应材料 / 词条的键
@@ -3439,6 +3687,79 @@ public final class TinkerFighterTests
                 + "springing:SUCCESS,true,400,CONSUME,true,1.0 warping:SUCCESS,true,400,CONSUME,true,1.0 "
                 + "grapple:true,true,true,false,false ender:true,600,truetrue,false,true,truetrue,true";
         report(helper, log.toString().equals(expected) ? null : "got " + log + " (rod draw speed " + draw + ")");
+    }
+
+    /*
+     * 冰冻每次叠 2 秒（+80）、上限 4 + 4 × 等级 秒（覆盖 tconstruct:freezing）。冰冻 III 剑：上限 16 秒 = 140 + 640 = 780；
+     * 第一刀先补到完全冻结 140 再加 80 = 220，第二刀 300；740 时再砍封顶 780、再砍仍 780；已经冻得更久（2000）时不缩短；
+     * 箭：III 两支 220 → 300；I 级（上限 460）打到 600 的目标不缩短，打到 400 的目标封顶 460；
+     * 护甲反击（胸甲、护腿各 7 级，概率 105% 必定触发，上限 32 秒 = 1420）：两件各叠 2 秒 → 300；1400 时两件都触发也只到 1420
+     */
+
+    @GameTest(template = TEMPLATE)
+    public static void freezingCapped(GameTestHelper helper)
+    {
+        ModifierId freezing = new ModifierId("tconstruct", "freezing");
+        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
+        ToolStack tool = sword(MaterialIds.iron);
+        tool.addModifier(freezing, 3);
+        ItemStack stack = tool.createStack();
+        holdMainHand(player, stack);
+        ModifierEntry entry = ToolStack.from(stack).getModifier(freezing);
+        ToolStack weak = sword(MaterialIds.iron);
+        weak.addModifier(freezing, 1);
+        ModifierEntry weakEntry = ToolStack.from(weak.createStack()).getModifier(freezing);
+        Pig target = sturdyPig(helper, new BlockPos(1, 1, 1));
+        Pig defender = sturdyPig(helper, new BlockPos(4, 1, 1));
+        for (ArmorItem.Type type : new ArmorItem.Type[] {ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS})
+        {
+            Item item = TinkerTools.plateArmor.get(type);
+            ToolStack armor = ToolStack.createTool(item, ((IModifiable) item).getToolDefinition(),
+                    MaterialNBT.of(MaterialVariant.of((MaterialVariantId) MaterialIds.iron), MaterialVariant.of((MaterialVariantId) MaterialIds.iron)));
+            armor.addModifier(freezing, 7);
+            defender.setItemSlot(type.getSlot(), armor.createStack());
+        }
+        helper.runAfterDelay(1, () -> {
+            StringBuilder log = new StringBuilder();
+            Runnable strike = () -> {
+                strikeAt(player, target, 100);
+                log.append(target.getTicksFrozen()).append(' ');
+            };
+            strike.run();
+            strike.run();
+            target.setTicksFrozen(740);
+            strike.run();
+            strike.run();
+            target.setTicksFrozen(2000);
+            strike.run();
+
+            var projectileHook = entry.getModifier().getHook(slimeknights.tconstruct.library.modifiers.ModifierHooks.PROJECTILE_HIT);
+            java.util.function.Consumer<ModifierEntry> shoot = level -> {
+                var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), player);
+                projectileHook.onProjectileHitEntity(slimeknights.tconstruct.library.tools.nbt.ModifierNBT.EMPTY,
+                        new slimeknights.tconstruct.library.tools.nbt.ModDataNBT(), level, arrow, new net.minecraft.world.phys.EntityHitResult(target), player, target);
+            };
+            target.setTicksFrozen(0);
+            shoot.accept(entry);
+            shoot.accept(entry);
+            log.append(target.getTicksFrozen()).append(' ');
+            target.setTicksFrozen(600);
+            shoot.accept(weakEntry);
+            log.append(target.getTicksFrozen()).append(' ');
+            target.setTicksFrozen(400);
+            shoot.accept(weakEntry);
+            log.append(target.getTicksFrozen()).append(' ');
+
+            player.setTicksFrozen(0);
+            defender.invulnerableTime = 0;
+            defender.hurt(helper.getLevel().damageSources().playerAttack(player), 1);
+            log.append(player.getTicksFrozen()).append(' ');
+            player.setTicksFrozen(1400);
+            defender.invulnerableTime = 0;
+            defender.hurt(helper.getLevel().damageSources().playerAttack(player), 1);
+            log.append(player.getTicksFrozen());
+            report(helper, log.toString().equals("220 300 780 780 2000 300 600 460 300 1420") ? null : "got " + log);
+        });
     }
 
     private static boolean isGrapple(slimeknights.tconstruct.tools.entity.CombatFishingHook hook)

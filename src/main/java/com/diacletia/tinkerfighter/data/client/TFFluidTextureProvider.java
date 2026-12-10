@@ -31,6 +31,7 @@ public class TFFluidTextureProvider extends AbstractFluidTextureProvider
         molten(TFFluids.MOLTEN_HIGH_SPEED_STEEL, 0xFF8CA9BC);
         molten(TFFluids.MOLTEN_SONIC_STEEL, 0xFF2B7F89);
         molten(TFFluids.MOLTEN_BLACK_STEEL, 0xFF2A2A31);
+        molten(TFFluids.MOLTEN_SOUL_GOLD, 0xFF977A42);
         liquid(TFFluids.LIQUID_WITHER, 0xFF2B2830);
         liquid(TFFluids.MILK_LACQUER, 0xFF9C4A35);
         liquid(TFFluids.VISCOUS_SOUL, 0xFF4D3A2B);
