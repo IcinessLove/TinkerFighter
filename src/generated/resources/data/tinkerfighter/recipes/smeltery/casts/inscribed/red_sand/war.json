@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:molding_table",
+  "material": {
+    "tag": "tconstruct:casts/red_sand"
+  },
+  "pattern": {
+    "tag": "tinkerfighter:sherds/war"
+  },
+  "result": "tinkerfighter:inscribed_red_sand_cast_war"
+}

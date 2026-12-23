@@ -52,6 +52,10 @@ public final class TFClientEvents
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(GlowPreview::onTitle);
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(GlowPreview::onGui);
         }
+        if (DuelBot.enabled())
+        {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(DuelBot::onClientTick);
+        }
     }
 
     /** 铭文青铜红光的模型类型：要在匠魂第一次读取 modifier model map 之前登记，这个事件在资源加载前触发 */
@@ -65,6 +69,11 @@ public final class TFClientEvents
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event)
     {
+        // 两色共用同一套铭文图案，红砂模单独着色。
+        for (var cast : TFItems.INSCRIBED_RED_SAND_CASTS.values())
+        {
+            event.register((stack, layer) -> 0xFFE38A50, cast.get());
+        }
         DynamicFluidContainerModel.Colors colors = new DynamicFluidContainerModel.Colors();
         for (FluidObject<?> fluid : TFFluids.MOLTEN_METALS)
         {

@@ -1,13 +1,19 @@
 package com.diacletia.tinkerfighter.registry;
 
 import com.diacletia.tinkerfighter.content.modifier.AdamantModifier;
+import com.diacletia.tinkerfighter.content.modifier.HydrophobicModifier;
+import com.diacletia.tinkerfighter.content.modifier.ShotgunModifier;
 import com.diacletia.tinkerfighter.content.modifier.BackstepModifier;
 import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
 import com.diacletia.tinkerfighter.content.modifier.BrittleModifier;
 import com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier;
+import com.diacletia.tinkerfighter.content.modifier.ConductingModifier;
+import com.diacletia.tinkerfighter.content.modifier.DispelModifier;
+import com.diacletia.tinkerfighter.content.modifier.CooledWettingModifier;
 import com.diacletia.tinkerfighter.content.modifier.CuredModifier;
 import com.diacletia.tinkerfighter.content.modifier.CutStringModifier;
 import com.diacletia.tinkerfighter.content.modifier.EffortlessModifier;
+import com.diacletia.tinkerfighter.content.modifier.FlameBarrierModifier;
 import com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier;
 import com.diacletia.tinkerfighter.content.modifier.InscriptionTraits;
 import com.diacletia.tinkerfighter.content.modifier.MatchmakerModifier;
@@ -21,7 +27,9 @@ import com.diacletia.tinkerfighter.content.modifier.GodspeedModifier;
 import com.diacletia.tinkerfighter.content.modifier.LeverageModifier;
 import com.diacletia.tinkerfighter.content.modifier.MemoryModifier;
 import com.diacletia.tinkerfighter.content.modifier.MoonwalkModifier;
+import com.diacletia.tinkerfighter.content.modifier.NaturalGrowthModifier;
 import com.diacletia.tinkerfighter.content.modifier.NotchModifier;
+import com.diacletia.tinkerfighter.content.modifier.PricklyModifier;
 import com.diacletia.tinkerfighter.content.modifier.ExecuteModifier;
 import com.diacletia.tinkerfighter.content.modifier.GrooveModifier;
 import com.diacletia.tinkerfighter.content.modifier.HardeningModifier;
@@ -30,8 +38,15 @@ import com.diacletia.tinkerfighter.content.modifier.LionheartModifier;
 import com.diacletia.tinkerfighter.content.modifier.ResilientModifier;
 import com.diacletia.tinkerfighter.content.modifier.ResonanceModifier;
 import com.diacletia.tinkerfighter.content.modifier.ShadowStepModifier;
+import com.diacletia.tinkerfighter.content.modifier.LooseKnotModifier;
 import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
+import com.diacletia.tinkerfighter.content.modifier.SpeedVibrationModifier;
 import com.diacletia.tinkerfighter.content.modifier.StatTooltipModifier;
+import com.diacletia.tinkerfighter.content.modifier.ExtremeHardnessModifier;
+import com.diacletia.tinkerfighter.content.modifier.DeathKnellModifier;
+import com.diacletia.tinkerfighter.content.modifier.VirulenceModifier;
+import com.diacletia.tinkerfighter.content.modifier.SlimeArmyModifier;
+import com.diacletia.tinkerfighter.content.modifier.SlimeGuardModifier;
 import com.diacletia.tinkerfighter.content.modifier.SwiftEdgeModifier;
 import com.diacletia.tinkerfighter.content.modifier.WheatScentModifier;
 import com.diacletia.tinkerfighter.library.TFCooldowns;
@@ -41,7 +56,7 @@ import slimeknights.tconstruct.library.modifiers.util.StaticModifier;
 
 import static com.diacletia.tinkerfighter.registry.TFRegisters.MODIFIERS;
 
-/** 25 个材料特性（同名特性在不同部件上的不同效果由同一个强化按工具类型区分） */
+/** 材料特性（同名特性在不同部件上的不同效果由同一个强化按工具类型区分） */
 public final class TFModifiers
 {
     /** 凋零之心（液化凋零·黏液盔甲）：致死伤害时免疫，冷却 160 / mdl 秒（全身合计） */
@@ -54,7 +69,7 @@ public final class TFModifiers
     /** 咒术护身（异晶铜·护甲）：mdl × 4 点伤害吸收（取最高一件），脱战 20 - mdl 秒后恢复（取全身总和） */
     public static final StaticModifier<StatTooltipModifier> HEX_WARD = MODIFIERS.register("hex_ward",
             () -> new StatTooltipModifier("modifier.tinkerfighter.hex_ward.stat", level -> new Object[] {level * 4}, TFEffects.HEX_WARD_RECHARGE));
-    /** 至坚（金刚砂·护甲）：每级在护甲前格挡 0.5 点有来源伤害，格挡后不低于 1 */
+    /** 至坚（金刚砂·护甲）：每级在护甲前格挡 0.5 点有来源伤害，最多挡到 0 */
     public static final StaticModifier<AdamantModifier> ADAMANT = MODIFIERS.register("adamant", AdamantModifier::new);
     /** 研槽（金刚砂·近战）：近战叠磨痕，满 3 层让目标破抗（直接近战物理伤害的有效保护 -mdl） */
     public static final StaticModifier<GrooveModifier> GROOVE = MODIFIERS.register("groove", GrooveModifier::new);
@@ -62,25 +77,43 @@ public final class TFModifiers
     public static final StaticModifier<NotchModifier> NOTCH = MODIFIERS.register("notch", NotchModifier::new);
     /** 硬化（覆土钢·近战/远程/护甲） */
     public static final StaticModifier<HardeningModifier> HARDENING = MODIFIERS.register("hardening", HardeningModifier::new);
-    /** 脆硬（高碳钢·近战/护甲） */
+    /** 兼容 0.2.15 r2 未重建的旧武器，沿用脆硬的实现和刃口存档。 */
+    public static final StaticModifier<BrittleModifier> QUENCHING = MODIFIERS.register("quenching", BrittleModifier::new);
+    /** 脆硬（高碳钢·近战 / 护甲） */
     public static final StaticModifier<BrittleModifier> BRITTLE = MODIFIERS.register("brittle", BrittleModifier::new);
+    public static final ModifierId WARMTH = new ModifierId(TinkerFighter.MOD_ID, "warmth");
+    public static final ModifierId SILKITOXIN = new ModifierId(TinkerFighter.MOD_ID, "silkitoxin");
+    public static final StaticModifier<ExtremeHardnessModifier> EXTREME_HARDNESS = MODIFIERS.register("extreme_hardness", ExtremeHardnessModifier::new);
+    public static final StaticModifier<DeathKnellModifier> DEATH_KNELL = MODIFIERS.register("death_knell", DeathKnellModifier::new);
+    public static final StaticModifier<VirulenceModifier> VIRULENCE = MODIFIERS.register("virulence", VirulenceModifier::new);
+    public static final StaticModifier<SlimeArmyModifier> SLIME_ARMY = MODIFIERS.register("slime_army", SlimeArmyModifier::new);
+    public static final StaticModifier<SlimeGuardModifier> SLIME_GUARD = MODIFIERS.register("slime_guard", SlimeGuardModifier::new);
     /** 迅刃（高速钢·近战） */
     public static final StaticModifier<SwiftEdgeModifier> SWIFT_EDGE = MODIFIERS.register("swift_edge", SwiftEdgeModifier::new);
-    /** 速振（高速钢·护甲）：25% × mdl（取最高一件）概率把伤害均分成两份分别过护甲 */
-    public static final StaticModifier<StatTooltipModifier> SPEED_VIBRATION = MODIFIERS.register("speed_vibration",
-            () -> new StatTooltipModifier("modifier.tinkerfighter.speed_vibration.stat", level -> new Object[] {Math.min(100, 25 * level)}));
+    /** 速振（高速钢·护甲） */
+    public static final StaticModifier<SpeedVibrationModifier> SPEED_VIBRATION = MODIFIERS.register("speed_vibration", SpeedVibrationModifier::new);
     /** 韧挺（积竹柲·近战/远程/箭杆） */
     public static final StaticModifier<ResilientModifier> RESILIENT = MODIFIERS.register("resilient", ResilientModifier::new);
     /** 回弹（积竹柲·盾牌基底 / 层板盔甲基底）：受击时每级 25% 概率让来源获得或叠加挖掘疲劳 */
     public static final StaticModifier<StatTooltipModifier> RECOIL = MODIFIERS.register("recoil",
             () -> new StatTooltipModifier("modifier.tinkerfighter.recoil.stat", level -> new Object[] {25 * level}));
-    /** 共振（声波钢·近战/远程） */
+    /** 共振（声波钢·近战/远程/护甲） */
     public static final StaticModifier<ResonanceModifier> RESONANCE = MODIFIERS.register("resonance", ResonanceModifier::new);
+    /** 传导（烈焰之骨·近战/远程） */
+    public static final StaticModifier<ConductingModifier> CONDUCTING = MODIFIERS.register("conducting", ConductingModifier::new);
+    /** 火障（烈焰之骨·盾牌基底） */
+    public static final StaticModifier<FlameBarrierModifier> FLAME_BARRIER = MODIFIERS.register("flame_barrier", FlameBarrierModifier::new);
+    /** 扎手（仙人掌·头部/手柄/绑定结） */
+    public static final StaticModifier<PricklyModifier> PRICKLY = MODIFIERS.register("prickly", PricklyModifier::new);
+    /** 霰弹枪（弩）、疏水（荷叶）、自然生长（海龟壳） */
+    public static final StaticModifier<ShotgunModifier> SHOTGUN = MODIFIERS.register("shotgun", ShotgunModifier::new);
+    public static final StaticModifier<HydrophobicModifier> HYDROPHOBIC = MODIFIERS.register("hydrophobic", HydrophobicModifier::new);
+    public static final StaticModifier<NaturalGrowthModifier> NATURAL_GROWTH = MODIFIERS.register("natural_growth", NaturalGrowthModifier::new);
     /** 斩杀（黑钢·近战/远程） */
     public static final StaticModifier<ExecuteModifier> EXECUTE = MODIFIERS.register("execute", ExecuteModifier::new);
     /** 记忆（粘稠灵魂·黏液盔甲）：记住来源 2 × mdl 秒，期间没还手则下一次来自它的伤害击退 -40% */
     public static final StaticModifier<MemoryModifier> MEMORY = MODIFIERS.register("memory", MemoryModifier::new);
-    /** 截弦（锁链·绑定结）：满蓄力命中正在拉弓 / 装弩的目标，使这次拉弓延后 4 刻 */
+    /** 截弦（锁链·绑定结）：满蓄力命中打断拉弓或装弩，同一目标冷却 3 秒 */
     public static final StaticModifier<CutStringModifier> CUT_STRING = MODIFIERS.register("cut_string", CutStringModifier::new);
     /** 借势（魂灵木·盾牌基底 / 层板盔甲基底）：格挡后 10 刻内满蓄反击，攻击回复时间缩短 */
     public static final StaticModifier<LeverageModifier> LEVERAGE = MODIFIERS.register("leverage", LeverageModifier::new);
@@ -141,11 +174,19 @@ public final class TFModifiers
     public static final StaticModifier<FrostCrackModifier> FROST_CRACK = MODIFIERS.register("frost_crack", FrostCrackModifier::new);
     /** 催情（诱导木·头部）：满蓄力命中动物，剩余繁殖冷却 × 0.5^mdl */
     public static final StaticModifier<MatchmakerModifier> MATCHMAKER = MODIFIERS.register("matchmaker", MatchmakerModifier::new);
+    /** 驱散（净琉璃）：武器命中削目标 mdl 级增益（含牛奶清除不了的）；盔甲被生物命中时削自己 mdl 级减益（冷却除外） */
+    public static final StaticModifier<DispelModifier> DISPEL = MODIFIERS.register("dispel", DispelModifier::new);
 
-    /** 钎料（黄铜）：工匠站 / 工匠砧上加强化时，每级返还 10% 的强化材料（向下取整），最多 50%，留在工匠台上 */
+    /** 活结（远古兽皮）：在两种工匠砧换件时取回旧部件 */
+    public static final StaticModifier<LooseKnotModifier> LOOSE_KNOT = MODIFIERS.register("loose_knot", LooseKnotModifier::new);
+
+    /** 钎料（黄铜）：强化材料返还比例为 20% + 每级 10%，最多 80%，同种物品合计后向下取整 */
     public static final StaticModifier<SolderModifier> SOLDER = MODIFIERS.register("solder", SolderModifier::new);
     /** 复仇（灵魂金·头部 / 手柄）：记下锻造者最近 5 次被谁杀死，攻击匹配的目标时每条 +5% × mdl 伤害 */
     public static final StaticModifier<VengeanceModifier> VENGEANCE = MODIFIERS.register("vengeance", VengeanceModifier::new);
+
+    /** 润湿（替换匠魂润湿的强化配方）：受伤时用储罐里的流体打湿自己，打湿后 5 秒内置冷却 */
+    public static final StaticModifier<CooledWettingModifier> WETTING = MODIFIERS.register("wetting", CooledWettingModifier::new);
 
     private TFModifiers() {}
 

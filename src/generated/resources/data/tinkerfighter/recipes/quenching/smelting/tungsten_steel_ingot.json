@@ -1,0 +1,12 @@
+{
+  "type": "tinkerfighter:heating",
+  "cookingtime": 1200,
+  "ingredient": {
+    "item": "tinkerfighter:tungsten_steel_precursor_ingot"
+  },
+  "mode": "item",
+  "output_material": "tinkerfighter:tungsten_steel",
+  "result": {
+    "item": "tinkerfighter:tungsten_steel_ingot"
+  }
+}

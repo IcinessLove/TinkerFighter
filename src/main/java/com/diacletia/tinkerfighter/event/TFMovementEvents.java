@@ -2,6 +2,7 @@ package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.modifier.BackstepModifier;
+import com.diacletia.tinkerfighter.content.modifier.CarriedAttributeModule;
 import com.diacletia.tinkerfighter.content.modifier.EarthStrideModifier;
 import com.diacletia.tinkerfighter.content.modifier.FollowThroughModifier;
 import com.diacletia.tinkerfighter.content.modifier.GodspeedModifier;
@@ -16,7 +17,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 移动类特性：黏液靴绑带（神行、大地之行、太空步、后撤步、影步、麦香）和顺势一击（切换武器）。
+ * 移动类特性：黏液靴绑带（神行、大地之行、太空步、后撤步、影步、麦香）、顺势一击（切换武器）和殷钢稳固的背包负重。
  * 规则都在各自的强化类里，这里只负责转发事件，并区分只能在客户端（玩家自己的移动）或服务端生效的部分。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -50,7 +51,7 @@ public final class TFMovementEvents
         }
     }
 
-    /** 神行：坐骑的移速修饰（服务端，随属性同步给骑手的客户端） */
+    /** 神行：坐骑的移速修饰；殷钢的稳固：背包里的减速和加重力（都在服务端，随属性同步给客户端） */
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event)
     {
@@ -58,6 +59,10 @@ public final class TFMovementEvents
         if (!entity.level().isClientSide)
         {
             GodspeedModifier.updateMount(entity);
+            if (entity.tickCount % CarriedAttributeModule.INTERVAL == 0)
+            {
+                CarriedAttributeModule.update(entity);
+            }
         }
     }
 

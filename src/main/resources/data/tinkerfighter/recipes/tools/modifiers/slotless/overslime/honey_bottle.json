@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:overslime_modifier",
+  "ingredient": {
+    "item": "minecraft:honey_bottle"
+  },
+  "restore_amount": 50,
+  "tools": {
+    "tag": "tconstruct:modifiable/durability"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:emperor_slime_nugget",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:emperor_slime_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:emperor_slime_nugget"
+  }
+}

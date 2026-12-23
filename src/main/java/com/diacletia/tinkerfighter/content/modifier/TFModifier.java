@@ -20,6 +20,12 @@ import java.util.List;
  */
 public class TFModifier extends Modifier implements TooltipModifierHook
 {
+    /** 只放大额外百分比。直接乘攻击力的条件倍率会重复计算劈刀等武器自带的系数。 */
+    protected static float emeraldBonusScale(IToolStackView tool)
+    {
+        return tool.getModifierLevel(slimeknights.tconstruct.tools.data.ModifierIds.emerald) > 0 ? 1.25f : 1f;
+    }
+
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder)
     {

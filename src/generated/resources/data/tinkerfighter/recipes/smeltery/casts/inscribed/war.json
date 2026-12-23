@@ -1,13 +1,8 @@
 {
   "type": "tconstruct:molding_table",
-  "material": [
-    {
-      "item": "tconstruct:blank_sand_cast"
-    },
-    {
-      "item": "tconstruct:blank_red_sand_cast"
-    }
-  ],
+  "material": {
+    "tag": "tconstruct:casts/sand"
+  },
   "pattern": {
     "tag": "tinkerfighter:sherds/war"
   },

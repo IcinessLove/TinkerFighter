@@ -1,7 +1,7 @@
 package com.diacletia.tinkerfighter.content.modifier;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
-import com.diacletia.tinkerfighter.library.MobilityAbility;
+import com.diacletia.tinkerfighter.library.AbilityCooldown;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -68,7 +68,7 @@ public enum GrappleCooldownModule implements ModifierModule, ProjectileLaunchMod
     {
         if (projectile instanceof CombatFishingHook hook && !shooter.level().isClientSide)
         {
-            if (MobilityAbility.GRAPPLE.isReady(shooter))
+            if (AbilityCooldown.GRAPPLE.isReady(shooter))
             {
                 hook.getPersistentData().putBoolean(READY, true);
             }
@@ -102,7 +102,7 @@ public enum GrappleCooldownModule implements ModifierModule, ProjectileLaunchMod
         if (data.getBoolean(READY))
         {
             data.putBoolean(READY, false);
-            MobilityAbility.GRAPPLE.start(owner, MobilityAbility.GRAPPLE.ticks(tool));
+            AbilityCooldown.GRAPPLE.start(owner, AbilityCooldown.GRAPPLE.ticks(tool));
         }
     }
 
@@ -122,6 +122,6 @@ public enum GrappleCooldownModule implements ModifierModule, ProjectileLaunchMod
     @Override
     public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag)
     {
-        MobilityAbility.GRAPPLE.addTooltip(tool, modifier, player, tooltip);
+        AbilityCooldown.GRAPPLE.addTooltip(tool, modifier, player, tooltip);
     }
 }

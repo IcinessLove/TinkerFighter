@@ -5,8 +5,10 @@
     "tinkerfighter:clay_coated_steel_block",
     "tinkerfighter:high_carbon_steel_block",
     "tinkerfighter:high_speed_steel_block",
+    "tinkerfighter:tungsten_steel_block",
     "tinkerfighter:sonic_steel_block",
     "tinkerfighter:brass_block",
-    "tinkerfighter:soul_gold_block"
+    "tinkerfighter:soul_gold_block",
+    "tinkerfighter:emperor_slime_block"
   ]
 }

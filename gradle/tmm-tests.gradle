@@ -1,0 +1,12 @@
+// gradlew runGameTestServer -I gradle/tmm-tests.gradle
+// TMM integration fixtures only. Ordinary builds do not include TMM or these sources.
+allprojects { p ->
+    p.pluginManager.withPlugin("net.minecraftforge.gradle") {
+        p.repositories.flatDir { dirs p.file("TMM-Shields/0.1.21") }
+        p.dependencies.add("implementation", p.fg.deobf("local:tinkersmastermind:0.1.21"))
+        def katanas = p.findProperty("katanaJar") ?: "../TinkerSDC/client/mods/TinkersKatanas_v1.3.9.jar"
+        if (!p.file(katanas).isFile()) throw new GradleException("Supply the Tinkers Katanas JAR with -PkatanaJar=<path>")
+        p.dependencies.add("runtimeOnly", p.files(katanas))
+        p.sourceSets.main.java.srcDir("src/tmmTest/java")
+    }
+}

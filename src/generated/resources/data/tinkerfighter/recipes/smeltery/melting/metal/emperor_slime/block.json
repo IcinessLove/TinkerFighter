@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:storage_blocks/emperor_slime"
+  },
+  "result": {
+    "amount": 810,
+    "tag": "forge:molten_emperor_slime"
+  },
+  "temperature": 1200,
+  "time": 216
+}

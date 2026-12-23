@@ -39,9 +39,11 @@ public final class TFFluids
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_WITHERED = molten("molten_withered", 1800, MapColor.COLOR_BLACK);
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_XENO_BRONZE = molten("molten_xeno_bronze", 1450, MapColor.COLOR_PURPLE);
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_CARBORUNDUM = molten("molten_carborundum", 1750, MapColor.COLOR_GREEN);
-    public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_CLAY_COATED_STEEL = molten("molten_clay_coated_steel", 1500, MapColor.TERRACOTTA_GRAY);
+    public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_CLAY_COATED_STEEL = molten("molten_clay_coated_steel", 1300, MapColor.TERRACOTTA_GRAY);
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_HIGH_CARBON_STEEL = molten("molten_high_carbon_steel", 1550, MapColor.COLOR_GRAY);
+    public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_EMPEROR_SLIME = molten("molten_emperor_slime", 1500, MapColor.COLOR_PURPLE);
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_HIGH_SPEED_STEEL = molten("molten_high_speed_steel", 1700, MapColor.COLOR_LIGHT_BLUE);
+    public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_TUNGSTEN_STEEL = molten("molten_tungsten_steel", 1500, MapColor.COLOR_GRAY);
     /** 声波钢：1000 度熔融 */
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_SONIC_STEEL = molten("molten_sonic_steel", 1300, MapColor.COLOR_CYAN);
     /** 黑钢：950 度熔融 */
@@ -56,13 +58,14 @@ public final class TFFluids
 
     /** 熔融硬玉：烈焰血 + 熔融绿宝石 1470 度合金；浇铸部件时每份 100mB */
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_JADEITE = molten("molten_jadeite", 1770, MapColor.EMERALD);
-    /** 熔融灵魂金：熔融金 90 + 粘稠灵魂 250 → 180，800 度合金 */
+    /** 熔融灵魂金：熔融金 90 + 焦黑石 250 + 毒液 50 → 180，800 度合金 */
     public static final FlowingFluidObject<ForgeFlowingFluid> MOLTEN_SOUL_GOLD = molten("molten_soul_gold", 1100, MapColor.GOLD);
 
     /** 熔融金属（有桶、forge:molten_xxx 标签），用于熔化/浇铸/提示框 */
     public static final List<FlowingFluidObject<ForgeFlowingFluid>> MOLTEN_METALS = List.of(
             MOLTEN_WITHERED, MOLTEN_XENO_BRONZE, MOLTEN_CLAY_COATED_STEEL, MOLTEN_HIGH_CARBON_STEEL,
-            MOLTEN_HIGH_SPEED_STEEL, MOLTEN_SONIC_STEEL, MOLTEN_BLACK_STEEL, MOLTEN_SOUL_GOLD);
+            MOLTEN_HIGH_SPEED_STEEL, MOLTEN_TUNGSTEN_STEEL, MOLTEN_SONIC_STEEL, MOLTEN_BLACK_STEEL,
+            MOLTEN_SOUL_GOLD, MOLTEN_EMPEROR_SLIME);
 
     private TFFluids() {}
 

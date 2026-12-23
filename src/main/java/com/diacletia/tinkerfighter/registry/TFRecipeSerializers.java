@@ -1,6 +1,7 @@
 package com.diacletia.tinkerfighter.registry;
 
 import com.diacletia.tinkerfighter.content.recipe.CuringRecipe;
+import com.diacletia.tinkerfighter.content.recipe.LaminarLiningRecipe;
 import com.diacletia.tinkerfighter.content.recipe.HeatingRecipe;
 import com.diacletia.tinkerfighter.content.recipe.PrecursorCastingRecipe;
 import com.diacletia.tinkerfighter.content.recipe.TimedCompositeCastingRecipe;
@@ -31,6 +32,9 @@ public final class TFRecipeSerializers
     /** 固化（工匠站 / 工匠砧）：胶合木工具 + 胶合木板 */
     public static final RegistryObject<RecipeSerializer<CuringRecipe>> CURING = RECIPE_SERIALIZERS.register("curing",
             () -> LoadableRecipeSerializer.of(CuringRecipe.LOADER));
+
+    public static final RegistryObject<RecipeSerializer<LaminarLiningRecipe>> LAMINAR_LINING = RECIPE_SERIALIZERS.register("laminar_lining",
+            () -> LoadableRecipeSerializer.of(LaminarLiningRecipe.LOADER));
 
     private TFRecipeSerializers() {}
 

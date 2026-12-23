@@ -1,0 +1,24 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": [
+    {
+      "item": "tinkerfighter:grass_rope"
+    },
+    {
+      "item": "tinkerfighter:earth_grass_rope"
+    },
+    {
+      "item": "tinkerfighter:ichor_grass_rope"
+    },
+    {
+      "item": "tinkerfighter:ender_grass_rope"
+    }
+  ],
+  "cast_consumed": true,
+  "cooling_time": 143,
+  "fluid": {
+    "amount": 2250,
+    "tag": "tconstruct:sky_slime"
+  },
+  "result": "tinkerfighter:sky_grass_rope"
+}

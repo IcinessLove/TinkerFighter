@@ -1,0 +1,12 @@
+{
+  "modifier_id": "tinkerfighter:treasure",
+  "text": [
+    {
+      "text": "Place an emerald in the center of the crafting table and one Silky Cloth above, below, and on each side. Leave the corners empty. Set the jewel into a tool or armor piece for an extra upgrade slot."
+    }
+  ],
+  "effects": [
+    "Once per item",
+    "Slotless"
+  ]
+}

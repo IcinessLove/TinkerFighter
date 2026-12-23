@@ -1,10 +1,11 @@
-// 1.20.1	2026-12-10T14:53:28.2343549	Tags for minecraft:item mod id tinkerfighter
+// 1.20.1	2026-12-21T12:51:30.5049494	Tags for minecraft:item mod id tinkerfighter
 417fb0d6bc8426d6fb54702384f741bd759ba656 data/forge/tags/items/gems.json
 bba74d22b66ad5cf25046de51879167ec2599588 data/forge/tags/items/gems/carborundum.json
-830ab90b2916a0c4339b8048722afc70cad2786b data/forge/tags/items/ingots.json
+dae408a5aa6f4417dde6d42785ff474f536ced23 data/forge/tags/items/ingots.json
 b8ad64afc89b2b82efb1204f8b89f41ca1a794f1 data/forge/tags/items/ingots/black_steel.json
 de15cc128340f665980aca1942bbd43700ecbffb data/forge/tags/items/ingots/brass.json
 4750ac65125514ac81b74385fa7ff38aa26a9f2b data/forge/tags/items/ingots/clay_coated_steel.json
+60f853941f1a01e564bbd6eac6bcf596de843f98 data/forge/tags/items/ingots/emperor_slime.json
 83ad7da7af0485fea1be7bae0f8164ecb7b95b15 data/forge/tags/items/ingots/high_carbon_steel.json
 8518f8533d64e358fa69ab21affd219f273c5c56 data/forge/tags/items/ingots/high_speed_steel.json
 122ae5fcd1eb2ad023775f2f403517d6eca2e52a data/forge/tags/items/ingots/lead.json
@@ -12,13 +13,15 @@ a7d42ed4b6d5e45e09fc6aac492f6fab41b72314 data/forge/tags/items/ingots/nickel.jso
 f796194679545ca521efded7304e337641096e89 data/forge/tags/items/ingots/sonic_steel.json
 1d7d69e4a7a01c9a78d4f58dc879a5016cebab18 data/forge/tags/items/ingots/soul_gold.json
 f620eb838e26926777b6f06f777228f8bbe022ba data/forge/tags/items/ingots/tin.json
+d10970e14e40f7c4aa8a3f2d74b4d1a30b581695 data/forge/tags/items/ingots/tungsten_steel.json
 87318351923b8dca372d3cc080043a68f3cb7973 data/forge/tags/items/ingots/withered.json
 69f88396bfeb9ca26ce788a836ec3222a018bf7c data/forge/tags/items/ingots/xeno_bronze.json
 46bd6d847722dc9b8c4217999a4b184b3add409f data/forge/tags/items/ingots/zinc.json
-a747f5659d17aa6b370e6f376770f59a5fedcb14 data/forge/tags/items/nuggets.json
+9692f912677db3da3397dba0d775090644d379bb data/forge/tags/items/nuggets.json
 a2d9a03d941d3fb79b12ead354cad0cd8353b983 data/forge/tags/items/nuggets/black_steel.json
 0bc90997e82541b309998224a99a485f07470718 data/forge/tags/items/nuggets/brass.json
 5bcaca80512faf715c83c6eb8b1fab9b6ff0d09d data/forge/tags/items/nuggets/clay_coated_steel.json
+a1c7890016a1b160052cae7fe23cd7756099fc44 data/forge/tags/items/nuggets/emperor_slime.json
 c8a90eac4cf55f3d3d5428e7b8ba83c0012c1e4a data/forge/tags/items/nuggets/high_carbon_steel.json
 69e855e1a4861b1ee3138d1e677c09a588045fbb data/forge/tags/items/nuggets/high_speed_steel.json
 5e6935d61211223787b13e5b18b1fa1e923f49d5 data/forge/tags/items/nuggets/lead.json
@@ -26,6 +29,7 @@ c8a90eac4cf55f3d3d5428e7b8ba83c0012c1e4a data/forge/tags/items/nuggets/high_carb
 c648bed60f5167211cbf2b62638ad5fbd6ee0068 data/forge/tags/items/nuggets/sonic_steel.json
 2c532edf84423dd08131598ea1647c0039dc7b68 data/forge/tags/items/nuggets/soul_gold.json
 6ee63e115ce8846af7c4a333299f2301fcfb6437 data/forge/tags/items/nuggets/tin.json
+c0de9ee5920a631f4d9c9aa30da75a6dcffb1a37 data/forge/tags/items/nuggets/tungsten_steel.json
 6ddc95d6dc871eeaeb14c8093f219fccf60f3937 data/forge/tags/items/nuggets/withered.json
 a45257e1ffbb3d354c4493625ff431b47a72a2fd data/forge/tags/items/nuggets/xeno_bronze.json
 7c3532c132ae80f353e04fb94b796296e0d8dd43 data/forge/tags/items/nuggets/zinc.json
@@ -34,11 +38,12 @@ ccf5dd4bb42254b15e6695f1022a8964e13561b3 data/forge/tags/items/slimeballs.json
 f47ddd53afc25f085a1eb47d1a7a5c1367e9b645 data/forge/tags/items/slimeball/liquid_wither.json
 d32497008bea8d51b7efe2419f88416d30465444 data/forge/tags/items/slimeball/pine_resin.json
 068213313ae57a26a4df0624c58aaa1422c2ab3a data/forge/tags/items/slimeball/viscous_soul.json
-2d0a118fe266df94dc43dd9ef93ecbababd0d796 data/forge/tags/items/storage_blocks.json
+2fe790ffeee48e31f39d6b50d1eda72af3f67b9b data/forge/tags/items/storage_blocks.json
 a0602ffa4159623b5d3576f88e2d2e3cfe92191b data/forge/tags/items/storage_blocks/black_steel.json
 c2241011b372d872f08280b3f14276591aebc69f data/forge/tags/items/storage_blocks/brass.json
 e374ded0853a6d7a5e803c87676232643ccc221a data/forge/tags/items/storage_blocks/carborundum.json
 0602607e0655e3f961d2f935ec87f745493e0d27 data/forge/tags/items/storage_blocks/clay_coated_steel.json
+7c73ad8be28c0698e76e1a70808e0f02e038d440 data/forge/tags/items/storage_blocks/emperor_slime.json
 4425f84cb4ade5c9c30e63c9e45bf4bcfd75b499 data/forge/tags/items/storage_blocks/high_carbon_steel.json
 e1583fb3fe70202438e355fba8bc634455e29869 data/forge/tags/items/storage_blocks/high_speed_steel.json
 243743447967665c0d72288fc1324ddc05570f04 data/forge/tags/items/storage_blocks/lead.json
@@ -46,11 +51,15 @@ e1583fb3fe70202438e355fba8bc634455e29869 data/forge/tags/items/storage_blocks/hi
 4d347e1bfabb524072ad4bb71bb4633c05d84278 data/forge/tags/items/storage_blocks/sonic_steel.json
 bb0fe5047c74e68f1ecd75a5176df24a882ad92d data/forge/tags/items/storage_blocks/soul_gold.json
 9c8f1b89fc69d120ae3e1620154ead0a6a30c678 data/forge/tags/items/storage_blocks/tin.json
+e9681eaf51239c665efa6bd3b2a83a26b2db8085 data/forge/tags/items/storage_blocks/tungsten_steel.json
 6205e7488879e9254f450f2a0b8ded358c716cdc data/forge/tags/items/storage_blocks/withered.json
 e266c8634079614ce7ef657b7b602725a49d5311 data/forge/tags/items/storage_blocks/xeno_bronze.json
 6edbd0abc2a71a3fa0c6ead3609f1283d651a9ed data/forge/tags/items/storage_blocks/zinc.json
-3fcdbb10713a015f485625f67c6f7d03a2eb1372 data/minecraft/tags/items/beacon_payment_items.json
-f1fa21a5f95111e0bfc99becdf8c3a815a16b94d data/tinkerfighter/tags/items/sherds/creature.json
+9778412537901e80cc2af96fd01b8d0cd575eebb data/minecraft/tags/items/beacon_payment_items.json
+97ea445ce34c1fbe70852fdc9da85eab8b659bae data/tconstruct/tags/items/casts/red_sand.json
+68f27543e588ceb774be6215bd067d10e61912cb data/tconstruct/tags/items/casts/sand.json
+31576eabdb5f725276bfb52575e6365316e5b5e6 data/tconstruct/tags/items/casts/single_use.json
+054d8291354aa51d491210bd4931fb2de5d28ea1 data/tinkerfighter/tags/items/sherds/creature.json
 66a35790a68245bb83e8f70e81eed1ca901cc193 data/tinkerfighter/tags/items/sherds/emotion.json
 c800da220c73f73860c96ad024add7b89aec2362 data/tinkerfighter/tags/items/sherds/exploration.json
 cfb8cbb76756263f3d5e55083fe26eaea95bf1be data/tinkerfighter/tags/items/sherds/production.json

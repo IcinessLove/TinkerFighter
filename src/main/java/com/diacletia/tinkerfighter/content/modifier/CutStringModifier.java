@@ -1,25 +1,35 @@
 package com.diacletia.tinkerfighter.content.modifier;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraftforge.common.Tags;
+import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeHitModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
+import slimeknights.tconstruct.library.tools.item.ranged.ModifiableBowItem;
+import slimeknights.tconstruct.library.tools.item.ranged.ModifiableCrossbowItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
+import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+
+import javax.annotation.Nullable;
+import java.util.List;
 
 /**
- * 截弦（锁链·绑定结）：满蓄力命中正在拉弓、装弩的目标时，使这一次拉弓或装填延后 4 刻；同一目标 3 秒内最多一次。
- * 命中时只把延迟挂在目标身上，目标下一次使用物品的 tick（LivingEntityUseItemEvent.Tick）再加到剩余使用时间里；
- * 目标在那之前松手或换物品，挂起的延迟作废。
+ * 截弦（锁链·绑定结）：满蓄力命中时，打断当前拉弓或装弩。同一目标 3 秒内最多一次。
  */
 public class CutStringModifier extends TFModifier implements MeleeHitModifierHook
 {
-    public static final int DELAY_TICKS = 4;
     public static final int COOLDOWN_TICKS = 3 * 20;
-    private static final String PENDING = "tinkerfighter.cut_string_delay";
     private static final String COOLDOWN = "tinkerfighter.cut_string_cooldown";
 
     @Override
@@ -33,10 +43,16 @@ public class CutStringModifier extends TFModifier implements MeleeHitModifierHoo
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt)
     {
         LivingEntity target = context.getLivingTarget();
-        if (damageDealt > 0 && target != null && context.isFullyCharged())
+        if (damageDealt > 0 && target != null && !context.isProjectile() && context.isFullyCharged())
         {
             tryCut(target);
         }
+    }
+
+    @Override
+    public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey key, TooltipFlag flag)
+    {
+        tooltip.add(applyStyle(Component.translatable("modifier.tinkerfighter.cut_string.stat", COOLDOWN_TICKS / 20)));
     }
 
     /** 目标正在拉弓或装弩 */
@@ -46,11 +62,24 @@ public class CutStringModifier extends TFModifier implements MeleeHitModifierHoo
         {
             return false;
         }
-        UseAnim animation = target.getUseItem().getUseAnimation();
-        return animation == UseAnim.BOW || animation == UseAnim.CROSSBOW;
+        ItemStack stack = target.getUseItem();
+        // 匠魂带格挡的弓弩会显示 BLOCK 动画。拉弓或装弩才会记录蓄力时间，已装填的弩举起格挡时不打断。
+        if (stack.getItem() instanceof ModifiableBowItem || stack.getItem() instanceof ModifiableCrossbowItem)
+        {
+            var data = ToolStack.from(stack).getPersistentData();
+            return data.getInt(GeneralInteractionModifierHook.KEY_DRAWTIME) > 0
+                    && data.getCompound(ModifiableCrossbowItem.KEY_CROSSBOW_AMMO).isEmpty();
+        }
+        return switch (stack.getUseAnimation())
+        {
+            case BOW -> stack.getItem() instanceof BowItem || stack.is(Tags.Items.TOOLS_BOWS);
+            case CROSSBOW -> (stack.getItem() instanceof CrossbowItem || stack.is(Tags.Items.TOOLS_CROSSBOWS))
+                    && !CrossbowItem.isCharged(stack);
+            default -> false;
+        };
     }
 
-    /** @return 是否挂上了延迟（不在拉弓、或者在 3 秒冷却内时返回 false） */
+    /** @return 是否成功打断 */
     public static boolean tryCut(LivingEntity target)
     {
         if (target.level().isClientSide || !isDrawing(target))
@@ -64,26 +93,8 @@ public class CutStringModifier extends TFModifier implements MeleeHitModifierHoo
             return false;
         }
         data.putLong(COOLDOWN, now + COOLDOWN_TICKS);
-        data.putInt(PENDING, data.getInt(PENDING) + DELAY_TICKS);
+        // 取消使用会同步到持弓玩家和旁观者。releaseUsingItem 会松弦射箭或完成装填。
+        target.stopUsingItem();
         return true;
-    }
-
-    /** 目标使用物品的这一刻：把挂起的延迟加到剩余使用时间上 */
-    public static int applyPending(LivingEntity entity, int remaining)
-    {
-        CompoundTag data = entity.getPersistentData();
-        int pending = data.getInt(PENDING);
-        if (pending <= 0)
-        {
-            return remaining;
-        }
-        data.remove(PENDING);
-        return remaining + pending;
-    }
-
-    /** 开始 / 停止 / 完成使用物品时，挂起的延迟作废 */
-    public static void clearPending(LivingEntity entity)
-    {
-        entity.getPersistentData().remove(PENDING);
     }
 }

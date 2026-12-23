@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "item": "tconstruct:cheese_block"
+  },
+  "result": {
+    "amount": 1000,
+    "fluid": "minecraft:milk"
+  },
+  "temperature": 0,
+  "time": 94
+}

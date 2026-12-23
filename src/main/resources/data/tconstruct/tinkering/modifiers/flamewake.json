@@ -1,0 +1,12 @@
+{
+  "level_display": "tconstruct:single_level",
+  "modules": [
+    {
+      "type": "tinkerfighter:timed_fire_walker",
+      "radius": {
+        "each_level": 1.0,
+        "flat": 1.5
+      }
+    }
+  ]
+}

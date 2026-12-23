@@ -1,0 +1,22 @@
+{
+  "perStat": {
+    "tconstruct:melee_harvest": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:conducting"
+      }
+    ],
+    "tconstruct:ranged": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:conducting"
+      }
+    ],
+    "tconstruct:shield_core": [
+      {
+        "level": 1,
+        "name": "tinkerfighter:flame_barrier"
+      }
+    ]
+  }
+}

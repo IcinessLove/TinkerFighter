@@ -1,0 +1,25 @@
+{
+  "type": "tconstruct:modifier",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tinkers_things"
+    }
+  ],
+  "inputs": [
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "tinkers_things:hematite"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "level": 1,
+  "result": "tinkerfighter:shotgun",
+  "tools": {
+    "tag": "tconstruct:modifiable/ranged/crossbows"
+  }
+}

@@ -15,7 +15,7 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 /**
- * 效果完全由 TFCombatEvents 全身结算的特性（凋零之心、咒术护身、速振、回弹）。
+ * 效果完全由 TFCombatEvents 全身结算的特性（凋零之心、咒术护身、回弹）。
  * 这里只负责在 Shift 提示里显示按本件等级算出的数值，以及（有冷却时）剩余冷却。
  */
 public class StatTooltipModifier extends TFModifier

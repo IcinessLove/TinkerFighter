@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "forge:nuggets/tungsten_steel"
+  },
+  "material": "tinkerfighter:tungsten_steel",
+  "needed": 9,
+  "value": 1
+}

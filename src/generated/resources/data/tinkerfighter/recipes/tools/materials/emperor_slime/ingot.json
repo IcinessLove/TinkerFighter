@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "tag": "forge:ingots/emperor_slime"
+  },
+  "material": "tinkerfighter:emperor_slime",
+  "needed": 1,
+  "value": 1
+}

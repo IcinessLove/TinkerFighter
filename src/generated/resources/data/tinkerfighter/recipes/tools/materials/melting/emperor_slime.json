@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "tinkerfighter:emperor_slime",
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_emperor_slime"
+  },
+  "temperature": 1200
+}

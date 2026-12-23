@@ -2,9 +2,12 @@ package com.diacletia.tinkerfighter.data.material;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.data.client.TFPartSpriteProvider;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.client.data.material.AbstractMaterialSpriteProvider;
 import slimeknights.tconstruct.library.client.data.spritetransformer.GreyToColorMapping;
+import slimeknights.tconstruct.tools.data.material.MaterialIds;
+import slimeknights.tconstruct.tools.data.sprite.TinkerMaterialSpriteProvider;
 import slimeknights.tconstruct.tools.data.sprite.TinkerPartSpriteProvider;
 import slimeknights.tconstruct.tools.stats.GripMaterialStats;
 import slimeknights.tconstruct.tools.stats.HandleMaterialStats;
@@ -40,6 +43,14 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         buildMaterial(XENO_BRONZE).meleeHarvest().ranged().armor().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
                 .fallbacks("metal")
                 .colorMapper(palette(0xFF2E2760, 0xFF3D3780, 0xFF4D4E9E, 0xFF6170B6, 0xFF8494CC, 0xFFBCD6E4));
+        // 皇帝史莱姆：深紫底色，只有最亮的反光处呈浅金色。
+        buildMaterial(EMPEROR_SLIME).meleeHarvest().ranged().armor().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
+                .fallbacks("metal")
+                .colorMapper(palette(0xFF352056, 0xFF522E80, 0xFF7543AD, 0xFF9963CE, 0xFFC697ED, 0xFFFFE5A7));
+        // 致毒之骨：骨节保留象牙白，裂隙里透出黄绿色毒液，暗部偏紫。
+        buildMaterial(TOXIC_BONE).meleeHarvest().ranged().shieldCore().statType(TFPartSpriteProvider.BONE)
+                .fallbacks("bone", "rock")
+                .colorMapper(palette(0xFF403048, 0xFF715977, 0xFF789D38, 0xFFB7DF47, 0xFFE7E3C1, 0xFFFFFBE4));
         // 金刚砂：翠绿晶体；比匠魂海晶石更绿，阴影不压到近黑
         buildMaterial(CARBORUNDUM).meleeHarvest().armor().arrowHead().statType(TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.GEM)
                 .fallbacks("crystal", "metal")
@@ -64,14 +75,30 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         buildMaterial(HIGH_SPEED_STEEL_PRECURSOR).variant().meleeHarvest().armor().statType(TinkerPartSpriteProvider.INGOT)
                 .fallbacks("slime", "metal")
                 .colorMapper(palette(0xFF3A1A0C, 0xFF5E2B12, 0xFF8A4219, 0xFFB45E22, 0xFFD9822F, 0xFFF7B860));
+        // 钨钢：深蓝枪灰色，刃口呈冷银色
+        buildMaterial(SILKY_CLOTH).cuirass().fallbacks("cloth")
+                .colorMapper(palette(0xFF955653, 0xFFB37268, 0xFFD49384, 0xFFE5AEA0, 0xFFF5C7BC, 0xFFFFECE1));
+        buildMaterial(TUNGSTEN_STEEL).meleeHarvest().ranged().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
+                .fallbacks("metal")
+                .colorMapper(palette(0xFF111827, 0xFF202B41, 0xFF31415B, 0xFF4C6382, 0xFF8098BD, 0xFFDCEEFF));
+        // 钨钢前体：炉热时的暗红至亮橙色
+        buildMaterial(TUNGSTEN_STEEL_PRECURSOR).variant().meleeHarvest().ranged().statType(TinkerPartSpriteProvider.INGOT)
+                .fallbacks("metal")
+                .colorMapper(palette(0xFF321B20, 0xFF572122, 0xFF8C3220, 0xFFC65124, 0xFFEF863D, 0xFFFFD58A));
         // 积竹柲：深红黑色大漆
         buildMaterial(JIZHU).meleeHarvest().ranged().shieldCore().arrowShaft().statType(TFPartSpriteProvider.LACQUER_BLOCK)
                 .fallbacks("wood", "stick")
                 .colorMapper(palette(0xFF1A0907, 0xFF2E0F0B, 0xFF4A1812, 0xFF6B241A, 0xFF8F3826, 0xFFC2603D));
         // 声波钢：幽匿深青，高光降低饱和度，避免荧光感
-        buildMaterial(SONIC_STEEL).meleeHarvest().ranged().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
+        buildMaterial(SONIC_STEEL).meleeHarvest().ranged().armor().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
                 .fallbacks("metal")
                 .colorMapper(palette(0xFF0E3540, 0xFF154A57, 0xFF1D6370, 0xFF2B7F89, 0xFF4AA1A6, 0xFF8FCFCB));
+        // 只给新部件生成贴图，沿用仙人掌的纹理和匠魂自带的渲染信息。
+        buildMaterial(MaterialIds.cactus).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, StatlessMaterialStats.BINDING.getIdentifier())
+                .fallbacks("wood", "stick")
+                .transformer(TinkerMaterialSpriteProvider.transformerFromSprite(TConstruct.getResource("generator/cactus"), 0, 0));
+        buildMaterial(LILY_PAD).maille().cuirass().fallbacks("vine")
+                .colorMapper(palette(0xFF163C2C, 0xFF215337, 0xFF307143, 0xFF488E4C, 0xFF67AC58, 0xFFA7D986));
         // 硬玉：沿用匠魂自己的硬玉调色板，只补本模组新增部件类型的贴图（不写渲染信息，不覆盖匠魂的）
         buildMaterial(JADEITE).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, LimbMaterialStats.ID, GripMaterialStats.ID)
                 .fallbacks("crystal", "metal")
@@ -90,6 +117,12 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         buildMaterial(ICE_JADE).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, LimbMaterialStats.ID, GripMaterialStats.ID, TFPartSpriteProvider.GEM)
                 .fallbacks("crystal", "metal")
                 .colorMapper(palette(0xFF1C4A45, 0xFF2A675F, 0xFF3D8A80, 0xFF5DAEA2, 0xFF8FD3C7, 0xFFE0FAF4));
+        // 净琉璃：取自下界之星的青白色，最亮处带一点星心的淡黄；同时生成净琉璃锭贴图
+        buildMaterial(JINGLIULI).statType(HeadMaterialStats.ID, HandleMaterialStats.ID, StatlessMaterialStats.BINDING.getIdentifier(), LimbMaterialStats.ID, GripMaterialStats.ID,
+                        TinkerPartSpriteProvider.INGOT)
+                .maille()
+                .fallbacks("crystal", "metal")
+                .colorMapper(palette(0xFF3A4E50, 0xFF556B6B, 0xFF6E9494, 0xFF96B0B0, 0xFFC4D2D2, 0xFFF0F4DC));
         // 诱导木：吸饱蘑菇汤的红褐色木头，同时生成诱导木板方块贴图
         buildMaterial(INDUCED_WOOD).statType(HeadMaterialStats.ID, TFPartSpriteProvider.PLANKS).fallbacks("wood", "stick")
                 .colorMapper(palette(0xFF36211A, 0xFF563629, 0xFF774D39, 0xFF98674E, 0xFFBA8669, 0xFFE0B596));
@@ -138,6 +171,9 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
                 .colorMapper(palette(0xFF4A2205, 0xFF7A3B08, 0xFFA85A10, 0xFFD07F1C, 0xFFE8A53A, 0xFFF8D27A));
         buildMaterial(new MaterialId(TinkerFighter.MOD_ID, "acacia_gum")).statType(TFPartSpriteProvider.SLIMEBALL).fallbacks("slime")
                 .colorMapper(palette(0xFF5A4716, 0xFF7E6626, 0xFFA38739, 0xFFC4A851, 0xFFE3CB6E, 0xFFF6EAB4));
+        // 普通草绳（不是材料，只生成物品贴图）：比大地黏液草绳暗、偏橄榄的草绿
+        buildMaterial(new MaterialId(TinkerFighter.MOD_ID, "grass")).statType(TFPartSpriteProvider.ROPE).fallbacks("vine")
+                .colorMapper(palette(0xFF2A3D18, 0xFF3C5622, 0xFF51712D, 0xFF6A8E3A, 0xFF87AC4C, 0xFFC2D79A));
 
         // 矿床提炼出的四种金属：锡银白偏蓝、锌浅蓝灰、铅深蓝紫灰、镍淡黄银白
         metalSprites("tin", palette(0xFF3E4650, 0xFF5B6570, 0xFF7C8792, 0xFFA2ACB5, 0xFFC8D0D6, 0xFFEFF3F5));

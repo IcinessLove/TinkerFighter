@@ -1,0 +1,14 @@
+{
+  "modifier_id": "tconstruct:swiftstrike",
+  "text": [
+    {
+      "text": "Each level adds 8% of base attack speed, up to 40%. One level costs 16 amethyst shards. Each amethyst block counts as 4 shards."
+    }
+  ],
+  "more_text_space": true,
+  "effects": [
+    "Can apply levels incrementally",
+    "Maximum of 5 levels",
+    "Requires 1 upgrade slot per level"
+  ]
+}

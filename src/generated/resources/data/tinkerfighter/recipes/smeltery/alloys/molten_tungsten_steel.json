@@ -1,0 +1,26 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 90,
+      "tag": "tconstruct:molten_debris"
+    },
+    {
+      "amount": 90,
+      "tag": "forge:molten_steel"
+    },
+    {
+      "amount": 90,
+      "tag": "forge:molten_high_carbon_steel"
+    },
+    {
+      "amount": 90,
+      "tag": "forge:molten_high_speed_steel"
+    }
+  ],
+  "result": {
+    "amount": 180,
+    "tag": "forge:molten_tungsten_steel"
+  },
+  "temperature": 1200
+}

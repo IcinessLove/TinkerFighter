@@ -1,0 +1,13 @@
+{
+  "modifier_id": "tinkerfighter:warmth",
+  "text": [
+    {
+      "text": "Each piece cuts freeze duration from attacks, counters, and powdered snow fluid by 40%. You also thaw faster after leaving powder snow. Four pieces reduce duration by 87.04%."
+    }
+  ],
+  "more_text_space": true,
+  "effects": [
+    "12 wool and 4 leather",
+    "Once per piece, costs 1 ability slot"
+  ]
+}

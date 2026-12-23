@@ -3,6 +3,9 @@
 /run/
 /run-data/
 /run-orestats/
+/run-duel/
+/run-duel-a/
+/run-duel-b/
 /out/
 /logs/
 *.iml

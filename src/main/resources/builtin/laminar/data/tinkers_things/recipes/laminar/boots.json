@@ -1,0 +1,27 @@
+{
+  "type": "tconstruct:tool_building",
+  "extra_requirements": [
+    {
+      "type": "tconstruct:material_value",
+      "material": {
+        "type": "tconstruct:stat_type",
+        "stat_type": "tconstruct:cuirass"
+      },
+      "value": 1.0
+    },
+    {
+      "type": "tconstruct:material_value",
+      "material": {
+        "type": "tconstruct:stat_type",
+        "stat_type": "tconstruct:cuirass"
+      },
+      "value": 1.0
+    }
+  ],
+  "result": "tinkers_things:laminar_boots",
+  "slot_layout": "tinkers_things:laminar_armor",
+  "extra_materials": [
+    "tconstruct:leather",
+    "tconstruct:leather"
+  ]
+}

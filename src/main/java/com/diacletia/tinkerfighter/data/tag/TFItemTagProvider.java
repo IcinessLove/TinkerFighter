@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.mantle.registration.object.MetalItemObject;
 
 import javax.annotation.Nullable;
@@ -35,7 +36,8 @@ public class TFItemTagProvider extends ItemTagsProvider
     protected void addTags(HolderLookup.Provider provider)
     {
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.TUNGSTEN_STEEL, TFItems.SONIC_STEEL,
+                TFItems.BRASS, TFItems.SOUL_GOLD, TFItems.EMPEROR_SLIME})
         {
             tag(metal.getIngotTag()).add(metal.getIngot());
             tag(metal.getNuggetTag()).add(metal.getNugget());
@@ -60,9 +62,21 @@ public class TFItemTagProvider extends ItemTagsProvider
         // 铭文青铜：同类的纹样陶片
         for (com.diacletia.tinkerfighter.library.Inscription inscription : com.diacletia.tinkerfighter.library.Inscription.values())
         {
+            // 匠魂的空手还原和再次压印都依据砂色标签查找配方。
+            Item sand = TFItems.INSCRIBED_SAND_CASTS.get(inscription).get();
+            Item redSand = TFItems.INSCRIBED_RED_SAND_CASTS.get(inscription).get();
+            tag(TinkerTags.Items.SAND_CASTS).add(sand);
+            tag(TinkerTags.Items.RED_SAND_CASTS).add(redSand);
+            tag(TinkerTags.Items.SINGLE_USE_CASTS).add(sand, redSand);
             for (ResourceLocation sherd : inscription.sherdItems())
             {
-                tag(inscription.sherdTag()).add(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(sherd));
+                // 不存在的物品 ID 会被默认注册表解析为空气，导致空手收模时误触发压印。
+                Item pattern = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(sherd);
+                if (pattern == null || pattern == net.minecraft.world.item.Items.AIR)
+                {
+                    throw new IllegalStateException("Unknown pottery sherd " + sherd);
+                }
+                tag(inscription.sherdTag()).add(pattern);
             }
         }
 

@@ -1,0 +1,64 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:conditional_melee_damage",
+      "formula": [
+        "$toughness",
+        2.8,
+        "*",
+        "$toughness",
+        6.0,
+        "+",
+        "/",
+        "$level",
+        "*",
+        "$multiplier",
+        "*",
+        "$damage",
+        "+"
+      ],
+      "percent": false,
+      "variables": {
+        "toughness": {
+          "type": "tconstruct:entity",
+          "attribute": "minecraft:generic.armor_toughness",
+          "entity_type": "tconstruct:attribute",
+          "fallback": 0.0,
+          "which": "target"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:conditional_power",
+      "formula": [
+        "$toughness",
+        1.4,
+        "*",
+        "$toughness",
+        6.0,
+        "+",
+        "/",
+        "$level",
+        "*",
+        "$multiplier",
+        "*",
+        "$damage",
+        "+"
+      ],
+      "percent": false,
+      "variables": {
+        "toughness": {
+          "type": "tconstruct:entity",
+          "attribute": "minecraft:generic.armor_toughness",
+          "entity_type": "tconstruct:attribute",
+          "fallback": 0.0,
+          "which": "target"
+        }
+      }
+    },
+    {
+      "type": "tinkerfighter:valiant_tooltip"
+    }
+  ]
+}

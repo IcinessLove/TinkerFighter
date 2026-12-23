@@ -28,6 +28,8 @@ import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
+import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -38,10 +40,10 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * 凝裂（冰玉·头部 / 手柄 / 弓臂 / 弓把）：攻击命中实体时留下冰纹，冰纹第 30 刻发亮、第 60 刻消融。
+ * 凝裂（冰玉·头部 / 手柄 / 弓臂 / 弓把）：攻击命中实体时留下冰纹，等待期和发亮期各为 30 / 留纹武器攻速 刻。
  * 发亮期间同一玩家再用凝裂工具命中同一目标会击碎冰纹，这一击的物理伤害 ×（1 + 20% × 这一击的凝裂等级），在护甲和保护之前结算。
  * <ul>
- *     <li>目标主动起跳（LivingJumpEvent，被击退腾空不算）时，未发亮的冰纹立即发亮，再过 30 刻消融；已发亮的照原倒计时。</li>
+ *     <li>目标主动起跳（LivingJumpEvent，被击退腾空不算）时，未发亮的冰纹立即发亮，持续一个发亮期；已发亮的照原倒计时。</li>
  *     <li>命中未发亮的冰纹：普通伤害，从这一击重新留纹。碎冰消耗冰纹，下一次有效命中才再留纹。</li>
  *     <li>挥空、完全被格挡（伤害为 0）不留纹、不刷新、不碎冰。冰纹按 玩家 × 目标 记录，切换武器后仍在。</li>
  *     <li>近战看主手的近战工具；箭在发射时记下发射工具的等级，命中时按当时的冰纹状态判断。</li>
@@ -50,10 +52,13 @@ import java.util.WeakHashMap;
  */
 public class FrostCrackModifier extends TFModifier implements ProjectileLaunchModifierHook
 {
-    public static final int LIGHT_DELAY = 30;
-    public static final int LIFETIME = 60;
-    /** 起跳提前发亮后还能保留的刻数 */
-    public static final int JUMP_LIFETIME = 30;
+    private static final String ARROW_WINDOW = "tinkerfighter.frost_window";
+
+    public static int window(float speed)
+    {
+        return speed > 0 ? Math.max(1, Math.round(30f / speed)) : 30;
+    }
+
     public static final float BONUS_PER_LEVEL = 0.20f;
     /** 箭的实体持久数据：发射工具的凝裂等级 */
     private static final String ARROW_LEVEL = "tinkerfighter.frost_crack";
@@ -98,14 +103,15 @@ public class FrostCrackModifier extends TFModifier implements ProjectileLaunchMo
     {
         if (arrow != null)
         {
-            markArrow(arrow, modifier.getLevel());
+            markArrow(arrow, modifier.getLevel(), tool.getStats().get(ToolStats.ATTACK_SPEED));
         }
     }
 
     /** 记下发射工具的凝裂等级 */
-    public static void markArrow(AbstractArrow arrow, int level)
+    public static void markArrow(AbstractArrow arrow, int level, float speed)
     {
         arrow.getPersistentData().putInt(ARROW_LEVEL, level);
+        arrow.getPersistentData().putInt(ARROW_WINDOW, window(speed));
     }
 
     /** 主手（未损坏的）近战工具上的凝裂等级 */
@@ -164,11 +170,15 @@ public class FrostCrackModifier extends TFModifier implements ProjectileLaunchMo
             shatterEffects(target);
             return amount * (1 + BONUS_PER_LEVEL * level);
         }
-        marks.put(player.getUUID(), new Mark(now + LIGHT_DELAY, now + LIFETIME));
+        int duration = source.getDirectEntity() instanceof AbstractArrow arrow
+                ? arrow.getPersistentData().getInt(ARROW_WINDOW)
+                : window(ToolStack.from(player.getMainHandItem()).getStats().get(ToolStats.ATTACK_SPEED));
+        if (duration <= 0) duration = 30; // 更新前已射出的箭
+        marks.put(player.getUUID(), new Mark(now + duration, now + 2L * duration));
         return amount;
     }
 
-    /** 目标主动起跳：未发亮的冰纹立即发亮，30 刻后消融 */
+    /** 目标主动起跳：未发亮的冰纹立即发亮，保留完整发亮期 */
     public static void onJump(LivingEntity target)
     {
         Map<UUID, Mark> marks = MARKS.get(target);
@@ -181,8 +191,8 @@ public class FrostCrackModifier extends TFModifier implements ProjectileLaunchMo
         {
             if (now < mark.litAt && now < mark.expireAt)
             {
+                mark.expireAt = now + (mark.expireAt - mark.litAt);
                 mark.litAt = now;
-                mark.expireAt = now + JUMP_LIFETIME;
             }
         }
     }

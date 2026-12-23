@@ -19,6 +19,12 @@ public final class TFMaterialIds
     public static final MaterialId CLAY_COATED_STEEL = id("clay_coated_steel");
     /** 高碳钢 III：生铁加热后淬火 */
     public static final MaterialId HIGH_CARBON_STEEL = id("high_carbon_steel");
+    /** 丝绢 III，杂物未安装时提供旅行者的衬里属性。 */
+    public static final MaterialId SILKY_CLOTH = id("silky_cloth");
+    /** 钨钢 V：钢系合金，前体在普通熔炉中加热 60 秒后淬火 */
+    public static final MaterialId TUNGSTEN_STEEL = id("tungsten_steel");
+    public static final MaterialId TOXIC_BONE = id("toxic_bone");
+    public static final MaterialId EMPEROR_SLIME = id("emperor_slime");
     /** 高速钢 IV：灵浆浇在高碳钢上，加热后淬火 */
     public static final MaterialId HIGH_SPEED_STEEL = id("high_speed_steel");
     /** 积竹柲 III：乳漆浇在竹板上 */
@@ -31,6 +37,8 @@ public final class TFMaterialIds
     public static final MaterialId VISCOUS_SOUL = id("viscous_soul");
     /** 锁链：部件制作台用原版锁链制作，只有绑定结 */
     public static final MaterialId CHAIN = id("chain");
+    /** 荷叶 I：锁链基底 */
+    public static final MaterialId LILY_PAD = id("lily_pad");
     /** 魂灵木：熔融哭泣黑曜石浇在诡异木板上，盾牌基底 + 手柄 */
     public static final MaterialId SOULWOOD = id("soulwood");
 
@@ -59,8 +67,10 @@ public final class TFMaterialIds
     public static final MaterialId RESIN_WOOD = id("resin_wood");
     /** 诱导木 I：木板浇 1000mB 蘑菇汤，只有头部 */
     public static final MaterialId INDUCED_WOOD = id("induced_wood");
-    /** 冰玉 III：铸造盆里的浮冰浇 100mB 熔融绿宝石，头部、手柄、弓臂、弓把 */
+    /** 冰玉 III：铸造盆里的普通冰浇 100mB 熔融绿宝石，头部、手柄、弓臂、弓把 */
     public static final MaterialId ICE_JADE = id("ice_jade");
+    /** 净琉璃 IV：下界之星浇 100mB 熔融石英得到净琉璃锭，头部、手柄、绑定结、弓臂、弓把、锁链基底 */
+    public static final MaterialId JINGLIULI = id("jingliuli");
 
     /** 黄铜 III：匠魂自带的熔融黄铜（铜 + 锌），头部、手柄、绑定结、弓臂、弓把 */
     public static final MaterialId BRASS = id("brass");
@@ -72,6 +82,7 @@ public final class TFMaterialIds
 
     /** 仅用于渲染的变体：前体部件（不可组装）的外观 */
     public static final MaterialVariantId CLAY_COATED_STEEL_UNHEATED = MaterialVariantId.create(CLAY_COATED_STEEL, "unheated");
+    public static final MaterialVariantId TUNGSTEN_STEEL_PRECURSOR = MaterialVariantId.create(TUNGSTEN_STEEL, "precursor");
     public static final MaterialVariantId HIGH_SPEED_STEEL_PRECURSOR = MaterialVariantId.create(HIGH_SPEED_STEEL, "precursor");
 
     private TFMaterialIds() {}

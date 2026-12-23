@@ -105,6 +105,7 @@ public final class TFProtection
         float toughness = armorApplies ? (float) entity.getAttributeValue(Attributes.ARMOR_TOUGHNESS) : 0;
         float vanilla = source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS) ? 0 : protection.vanilla();
 
+        // 与 ArmorUtil.getDamageForEvent 一样，正算和反算都经由 tfLinearArmor 的两个注入点。
         float finalDamage = armor > 0 ? CombatRules.getDamageAfterAbsorb(amount, armor, toughness) : amount;
         finalDamage = ArmorUtil.getDamageAfterMagicAbsorb(finalDamage, vanilla);
         float desired = finalDamage * (1 - after / 25f) / (1 - before / 25f);

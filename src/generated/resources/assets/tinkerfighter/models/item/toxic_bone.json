@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tinkerfighter:item/generator/bone_tinkerfighter_toxic_bone"
+  }
+}

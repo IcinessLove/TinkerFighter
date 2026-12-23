@@ -1,0 +1,24 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "tag": "tconstruct:casts/multi_use/small_axe_head"
+  },
+  "cooling_time": 102,
+  "fluid": {
+    "amount": 180,
+    "tag": "forge:molten_tungsten_steel"
+  },
+  "result": {
+    "item": "tinkerfighter:precursor_part",
+    "nbt": {
+      "Display": "tinkerfighter:tungsten_steel#precursor",
+      "Part": {
+        "Count": 1,
+        "id": "tconstruct:small_axe_head",
+        "tag": {
+          "Material": "tinkerfighter:tungsten_steel"
+        }
+      }
+    }
+  }
+}

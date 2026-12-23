@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:nuggets/tungsten_steel"
+  },
+  "result": {
+    "amount": 10,
+    "tag": "forge:molten_tungsten_steel"
+  },
+  "temperature": 1200,
+  "time": 24
+}

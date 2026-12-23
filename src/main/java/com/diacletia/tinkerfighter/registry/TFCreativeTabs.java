@@ -17,7 +17,8 @@ public final class TFCreativeTabs
             .icon(() -> new ItemStack(TFItems.HIGH_SPEED_STEEL.getIngot()))
             .displayItems((params, output) -> {
                 for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                        TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
+                        TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.TUNGSTEN_STEEL, TFItems.SONIC_STEEL,
+                        TFItems.BRASS, TFItems.SOUL_GOLD, TFItems.EMPEROR_SLIME})
                 {
                     output.accept(metal.getIngot());
                     output.accept(metal.getNugget());
@@ -45,19 +46,27 @@ public final class TFCreativeTabs
                 for (var inscription : com.diacletia.tinkerfighter.library.Inscription.values())
                 {
                     output.accept(TFItems.INSCRIBED_SAND_CASTS.get(inscription));
+                    output.accept(TFItems.INSCRIBED_RED_SAND_CASTS.get(inscription));
                     output.accept(TFItems.INSCRIBED_BRONZE_INGOTS.get(inscription));
                 }
                 output.accept(TFItems.ICE_JADE);
+                output.accept(TFItems.ANCIENT_HIDE);
+                output.accept(TFItems.TOXIC_BONE);
+                output.accept(TFItems.JINGLIULI_INGOT);
                 output.accept(TFItems.CARBORUNDUM);
                 output.accept(TFItems.CARBORUNDUM_BLOCK);
                 output.accept(TFItems.JIZHU_BLOCK);
                 output.accept(TFItems.SOULWOOD_PLANKS);
+                output.accept(TFItems.SILK_WRAPPED_JEWEL);
+                output.accept(TFItems.GRASS_ROPE);
                 output.accept(TFItems.EARTH_GRASS_ROPE);
                 output.accept(TFItems.SKY_GRASS_ROPE);
                 output.accept(TFItems.ICHOR_GRASS_ROPE);
                 output.accept(TFItems.ENDER_GRASS_ROPE);
                 output.accept(TFItems.UNHEATED_CLAY_COATED_STEEL_INGOT);
                 output.accept(TFItems.HIGH_SPEED_STEEL_PRECURSOR_INGOT);
+                output.accept(TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT);
+                output.accept(TFItems.POWDER_SNOW_BOTTLE);
                 output.accept(TFFluids.LIQUID_WITHER);
                 output.accept(TFItems.LIQUID_WITHER_BALL);
                 output.accept(TFFluids.MILK_LACQUER);

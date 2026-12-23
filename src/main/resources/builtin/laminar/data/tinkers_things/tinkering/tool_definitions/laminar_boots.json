@@ -1,0 +1,104 @@
+{
+  "modules": [
+    {
+      "type": "tconstruct:part_stats",
+      "parts": [
+        {
+          "item": "tconstruct:boots_plating",
+          "scale": 0.5
+        },
+        {
+          "item": "tconstruct:boots_plating",
+          "scale": 0.5
+        },
+        "tconstruct:shield_core"
+      ],
+      "hooks": [
+        "tconstruct:tool_parts",
+        "tconstruct:tool_traits"
+      ],
+      "primary_part": -1
+    },
+    {
+      "type": "tconstruct:material_stats",
+      "primary_part": 0,
+      "stat_types": [
+        {
+          "stat": "tconstruct:plating_boots",
+          "scale": 0.5
+        },
+        {
+          "stat": "tconstruct:plating_boots",
+          "scale": 0.5
+        },
+        "tconstruct:shield_core",
+        "tconstruct:cuirass",
+        "tconstruct:cuirass"
+      ],
+      "hooks": [
+        "tconstruct:tool_stats",
+        "tconstruct:tool_materials",
+        "tconstruct:material_repair",
+        "tconstruct:volatile_data"
+      ]
+    },
+    {
+      "type": "tconstruct:material_traits",
+      "hooks": [
+        "tconstruct:tool_traits"
+      ],
+      "material_index": 3,
+      "stat_type": "tconstruct:cuirass"
+    },
+    {
+      "type": "tconstruct:default_materials",
+      "materials": [
+        {
+          "type": "tconstruct:random",
+          "tier": {
+            "max": 2
+          }
+        },
+        {
+          "type": "tconstruct:random",
+          "tier": {
+            "max": 2
+          }
+        },
+        {
+          "type": "tconstruct:random",
+          "tier": {
+            "max": 2
+          }
+        },
+        {
+          "type": "tconstruct:fixed",
+          "material": "tconstruct:leather"
+        },
+        {
+          "type": "tconstruct:fixed",
+          "material": "tconstruct:leather"
+        }
+      ]
+    },
+    {
+      "type": "tconstruct:base_stats",
+      "stats": {
+        "tconstruct:armor_toughness": 1.0
+      }
+    },
+    {
+      "type": "tconstruct:multiply_stats",
+      "multipliers": {
+        "tconstruct:durability": 1.5
+      }
+    },
+    {
+      "type": "tconstruct:modifier_slots",
+      "slots": {
+        "abilities": 1,
+        "upgrades": 2
+      }
+    }
+  ]
+}

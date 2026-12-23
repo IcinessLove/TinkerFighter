@@ -3,6 +3,7 @@ package com.diacletia.tinkerfighter.library;
 import com.diacletia.tinkerfighter.content.modifier.FollowThroughModifier;
 import com.diacletia.tinkerfighter.content.modifier.LeverageModifier;
 import com.diacletia.tinkerfighter.content.modifier.ShadowStepModifier;
+import com.diacletia.tinkerfighter.content.modifier.SpeedVibrationModifier;
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.effect.CooldownEffect;
 import com.diacletia.tinkerfighter.registry.TFEffects;
@@ -28,9 +29,6 @@ import javax.annotation.Nullable;
  */
 public final class TFCooldowns
 {
-    /** 迅刃内置冷却（刻） */
-    public static final int SWIFT_EDGE_TICKS = 10 * 20;
-
     private TFCooldowns() {}
 
     /** 奶酪部件（本模组的「开胃」）被吃掉时也能随机移除的武器冷却：咒刃（近战 / 箭矢）、迅刃、顺势一击 */
@@ -105,13 +103,29 @@ public final class TFCooldowns
                 fraction = Math.max(fraction, ranged / (float) hexBladeRanged(ToolStack.from(stack).getStats().get(ToolStats.DRAW_SPEED)));
             }
         }
-        if (ModifierUtil.getModifierLevel(stack, TFModifiers.SWIFT_EDGE.getId()) > 0)
+        int swiftEdge = ModifierUtil.getModifierLevel(stack, TFModifiers.SWIFT_EDGE.getId());
+        if (swiftEdge > 0)
         {
-            fraction = Math.max(fraction, remaining(player, TFEffects.SWIFT_EDGE_COOLDOWN.get()) / (float) SWIFT_EDGE_TICKS);
+            int left = remaining(player, TFEffects.SWIFT_EDGE_COOLDOWN.get());
+            if (left > 0)
+            {
+                // 冷却可能是另一把攻速不同的武器触发的，遮罩最多盖满
+                fraction = Math.max(fraction, Math.min(1, left / (float) com.diacletia.tinkerfighter.content.modifier.SwiftEdgeModifier.cooldownTicks(ToolStack.from(stack), swiftEdge)));
+            }
         }
         if (ModifierUtil.getModifierLevel(stack, TFModifiers.FOLLOW_THROUGH.getId()) > 0)
         {
             fraction = Math.max(fraction, remaining(player, TFEffects.FOLLOW_THROUGH_COOLDOWN.get()) / (float) FollowThroughModifier.COOLDOWN_TICKS);
+        }
+        int vibration = ModifierUtil.getModifierLevel(stack, TFModifiers.SPEED_VIBRATION.getId());
+        if (vibration > 0)
+        {
+            int left = remaining(player, TFEffects.SPEED_VIBRATION_COOLDOWN.get());
+            if (left > 0)
+            {
+                int total = TFUtil.totalArmorLevel(player, TFModifiers.SPEED_VIBRATION.getId());
+                fraction = Math.max(fraction, left / (float) SpeedVibrationModifier.cooldownTicks(total > 0 ? total : vibration));
+            }
         }
         if (ModifierUtil.getModifierLevel(stack, TFModifiers.WITHER_HEART.getId()) > 0)
         {
@@ -139,8 +153,8 @@ public final class TFCooldowns
                 fraction = Math.max(fraction, left / (float) total);
             }
         }
-        // 匠魂的位移技能
-        for (MobilityAbility ability : MobilityAbility.values())
+        // 匠魂的位移、流体技能
+        for (AbilityCooldown ability : AbilityCooldown.values())
         {
             fraction = Math.max(fraction, ability.overlayFraction(player, stack));
         }

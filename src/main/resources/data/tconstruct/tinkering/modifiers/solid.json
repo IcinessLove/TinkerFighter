@@ -1,0 +1,47 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tinkerfighter:durability_stat_boost",
+      "exponent": 0.5,
+      "flat": 0.01,
+      "operation": "multiply_base",
+      "per_durability": 16,
+      "stat": "tconstruct:attack_damage"
+    },
+    {
+      "type": "tconstruct:stat_boost",
+      "each_level": 500,
+      "operation": "add",
+      "stat": "tconstruct:durability"
+    },
+    {
+      "type": "tconstruct:stat_boost",
+      "each_level": 0.75,
+      "operation": "add",
+      "stat": "tconstruct:projectile_damage"
+    },
+    {
+      "type": "tconstruct:protection",
+      "damage_source": "mantle:can_protect",
+      "each_level": 1.25,
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor"
+      }
+    },
+    {
+      "type": "tinkerfighter:carried_attribute",
+      "attribute": "minecraft:generic.movement_speed",
+      "each_level": -0.1,
+      "operation": "multiply_base"
+    },
+    {
+      "type": "tinkerfighter:carried_attribute",
+      "attribute": "forge:entity_gravity",
+      "each_level": 0.05,
+      "operation": "multiply_total",
+      "tooltip_style": "percent"
+    }
+  ]
+}

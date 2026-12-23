@@ -32,9 +32,11 @@ public class TFBlockStateProvider extends BlockStateProvider
     {
         storage(TFItems.WITHERED.get(), "withered");
         storage(TFItems.XENO_BRONZE.get(), "xeno_bronze");
+        storage(TFItems.EMPEROR_SLIME.get(), "emperor_slime");
         storage(TFItems.CLAY_COATED_STEEL.get(), "clay_coated_steel");
         storage(TFItems.HIGH_CARBON_STEEL.get(), "high_carbon_steel");
         storage(TFItems.HIGH_SPEED_STEEL.get(), "high_speed_steel");
+        storage(TFItems.TUNGSTEN_STEEL.get(), "tungsten_steel");
         storage(TFItems.SONIC_STEEL.get(), "sonic_steel");
         storage(TFItems.BRASS.get(), "brass");
         storage(TFItems.SOUL_GOLD.get(), "soul_gold");

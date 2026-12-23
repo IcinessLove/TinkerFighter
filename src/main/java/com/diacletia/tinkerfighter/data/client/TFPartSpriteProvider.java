@@ -22,6 +22,8 @@ public class TFPartSpriteProvider extends AbstractPartSpriteProvider
     public static final MaterialStatsId ROPE = new MaterialStatsId(TinkerFighter.MOD_ID, "rope");
     /** 黏液球物品，底图由匠魂的碧空黏液球按亮度转成灰度 */
     public static final MaterialStatsId SLIMEBALL = new MaterialStatsId(TinkerFighter.MOD_ID, "slimeball");
+    /** 骨头物品，底图为手绘的带毒滴骨节。 */
+    public static final MaterialStatsId BONE = new MaterialStatsId(TinkerFighter.MOD_ID, "bone");
 
     public TFPartSpriteProvider()
     {
@@ -44,5 +46,6 @@ public class TFPartSpriteProvider extends AbstractPartSpriteProvider
         addTexture("block/generator/planks", PLANKS);
         addTexture("item/generator/rope", ROPE);
         addTexture("item/generator/slimeball", SLIMEBALL);
+        addTexture("item/generator/bone", BONE);
     }
 }

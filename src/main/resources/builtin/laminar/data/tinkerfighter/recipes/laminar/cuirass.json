@@ -1,0 +1,17 @@
+{
+  "type": "tinkerfighter:laminar_lining",
+  "tools": [
+    {
+      "item": "tinkers_things:laminar_helmet"
+    },
+    {
+      "item": "tinkers_things:laminar_chestplate"
+    },
+    {
+      "item": "tinkers_things:laminar_leggings"
+    },
+    {
+      "item": "tinkers_things:laminar_boots"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "modifier_id": "tinkerfighter:warmth",
+  "text": [
+    {
+      "text": "在铁甲下缝一层羊毛，风雪就难以久留。"
+    }
+  ],
+  "more_text_space": true,
+  "effects": [
+    "每件缩短 40% 冻结时间，多件乘算",
+    "12 个羊毛和 4 个皮革",
+    "每件限 1 级，消耗 1 个能力槽"
+  ]
+}

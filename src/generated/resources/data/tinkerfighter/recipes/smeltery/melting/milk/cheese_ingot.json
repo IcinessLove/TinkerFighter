@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "item": "tconstruct:cheese_ingot"
+  },
+  "result": {
+    "amount": 250,
+    "fluid": "minecraft:milk"
+  },
+  "temperature": 0,
+  "time": 47
+}

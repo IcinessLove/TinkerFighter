@@ -2,12 +2,17 @@ package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.modifier.EffortlessModifier;
+import com.diacletia.tinkerfighter.content.modifier.HydrophobicModifier;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import com.diacletia.tinkerfighter.content.modifier.NaturalGrowthModifier;
+import com.diacletia.tinkerfighter.content.modifier.LooseKnotModifier;
 import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.modifier.SteadyGripModifier;
 import com.diacletia.tinkerfighter.content.modifier.StillFrameModifier;
 import com.diacletia.tinkerfighter.content.modifier.VengeanceModifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
@@ -20,12 +25,30 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * 树脂、树胶材料的词条：定格（减疗）、省力（退还饥饿消耗）、稳握（减水平击退）；黄铜的钎料（返还强化材料）；
- * 灵魂金的复仇（确定锻造者、记录锻造者的死亡）。
+ * 灵魂金的复仇（确定锻造者、记录锻造者的死亡），海龟壳的自然生长（加速自然回血）。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TFMaterialEvents
 {
     private TFMaterialEvents() {}
+
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event)
+    {
+        if (!event.getEntity().level().isClientSide)
+        {
+            HydrophobicModifier.updateSpeed(event.getEntity());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+    {
+        if (event.phase == TickEvent.Phase.START && event.side.isServer())
+        {
+            NaturalGrowthModifier.onPlayerTickStart(event.player);
+        }
+    }
 
     /** 定格：生命恢复按全身各件相乘减少 */
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -46,6 +69,7 @@ public final class TFMaterialEvents
     @SubscribeEvent
     public static void onCrafted(PlayerEvent.ItemCraftedEvent event)
     {
+        LooseKnotModifier.onCrafted(event.getEntity(), event.getCrafting(), event.getInventory());
         SolderModifier.onCrafted(event.getEntity(), event.getCrafting(), event.getInventory());
         VengeanceModifier.onCrafted(event.getEntity(), event.getCrafting());
     }

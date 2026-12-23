@@ -2,7 +2,6 @@ package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
-import com.diacletia.tinkerfighter.content.modifier.CutStringModifier;
 import com.diacletia.tinkerfighter.content.modifier.FollowThroughModifier;
 import com.diacletia.tinkerfighter.content.modifier.GrooveModifier;
 import com.diacletia.tinkerfighter.content.modifier.LeverageModifier;
@@ -12,7 +11,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
@@ -22,7 +20,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 应对型特性：记忆（击退）、截弦（拖慢拉弓）、借势（格挡反击）、顺势一击（切换后首击），以及研槽 / 刻痕的磨痕与破抗。
+ * 应对型特性：记忆（击退）、借势（格挡反击）、顺势一击（切换后首击），以及研槽 / 刻痕的磨痕与破抗。
  * 规则和状态都在各自的强化类里，这里只负责把原版 / Forge 事件转给它们。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -52,7 +50,7 @@ public final class TFReactionEvents
         }
     }
 
-    /** 研槽：直接近战命中叠磨痕，满 3 层破抗；在匠魂（LOW）折算保护之前，让触发破抗的这一击也能减保护 */
+    /** 研槽：直接近战命中叠磨痕，满 2 层破抗；在匠魂（LOW）折算保护之前，让触发破抗的这一击也能减保护 */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onGrooveHit(LivingHurtEvent event)
     {
@@ -125,34 +123,5 @@ public final class TFReactionEvents
         {
             BracedModifier.onPlayerTick(event.player);
         }
-    }
-
-    /* 截弦：挂起的延迟在目标下一次使用物品的 tick 加上 */
-
-    @SubscribeEvent
-    public static void onUseTick(LivingEntityUseItemEvent.Tick event)
-    {
-        if (!event.getEntity().level().isClientSide)
-        {
-            event.setDuration(CutStringModifier.applyPending(event.getEntity(), event.getDuration()));
-        }
-    }
-
-    @SubscribeEvent
-    public static void onUseStart(LivingEntityUseItemEvent.Start event)
-    {
-        CutStringModifier.clearPending(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onUseStop(LivingEntityUseItemEvent.Stop event)
-    {
-        CutStringModifier.clearPending(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onUseFinish(LivingEntityUseItemEvent.Finish event)
-    {
-        CutStringModifier.clearPending(event.getEntity());
     }
 }

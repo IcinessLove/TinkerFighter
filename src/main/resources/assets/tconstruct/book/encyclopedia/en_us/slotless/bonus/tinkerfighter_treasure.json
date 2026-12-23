@@ -1,0 +1,13 @@
+{
+  "modifier_id": "tinkerfighter:treasure",
+  "text": [
+    {
+      "text": "Apply one Silk-Wrapped Jewel to a tool or armor piece at a Tinker’s Station or Anvil to gain 1 upgrade slot."
+    }
+  ],
+  "effects": [
+    "Once per item",
+    "Slotless"
+  ],
+  "more_text_space": true
+}

@@ -1,8 +1,12 @@
 package com.diacletia.tinkerfighter.client;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
-import com.diacletia.tinkerfighter.library.MobilityAbility;
+import com.diacletia.tinkerfighter.content.item.PrecursorPartItem;
+import com.diacletia.tinkerfighter.library.AbilityCooldown;
+import com.diacletia.tinkerfighter.registry.TFItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -18,21 +22,37 @@ public final class TFClientForgeEvents
 {
     private TFClientForgeEvents() {}
 
-    /**
-     * 末影传送是匠魂的代码词条，没法像其他位移技能那样在词条里加提示，
-     * 这里在 Shift 提示（匠魂显示属性的那一页）末尾补上冷却时长和剩余时间。
-     */
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event)
     {
         ItemStack stack = event.getItemStack();
+        if (stack.is(slimeknights.tconstruct.tools.TinkerModifiers.silkyCloth.get()))
+        {
+            event.getToolTip().add(Component.translatable("tooltip.tinkerfighter.silk_lining").withStyle(ChatFormatting.GRAY));
+            if (net.minecraftforge.fml.ModList.get().isLoaded("tinkers_things"))
+            {
+                event.getToolTip().add(Component.translatable("tooltip.tinkerfighter.silk_lining.laminar").withStyle(ChatFormatting.GRAY));
+            }
+            return;
+        }
+        if (stack.is(TFItems.SILK_WRAPPED_JEWEL.get()))
+        {
+            event.getToolTip().add(Component.translatable("item.tinkerfighter.silk_wrapped_jewel.tooltip").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (stack.is(TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT.get()))
+        {
+            event.getToolTip().add(PrecursorPartItem.heatingHint(stack));
+            return;
+        }
+        // 末影传送是匠魂的代码词条，在 Shift 提示末尾补上冷却时长和剩余时间。
         if (stack.getItem() instanceof IModifiable && Screen.hasShiftDown())
         {
             ToolStack tool = ToolStack.from(stack);
-            ModifierEntry entry = tool.getModifiers().getEntry(MobilityAbility.ENDERPORTING.id());
+            ModifierEntry entry = tool.getModifiers().getEntry(AbilityCooldown.ENDERPORTING.id());
             if (entry.getLevel() > 0)
             {
-                MobilityAbility.ENDERPORTING.addTooltip(tool, entry, event.getEntity(), event.getToolTip());
+                AbilityCooldown.ENDERPORTING.addTooltip(tool, entry, event.getEntity(), event.getToolTip());
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.diacletia.tinkerfighter.content.item;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
+import com.diacletia.tinkerfighter.library.TFMaterialIds;
 import com.diacletia.tinkerfighter.registry.TFItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +17,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 前体部件（待加热的覆土钢部件、高速钢前体部件）：不是匠魂部件，所以不能组装。
+ * 前体部件（待加热的覆土钢部件、高速钢和钨钢前体部件）：不是匠魂部件，所以不能组装。
  * 内部存着淬火后的最终部件，外观用"前体"材料变体渲染。
  */
 public class PrecursorPartItem extends Item
@@ -70,6 +71,27 @@ public class PrecursorPartItem extends Item
         return IMaterialItem.getMaterialFromStack(result).getId().getPath();
     }
 
+    /** 钨钢前体锭和前体部件都只能用普通熔炉加热 60 秒。 */
+    public static boolean isTungstenSteel(ItemStack stack)
+    {
+        if (stack.is(TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT.get()))
+        {
+            return true;
+        }
+        if (!(stack.getItem() instanceof PrecursorPartItem))
+        {
+            return false;
+        }
+        ItemStack result = getResult(stack);
+        return result.getItem() instanceof IMaterialItem && TFMaterialIds.TUNGSTEN_STEEL.equals(IMaterialItem.getMaterialFromStack(result).getId());
+    }
+
+    public static Component heatingHint(ItemStack stack)
+    {
+        String key = isTungstenSteel(stack) ? "precursor.how_to.tungsten_steel" : "precursor.how_to";
+        return Component.translatable(TinkerFighter.key("tooltip", key)).withStyle(ChatFormatting.GRAY);
+    }
+
     @Override
     public Component getName(ItemStack stack)
     {
@@ -85,6 +107,6 @@ public class PrecursorPartItem extends Item
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
     {
         tooltip.add(Component.translatable(TinkerFighter.key("tooltip", "precursor.not_assemblable")).withStyle(ChatFormatting.RED));
-        tooltip.add(Component.translatable(TinkerFighter.key("tooltip", "precursor.how_to")).withStyle(ChatFormatting.GRAY));
+        tooltip.add(heatingHint(stack));
     }
 }

@@ -1,8 +1,13 @@
 {
   "type": "tconstruct:casting_table",
-  "cast": {
-    "item": "tinkerfighter:inscribed_sand_cast_production"
-  },
+  "cast": [
+    {
+      "item": "tinkerfighter:inscribed_sand_cast_production"
+    },
+    {
+      "item": "tinkerfighter:inscribed_red_sand_cast_production"
+    }
+  ],
   "cast_consumed": true,
   "cooling_time": 57,
   "fluid": {

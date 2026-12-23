@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * 流血（高碳钢护甲【脆硬】）：把一部分伤害存进"血池"，之后每秒结算 1 点，直到血池耗尽。
+ * 流血（高碳钢护甲【脆硬】）：把一部分伤害存进"血池"，1 秒后首次结算，此后每秒最多扣 1 点。
  * 血池存放在实体的持久数据里，效果本身只负责计时与显示；牛奶无法清除。
  */
 public class BleedingEffect extends TFMobEffect
@@ -40,18 +40,61 @@ public class BleedingEffect extends TFMobEffect
             return;
         }
         CompoundTag data = target.getPersistentData();
-        float pool = data.getFloat(POOL) + amount;
+        MobEffectInstance current = target.getEffect(TFEffects.BLEEDING.get());
+        float previous = data.getFloat(POOL);
+        float pool = previous + amount;
+        // 新血池等满一秒。追加伤害只延长尾部，下一跳仍按原定时间结算。
+        int next = INTERVAL;
+        if (previous > 0 && current != null && current.getDuration() > 0)
+        {
+            next = (current.getDuration() - 1) % INTERVAL + 1;
+        }
+        int hits = (int) Math.ceil(pool / DAMAGE_PER_TICK);
+        int duration = next + (hits - 1) * INTERVAL;
+        if (current == null || current.getDuration() < duration)
+        {
+            target.addEffect(new MobEffectInstance(TFEffects.BLEEDING.get(), duration, 0, false, true, true));
+            // 极毒可能将本次流血转为中毒，免疫也可能阻止效果。未实际挂上或续期时保留原有血池。
+            MobEffectInstance applied = target.getEffect(TFEffects.BLEEDING.get());
+            if (applied == null || applied.getDuration() < duration)
+            {
+                return;
+            }
+        }
         data.putFloat(POOL, pool);
         if (attacker != null)
         {
             data.putUUID(SOURCE, attacker.getUUID());
         }
-        int duration = (int) Math.ceil(pool / DAMAGE_PER_TICK) * INTERVAL + 1;
+    }
+
+    /** 提前结算至多 ticks 跳，保留未结算部分的来源和距下一跳的时间。 */
+    public static float consume(LivingEntity target, int ticks)
+    {
+        if (ticks <= 0) return 0;
         MobEffectInstance current = target.getEffect(TFEffects.BLEEDING.get());
-        if (current == null || current.getDuration() < duration)
+        float pool = getPool(target);
+        if (current == null || pool <= 0) return 0;
+        float amount = Math.min(pool, ticks * DAMAGE_PER_TICK);
+        if (amount >= pool)
         {
-            target.addEffect(new MobEffectInstance(TFEffects.BLEEDING.get(), duration, 0, false, true, true));
+            if (!target.removeEffect(current.getEffect())) return 0;
+            clear(target);
         }
+        else
+        {
+            int left = current.getDuration() - ticks * INTERVAL;
+            if (!current.isInfiniteDuration())
+            {
+                if (left <= 0) return 0;
+                var next = new MobEffectInstance(current.getEffect(), left, current.getAmplifier(),
+                        current.isAmbient(), current.isVisible(), current.showIcon());
+                target.forceAddEffect(next, null);
+                if (target.getEffect(current.getEffect()) != next) return 0;
+            }
+            target.getPersistentData().putFloat(POOL, pool - amount);
+        }
+        return amount;
     }
 
     public static float getPool(LivingEntity target)
@@ -62,7 +105,8 @@ public class BleedingEffect extends TFMobEffect
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier)
     {
-        return duration > 0 && duration % INTERVAL == 0;
+        // 原版先检查本刻效果，再将时长减一。剩余 41、21、1 刻时扣血，最后一跳后效果到期。
+        return duration > 0 && duration % INTERVAL == 1;
     }
 
     @Override

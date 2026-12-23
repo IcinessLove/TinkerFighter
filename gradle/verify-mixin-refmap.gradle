@@ -1,0 +1,78 @@
+import groovy.json.JsonSlurper
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.tree.ClassNode
+import java.util.zip.ZipFile
+
+buildscript {
+    // 使用 Gradle wrapper 随附的 ASM，离线构建无需解析新依赖。
+    dependencies { classpath fileTree(dir: new File(gradle.gradleHomeDir, 'lib'), include: 'asm-*.jar') }
+}
+
+// 开发环境下 Minecraft 方法仍使用源码名，只有检查发行包才能发现漏写的 SRG 映射。
+def verifyMappings = tasks.register('verifyMixinRefmap') {
+    group = 'verification'
+    description = 'Check vanilla Mixin targets in the reobfuscated mod against the Forge SRG map.'
+    dependsOn 'reobfJar', 'createSrgToMcp'
+    def archive = tasks.named('jar').flatMap { it.archiveFile }
+    def srg = layout.buildDirectory.file('createSrgToMcp/output.srg')
+    inputs.files(archive, srg)
+    doLast {
+        def selectors = [:]
+        def attrs = { annotation -> (annotation.values ?: []).collate(2).collectEntries { [(it[0]): it[1]] } }
+        def parser = new JsonSlurper()
+        new ZipFile(archive.get().asFile).withCloseable { jar ->
+            def json = { name -> parser.parse(jar.getInputStream(jar.getEntry(name)), 'UTF-8') }
+            def config = json(mod_id + '.mixins.json')
+            def mappings = json(config.refmap).mappings
+            (config.mixins + (config.client ?: []) + (config.server ?: [])).each { name ->
+                def path = config.package.replace('.', '/') + '/' + name
+                def node = new ClassNode()
+                new ClassReader(jar.getInputStream(jar.getEntry(path + '.class'))).accept(node, ClassReader.SKIP_CODE)
+                def mixin = attrs(node.invisibleAnnotations.find { it.desc == 'Lorg/spongepowered/asm/mixin/Mixin;' })
+                // 匠魂类自身不改名，但它调用的原版方法仍须核对映射。
+                def owner = mixin.remap == false ? null : mixin.value.first().internalName
+                def check = { String key, String method ->
+                    def mapped = mappings[path]?.get(key)
+                    if (!mapped) throw new GradleException("Missing refmap entry for $name -> $key")
+                    selectors.computeIfAbsent(method) { [] }.add([name, key, mapped])
+                }
+                node.methods.each { method ->
+                    ((method.visibleAnnotations ?: []) + (method.invisibleAnnotations ?: [])).each { annotation ->
+                        def args = attrs(annotation)
+                        if (args.remap == false) return
+                        if (annotation.desc.endsWith('/Invoker;')) {
+                            if (owner != null) check(args.value, owner + '/' + args.value + method.desc)
+                        } else if (annotation.desc.startsWith('Lorg/spongepowered/asm/mixin/injection/')) {
+                            if (owner != null) args.method.each { key -> check(key, owner + '/' + key) }
+                            def points = args.at instanceof List ? args.at : [args.at]
+                            points.findAll().each { point ->
+                                def at = attrs(point)
+                                if (at.remap != false && at.value == 'INVOKE' && at.target?.startsWith('Lnet/minecraft/')) {
+                                    check(at.target, at.target.substring(1).replaceFirst(';', '/'))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (selectors.isEmpty()) throw new GradleException('No Minecraft method selectors found in the mod')
+        def count = selectors.values().sum { it.size() }
+        srg.get().asFile.eachLine('UTF-8') { line ->
+            if (line.startsWith('MD: ')) {
+                def cols = line.tokenize()
+                selectors.remove(cols[3] + cols[4])?.each { match ->
+                    def split = cols[1].lastIndexOf('/')
+                    def method = cols[1].substring(split + 1)
+                    def full = 'L' + cols[1].substring(0, split) + ';' + method + cols[2]
+                    if (match[2] != (match[1].contains('(') ? full : method)) {
+                        throw new GradleException("Bad refmap entry $match, expected $full")
+                    }
+                }
+            }
+        }
+        if (!selectors.isEmpty()) throw new GradleException("Missing Forge method mappings: " + selectors)
+        logger.lifecycle("Verified $count Minecraft Mixin targets in the release JAR")
+    }
+}
+tasks.named('check').configure { dependsOn verifyMappings }

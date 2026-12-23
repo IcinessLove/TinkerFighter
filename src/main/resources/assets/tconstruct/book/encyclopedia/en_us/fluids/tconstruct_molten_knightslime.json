@@ -1,0 +1,11 @@
+{
+  "text": "All the boom with none of the consequences.",
+  "entity": [
+    "Power 1 explosion, +1 power per level",
+    "Center damage is 1 + 7 × level, rounded down",
+    "No explosion knockback"
+  ],
+  "block": [
+    "Explosion ignores blocks"
+  ]
+}

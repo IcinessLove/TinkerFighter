@@ -1,0 +1,11 @@
+{
+  "text": "Cinderslime flows the wrong way, and its explosion goes the wrong way.",
+  "entity": [
+    "Power 1 explosion, +1 power per level",
+    "Center damage is 1 + 5.5 × level, rounded down",
+    "Inverted explosion knockback"
+  ],
+  "block": [
+    "Explosion breaks blocks"
+  ]
+}

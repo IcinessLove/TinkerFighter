@@ -1,6 +1,6 @@
 package com.diacletia.tinkerfighter.content.modifier;
 
-import com.diacletia.tinkerfighter.library.MobilityAbility;
+import com.diacletia.tinkerfighter.library.AbilityCooldown;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -29,10 +29,10 @@ import java.util.List;
 
 /**
  * 重击、腾跃、飞跃、折跃的冷却（模块类型 tinkerfighter:sling_cooldown），放在匠魂这几个词条 JSON 里、排在弹弓模块前面。
- * 哪个技能、冷却多久由所在词条决定（见 {@link MobilityAbility}）。
+ * 哪个技能、冷却多久由所在词条决定（见 {@link AbilityCooldown}）。
  * <ul>
  *   <li>成功弹出（匠魂调用弹出后钩子）时开始冷却，没打中、没找到落点不算。</li>
- *   <li>冷却中右键直接吞掉这次右键，不开始蓄力；头盔快捷键同理。</li>
+ *   <li>冷却中不开始蓄力。其他技能也能触发松手钩子，SlingCooldownMixin 在弹出前再检查一次。</li>
  * </ul>
  */
 public enum SlingCooldownModule implements ModifierModule, GeneralInteractionModifierHook, KeybindInteractModifierHook, SlingLaunchModifierHook, TooltipModifierHook
@@ -55,30 +55,31 @@ public enum SlingCooldownModule implements ModifierModule, GeneralInteractionMod
         return DEFAULT_HOOKS;
     }
 
-    private static boolean coolingDown(IToolStackView tool, ModifierEntry modifier, LivingEntity entity)
+    public static boolean coolingDown(ModifierEntry modifier, LivingEntity entity)
     {
-        MobilityAbility ability = MobilityAbility.byId(modifier.getId());
-        return ability != null && !tool.isBroken() && !ability.isReady(entity);
+        AbilityCooldown ability = AbilityCooldown.byId(modifier.getId());
+        return ability != null && !ability.isReady(entity);
     }
 
     /** 同一词条里匠魂只认第一个"消耗了这次右键"的模块，所以冷却中返回 CONSUME，弹弓模块就不会开始蓄力 */
     @Override
     public InteractionResult onToolUse(IToolStackView tool, ModifierEntry modifier, Player player, InteractionHand hand, InteractionSource source)
     {
-        return source == InteractionSource.RIGHT_CLICK && coolingDown(tool, modifier, player) ? InteractionResult.CONSUME : InteractionResult.PASS;
+        return source == InteractionSource.RIGHT_CLICK && !tool.isBroken() && coolingDown(modifier, player)
+                ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
     @Override
     public boolean startInteract(IToolStackView tool, ModifierEntry modifier, Player player, EquipmentSlot slot, TooltipKey keyModifier)
     {
-        return keyModifier == TooltipKey.NORMAL && coolingDown(tool, modifier, player);
+        return keyModifier == TooltipKey.NORMAL && !tool.isBroken() && coolingDown(modifier, player);
     }
 
     /** 工具上每个词条都会收到任何一次弹出，只处理自己这个技能的 */
     @Override
     public void afterSlingLaunch(IToolStackView tool, ModifierEntry modifier, LivingEntity holder, LivingEntity target, ModifierEntry slingSource, float force, float multiplier, Vec3 angle)
     {
-        MobilityAbility ability = MobilityAbility.byId(modifier.getId());
+        AbilityCooldown ability = AbilityCooldown.byId(modifier.getId());
         if (ability != null && slingSource.getId().equals(modifier.getId()) && !holder.level().isClientSide)
         {
             ability.start(holder, ability.ticks(tool));
@@ -88,7 +89,7 @@ public enum SlingCooldownModule implements ModifierModule, GeneralInteractionMod
     @Override
     public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag)
     {
-        MobilityAbility ability = MobilityAbility.byId(modifier.getId());
+        AbilityCooldown ability = AbilityCooldown.byId(modifier.getId());
         if (ability != null)
         {
             ability.addTooltip(tool, modifier, player, tooltip);

@@ -32,9 +32,11 @@ public class TFItemModelProvider extends ItemModelProvider
     {
         metal(TFItems.WITHERED, "withered");
         metal(TFItems.XENO_BRONZE, "xeno_bronze");
+        metal(TFItems.EMPEROR_SLIME, "emperor_slime");
         metal(TFItems.CLAY_COATED_STEEL, "clay_coated_steel");
         metal(TFItems.HIGH_CARBON_STEEL, "high_carbon_steel");
         metal(TFItems.HIGH_SPEED_STEEL, "high_speed_steel");
+        metal(TFItems.TUNGSTEN_STEEL, "tungsten_steel");
         metal(TFItems.SONIC_STEEL, "sonic_steel");
         metal(TFItems.BRASS, "brass");
         metal(TFItems.SOUL_GOLD, "soul_gold");
@@ -48,13 +50,18 @@ public class TFItemModelProvider extends ItemModelProvider
         }
         generated(TFItems.CARBORUNDUM.get(), new ResourceLocation(MOD, "item/generator/gem_" + MOD + "_carborundum"));
         generated(TFItems.ICE_JADE.get(), new ResourceLocation(MOD, "item/generator/gem_" + MOD + "_ice_jade"));
+        generated(TFItems.TOXIC_BONE.get(), new ResourceLocation(MOD, "item/generator/bone_" + MOD + "_toxic_bone"));
+        generated(TFItems.JINGLIULI_INGOT.get(), ingot("jingliuli"));
         for (var inscription : com.diacletia.tinkerfighter.library.Inscription.values())
         {
-            generated(TFItems.INSCRIBED_SAND_CASTS.get(inscription).get(), new ResourceLocation(MOD, "item/inscribed_sand_cast_" + inscription.getName()));
+            ResourceLocation sandCast = new ResourceLocation(MOD, "item/inscribed_sand_cast_" + inscription.getName());
+            generated(TFItems.INSCRIBED_SAND_CASTS.get(inscription).get(), sandCast);
+            generated(TFItems.INSCRIBED_RED_SAND_CASTS.get(inscription).get(), sandCast);
             generated(TFItems.INSCRIBED_BRONZE_INGOTS.get(inscription).get(), ingot("inscribed_bronze_" + inscription.getName()));
         }
         generated(TFItems.FERN_BUNDLE_PRECURSOR.get(), new ResourceLocation(MOD, "item/fern_bundle_precursor"));
         generated(TFItems.FERN_BUNDLE.get(), new ResourceLocation(MOD, "item/fern_bundle"));
+        generated(TFItems.GRASS_ROPE.get(), rope("grass"));
         generated(TFItems.EARTH_GRASS_ROPE.get(), rope("earth_grass_rope"));
         generated(TFItems.SKY_GRASS_ROPE.get(), rope("sky_grass_rope"));
         generated(TFItems.ICHOR_GRASS_ROPE.get(), rope("ichor_grass_rope"));
@@ -65,6 +72,8 @@ public class TFItemModelProvider extends ItemModelProvider
         generated(TFItems.VISCOUS_SOUL_BALL.get(), slimeball("viscous_soul"));
         generated(TFItems.UNHEATED_CLAY_COATED_STEEL_INGOT.get(), ingot("clay_coated_steel_unheated"));
         generated(TFItems.HIGH_SPEED_STEEL_PRECURSOR_INGOT.get(), ingot("high_speed_steel_precursor"));
+        generated(TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT.get(), ingot("tungsten_steel_precursor"));
+        generated(TFItems.POWDER_SNOW_BOTTLE.get(), new ResourceLocation(MOD, "item/powder_snow_bottle"));
         // 运行时会被代理模型替换，这里只是占位
         generated(TFItems.HOT_ITEM.get(), new ResourceLocation("tconstruct", "item/tool/parts/ingot"));
         generated(TFItems.PRECURSOR_PART.get(), new ResourceLocation("tconstruct", "item/tool/parts/ingot"));

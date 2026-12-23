@@ -2,6 +2,7 @@ package com.diacletia.tinkerfighter.content.recipe;
 
 import com.diacletia.tinkerfighter.content.item.HotItem;
 import com.diacletia.tinkerfighter.content.item.PrecursorPartItem;
+import com.diacletia.tinkerfighter.library.TFMaterialIds;
 import com.diacletia.tinkerfighter.registry.TFItems;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,9 +12,11 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 
 import javax.annotation.Nullable;
@@ -80,7 +83,11 @@ public record HeatingLogic(Mode mode, Ingredient input, ItemStack output, @Nulla
                 if (stack.is(TFItems.PRECURSOR_PART.get()))
                 {
                     ItemStack result = PrecursorPartItem.getResult(stack);
-                    yield result.isEmpty() ? null : result;
+                    if (result.isEmpty()) yield null;
+                    // 通用前体只能走原来的短配方。钨钢不允许在高炉或普通前体配方中提前出炉。
+                    MaterialId material = IMaterialItem.getMaterialFromStack(result).getId();
+                    boolean matches = outputMaterial == null ? !TFMaterialIds.TUNGSTEN_STEEL.equals(material) : outputMaterial.equals(material);
+                    yield matches ? result : null;
                 }
                 yield null;
             }
@@ -94,6 +101,11 @@ public record HeatingLogic(Mode mode, Ingredient input, ItemStack output, @Nulla
 
     public ItemStack assemble(Container inv)
     {
+        // 快捷移入时原版用简单容器查询 matches。仅在产出时要求普通熔炉，避免自动冶炼直接生成热钨钢。
+        if (TFMaterialIds.TUNGSTEN_STEEL.equals(outputMaterial) && !(inv instanceof FurnaceBlockEntity))
+        {
+            return ItemStack.EMPTY;
+        }
         ItemStack stack = inv.getItem(0);
         ItemStack result = quenchResult(stack);
         if (result == null)
@@ -104,7 +116,7 @@ public record HeatingLogic(Mode mode, Ingredient input, ItemStack output, @Nulla
         long coolAt = 0;
         if (inv instanceof BlockEntity blockEntity && blockEntity.getLevel() != null)
         {
-            coolAt = blockEntity.getLevel().getGameTime() + HotItem.HOT_TICKS;
+            coolAt = blockEntity.getLevel().getGameTime() + HotItem.hotTicks(stack);
         }
         return HotItem.create(stack.copyWithCount(1), result, coolAt);
     }
@@ -123,7 +135,7 @@ public record HeatingLogic(Mode mode, Ingredient input, ItemStack output, @Nulla
         Ingredient input = Ingredient.EMPTY;
         ItemStack output = ItemStack.EMPTY;
         MaterialId inputMaterial = null;
-        MaterialId outputMaterial = null;
+        MaterialId outputMaterial = json.has("output_material") ? materialId(GsonHelper.getAsString(json, "output_material")) : null;
         if (mode == Mode.ITEM)
         {
             input = Ingredient.fromJson(GsonHelper.getNonNull(json, "ingredient"));
@@ -132,7 +144,7 @@ public record HeatingLogic(Mode mode, Ingredient input, ItemStack output, @Nulla
         else if (mode == Mode.MATERIAL)
         {
             inputMaterial = materialId(GsonHelper.getAsString(json, "input_material"));
-            outputMaterial = materialId(GsonHelper.getAsString(json, "output_material"));
+            if (outputMaterial == null) throw new com.google.gson.JsonSyntaxException("Missing output_material");
         }
         return new HeatingLogic(mode, input, output, inputMaterial, outputMaterial);
     }

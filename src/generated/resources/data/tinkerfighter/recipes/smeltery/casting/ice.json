@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cooling_time": 88,
+  "fluid": {
+    "amount": 1000,
+    "tag": "forge:powdered_snow"
+  },
+  "result": "minecraft:ice"
+}

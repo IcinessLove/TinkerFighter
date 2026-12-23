@@ -1,6 +1,7 @@
 package com.diacletia.tinkerfighter.data.recipe;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
+import com.diacletia.tinkerfighter.content.item.PrecursorPartItem;
 import com.diacletia.tinkerfighter.content.recipe.HeatingLogic;
 import com.diacletia.tinkerfighter.registry.TFFluids;
 import com.diacletia.tinkerfighter.registry.TFBlocks;
@@ -20,19 +21,24 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.registries.ForgeRegistries;
 import slimeknights.mantle.recipe.data.ICommonRecipeHelper;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
+import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.registration.object.MetalItemObject;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.data.recipe.IMaterialRecipeHelper;
+import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.data.recipe.ISmelteryRecipeHelper;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
@@ -40,8 +46,14 @@ import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipeBuilder;
 import slimeknights.tconstruct.library.recipe.casting.ItemCastingRecipeBuilder;
 import slimeknights.tconstruct.library.recipe.casting.material.MaterialFluidRecipeBuilder;
+import slimeknights.tconstruct.library.recipe.melting.MaterialMeltingRecipeBuilder;
+import slimeknights.tconstruct.library.recipe.molding.MoldingRecipeBuilder;
 import slimeknights.tconstruct.library.recipe.melting.MeltingRecipeBuilder;
+import slimeknights.tconstruct.shared.TinkerMaterials;
+import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
+import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.block.FoliageType;
@@ -49,6 +61,7 @@ import slimeknights.tconstruct.world.block.FoliageType;
 import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static com.diacletia.tinkerfighter.library.TFMaterialIds.*;
 
@@ -112,7 +125,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
     {
         String folder = "common/materials/";
         for (MetalItemObject metal : new MetalItemObject[] {TFItems.WITHERED, TFItems.XENO_BRONZE, TFItems.CLAY_COATED_STEEL,
-                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD})
+                TFItems.HIGH_CARBON_STEEL, TFItems.HIGH_SPEED_STEEL, TFItems.SONIC_STEEL, TFItems.BRASS, TFItems.SOUL_GOLD, TFItems.EMPEROR_SLIME, TFItems.TUNGSTEN_STEEL})
         {
             metalCrafting(consumer, metal, folder);
         }
@@ -134,6 +147,30 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         grassRope(consumer, TFItems.SKY_GRASS_ROPE.get(), FoliageType.SKY, folder);
         grassRope(consumer, TFItems.ICHOR_GRASS_ROPE.get(), FoliageType.BLOOD, folder);
         grassRope(consumer, TFItems.ENDER_GRASS_ROPE.get(), FoliageType.ENDER, folder);
+        // 普通草绳：9 个草（原版的矮草丛）铺满工作台
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TFItems.GRASS_ROPE)
+                .define('#', Items.GRASS)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy("has_grass", has(Items.GRASS))
+                .save(consumer, location("common/grass_rope"));
+        // 普通草绳和其他三种黏液草绳都能当消耗型铸模，每根浇 2250mB 目标黏液。
+        grassRopeCasting(consumer, TFItems.EARTH_GRASS_ROPE.get(), TinkerFluids.earthSlime);
+        grassRopeCasting(consumer, TFItems.SKY_GRASS_ROPE.get(), TinkerFluids.skySlime);
+        grassRopeCasting(consumer, TFItems.ICHOR_GRASS_ROPE.get(), TinkerFluids.ichor);
+        grassRopeCasting(consumer, TFItems.ENDER_GRASS_ROPE.get(), TinkerFluids.enderSlime);
+    }
+
+    private void grassRopeCasting(Consumer<FinishedRecipe> consumer, Item rope, slimeknights.mantle.registration.object.FluidObject<?> slime)
+    {
+        Item[] casts = Stream.of(TFItems.GRASS_ROPE.get(), TFItems.EARTH_GRASS_ROPE.get(), TFItems.SKY_GRASS_ROPE.get(),
+                        TFItems.ICHOR_GRASS_ROPE.get(), TFItems.ENDER_GRASS_ROPE.get())
+                .filter(input -> input != rope).toArray(Item[]::new);
+        ItemCastingRecipeBuilder.tableRecipe(rope)
+                .setCast(Ingredient.of(casts), true)
+                .setFluidAndTime(slime, FluidValues.SLIME_BLOCK)
+                .save(consumer, location("smeltery/casting/grass_rope/" + Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(rope)).getPath()));
     }
 
     private void grassRope(Consumer<FinishedRecipe> consumer, Item rope, FoliageType grass, String folder)
@@ -153,6 +190,8 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         String casting = "smeltery/casting/metal";
         for (var fluid : TFFluids.MOLTEN_METALS)
         {
+            // 钨钢只能浇成前体，通用金属配方会直接浇出成品锭、粒、块。
+            if (fluid == TFFluids.MOLTEN_TUNGSTEN_STEEL) continue;
             var builder = molten(consumer, fluid).meltingFolder(melting).castingFolder(casting);
             // 黑钢的锭、粒、块来自灾变，标签为空时这些配方不加载
             if (fluid == TFFluids.MOLTEN_BLACK_STEEL)
@@ -179,10 +218,25 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
                 .addInput(TinkerFluids.venom.ingredient(100))
                 .addInput(TinkerFluids.searedStone.ingredient(1000))
                 .save(consumer, location("smeltery/alloys/viscous_soul"));
-        // 熔融灵魂金 800 度：熔融金 90 + 粘稠灵魂 250 → 180
+        AlloyRecipeBuilder.alloy(TFFluids.MOLTEN_TUNGSTEN_STEEL, 2 * FluidValues.INGOT)
+                .addInput(TinkerFluids.moltenDebris.ingredient(FluidValues.INGOT))
+                .addInput(TinkerFluids.moltenSteel.ingredient(FluidValues.INGOT))
+                .addInput(TFFluids.MOLTEN_HIGH_CARBON_STEEL.ingredient(FluidValues.INGOT))
+                .addInput(TFFluids.MOLTEN_HIGH_SPEED_STEEL.ingredient(FluidValues.INGOT))
+                .save(consumer, location("smeltery/alloys/molten_tungsten_steel"));
+        // 皇帝史莱姆：大地、碧空、末影、灵浆各一球和一锭金合成一锭。
+        AlloyRecipeBuilder.alloy(TFFluids.MOLTEN_EMPEROR_SLIME, FluidValues.INGOT)
+                .addInput(TinkerFluids.earthSlime.ingredient(FluidValues.SLIMEBALL))
+                .addInput(TinkerFluids.skySlime.ingredient(FluidValues.SLIMEBALL))
+                .addInput(TinkerFluids.enderSlime.ingredient(FluidValues.SLIMEBALL))
+                .addInput(TinkerFluids.ichor.ingredient(FluidValues.SLIMEBALL))
+                .addInput(TinkerFluids.moltenGold.ingredient(FluidValues.INGOT))
+                .save(consumer, location("smeltery/alloys/molten_emperor_slime"));
+        // 熔融灵魂金 800 度：熔融金 90 + 焦黑石 250 + 毒液 50 → 180
         AlloyRecipeBuilder.alloy(TFFluids.MOLTEN_SOUL_GOLD, FluidValues.INGOT * 2)
                 .addInput(TinkerFluids.moltenGold.ingredient(FluidValues.INGOT))
-                .addInput(TFFluids.VISCOUS_SOUL.ingredient(FluidValues.SLIMEBALL))
+                .addInput(TinkerFluids.searedStone.ingredient(250))
+                .addInput(TinkerFluids.venom.ingredient(25 * 2))
                 .save(consumer, location("smeltery/alloys/molten_soul_gold"));
         AlloyRecipeBuilder.alloy(TFFluids.MILK_LACQUER, FluidValues.SLIMEBALL * 2)
                 .addInput(TinkerFluids.earthSlime.ingredient(FluidValues.SLIMEBALL))
@@ -197,12 +251,26 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         MeltingRecipeBuilder.melting(Ingredient.of(Items.CRYING_OBSIDIAN), TFFluids.MOLTEN_CRYING_OBSIDIAN, 1000, 1.0f)
                 .save(consumer, location("smeltery/melting/crying_obsidian"));
 
+        // 奶酪熔化回牛奶：和匠魂浇铸用量相同，奶酪锭 250mB、奶酪块 1000mB
+        MeltingRecipeBuilder.melting(Ingredient.of(TinkerCommons.cheeseIngot), ForgeMod.MILK.get(), FluidType.BUCKET_VOLUME / 4)
+                .save(consumer, location("smeltery/melting/milk/cheese_ingot"));
+        MeltingRecipeBuilder.melting(Ingredient.of(TinkerCommons.cheeseBlock), ForgeMod.MILK.get(), FluidType.BUCKET_VOLUME)
+                .save(consumer, location("smeltery/melting/milk/cheese_block"));
+
         String folder = "smeltery/casting/";
+        // 一桶细雪直接浇进空浇铸盆，凝成一块冰。
+        ItemCastingRecipeBuilder.basinRecipe(Items.ICE)
+                .setFluidAndTime(TinkerFluids.powderedSnow, FluidType.BUCKET_VOLUME)
+                .save(consumer, location(folder + "ice"));
         // 魂灵木板：诡异木板 + 1000mB 熔融哭泣黑曜石（浇铸盆）
         ItemCastingRecipeBuilder.basinRecipe(TFItems.SOULWOOD_PLANKS)
                 .setFluidAndTime(TFFluids.MOLTEN_CRYING_OBSIDIAN, 1000)
                 .setCast(Items.WARPED_PLANKS, true)
                 .save(consumer, location(folder + "soulwood_planks"));
+        ItemCastingRecipeBuilder.tableRecipe(TFItems.TOXIC_BONE)
+                .setFluidAndTime(TFFluids.LIQUID_WITHER, 125)
+                .setCast(TinkerMaterials.venombone, true)
+                .save(consumer, location(folder + "toxic_bone"));
         // 凋零锭：黑色科林斯青铜锭 + 100mB 液化凋零
         ItemCastingRecipeBuilder.tableRecipe(TFItems.WITHERED.getIngot())
                 .setFluidAndTime(TFFluids.LIQUID_WITHER, 100)
@@ -243,6 +311,8 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         metalMaterialRecipe(consumer, XENO_BRONZE, folder, "xeno_bronze", false);
         metalMaterialRecipe(consumer, CLAY_COATED_STEEL, folder, "clay_coated_steel", false);
         metalMaterialRecipe(consumer, HIGH_CARBON_STEEL, folder, "high_carbon_steel", false);
+        metalMaterialRecipe(consumer, EMPEROR_SLIME, folder, "emperor_slime", false);
+        metalMaterialRecipe(consumer, TUNGSTEN_STEEL, folder, "tungsten_steel", false);
         metalMaterialRecipe(consumer, HIGH_SPEED_STEEL, folder, "high_speed_steel", false);
         metalMaterialRecipe(consumer, SONIC_STEEL, folder, "sonic_steel", false);
         metalMaterialRecipe(consumer, BRASS, folder, "brass", false);
@@ -252,6 +322,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialRecipe(consumer, CARBORUNDUM, Ingredient.of(forgeItem("storage_blocks/carborundum")), 9, 1, folder + "carborundum/block");
         materialRecipe(consumer, JIZHU, Ingredient.of(TFItems.JIZHU_BLOCK), 1, 1, folder + "jizhu");
         materialRecipe(consumer, CHAIN, Ingredient.of(Items.CHAIN), 1, 1, folder + "chain");
+        materialRecipe(consumer, LILY_PAD, Ingredient.of(Items.LILY_PAD), 1, 1, folder + "lily_pad");
         materialRecipe(consumer, SOULWOOD, Ingredient.of(TFItems.SOULWOOD_PLANKS), 1, 1, folder + "soulwood");
         materialRecipe(consumer, EARTH_GRASS_ROPE, Ingredient.of(TFItems.EARTH_GRASS_ROPE), 1, 1, folder + "earth_grass_rope");
         materialRecipe(consumer, SKY_GRASS_ROPE, Ingredient.of(TFItems.SKY_GRASS_ROPE), 1, 1, folder + "sky_grass_rope");
@@ -264,6 +335,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialMeltingCasting(consumer, XENO_BRONZE, TFFluids.MOLTEN_XENO_BRONZE, folder);
         materialMeltingCasting(consumer, CLAY_COATED_STEEL, TFFluids.MOLTEN_CLAY_COATED_STEEL, folder);
         materialMeltingCasting(consumer, HIGH_CARBON_STEEL, TFFluids.MOLTEN_HIGH_CARBON_STEEL, folder);
+        materialMeltingCasting(consumer, EMPEROR_SLIME, TFFluids.MOLTEN_EMPEROR_SLIME, folder);
         materialMeltingCasting(consumer, HIGH_SPEED_STEEL, TFFluids.MOLTEN_HIGH_SPEED_STEEL, folder);
         materialMeltingCasting(consumer, SONIC_STEEL, TFFluids.MOLTEN_SONIC_STEEL, folder);
         // 黄铜用匠魂自带的熔融黄铜（锭 / 粒 / 块的熔铸和铜 + 锌合金配方由匠魂提供，有了 forge:ingots/brass 就启用）
@@ -355,13 +427,20 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialRecipe(consumer, GLUED_WOOD, Ingredient.of(TFItems.GLUED_PLANKS), 1, 1, folder + "glued_wood");
         materialRecipe(consumer, RESIN_WOOD, Ingredient.of(TFItems.RESIN_PLANKS), 1, 1, folder + "resin_wood");
 
-        // 冰玉：铸造盆里放 1 块浮冰（消耗），浇 100mB 熔融绿宝石，冷却 68 刻
+        // 冰玉：铸造盆里放 1 块普通冰（消耗），浇 100mB 熔融绿宝石，冷却 68 刻
         ItemCastingRecipeBuilder.basinRecipe(TFItems.ICE_JADE)
                 .setFluid(TinkerFluids.moltenEmerald.getLocalTag(), FluidValues.GEM)
                 .setCoolingTime(68)
-                .setCast(Items.PACKED_ICE, true)
+                .setCast(Items.ICE, true)
                 .save(consumer, location("smeltery/casting/ice_jade"));
+        materialRecipe(consumer, TOXIC_BONE, Ingredient.of(TFItems.TOXIC_BONE), 1, 1, folder + "toxic_bone");
         materialRecipe(consumer, ICE_JADE, Ingredient.of(TFItems.ICE_JADE), 1, 1, folder + "ice_jade");
+        // 净琉璃锭：浇铸台上放 1 颗下界之星（消耗），浇 100mB（1 颗石英）熔融石英；冷却时间按匠魂的公式算
+        ItemCastingRecipeBuilder.tableRecipe(TFItems.JINGLIULI_INGOT)
+                .setFluidAndTime(TinkerFluids.moltenQuartz, FluidValues.GEM)
+                .setCast(Items.NETHER_STAR, true)
+                .save(consumer, location("smeltery/casting/jingliuli_ingot"));
+        materialRecipe(consumer, JINGLIULI, Ingredient.of(TFItems.JINGLIULI_INGOT), 1, 1, folder + "jingliuli");
         // 诱导木：铸造盆里放 1 块木板（消耗），浇 1000mB 蘑菇汤；冷却时间按匠魂的公式由蘑菇汤的温度和用量算出
         ItemCastingRecipeBuilder.basinRecipe(TFItems.INDUCED_PLANKS)
                 .setFluidAndTime(TinkerFluids.mushroomStew, 1000)
@@ -381,7 +460,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
     }
 
     /**
-     * 铭文青铜：空白沙子 / 红沙铸模 + 同类任意纹样陶片在铸造台上压印 → 铭文砂模（陶片退回）；
+     * 铭文青铜：沙子 / 红沙铸模 + 同类任意纹样陶片在铸造台上压印 → 铭文砂模（陶片退回）；
      * 铭文砂模 + 90mB 熔融青铜 → 铭文青铜锭（砂模消耗）；铭文青铜锭只能在部件制作台做成对应铭文的部件；
      * 铭文锭和铭文部件回炉都按普通青铜算（每份 90mB）。往普通部件铸模里浇青铜仍然得到普通青铜部件。
      */
@@ -393,23 +472,18 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
             String name = inscription.getName();
             Item cast = TFItems.INSCRIBED_SAND_CASTS.get(inscription).get();
             Item ingot = TFItems.INSCRIBED_BRONZE_INGOTS.get(inscription).get();
-            consumer.accept(new JsonRecipe(location("smeltery/casts/inscribed/" + name), TinkerSmeltery.moldingTableSerializer.get(), json -> {
-                JsonArray material = new JsonArray();
-                for (String blank : new String[] {"tconstruct:blank_sand_cast", "tconstruct:blank_red_sand_cast"})
-                {
-                    JsonObject entry = new JsonObject();
-                    entry.addProperty("item", blank);
-                    material.add(entry);
-                }
-                json.add("material", material);
-                JsonObject pattern = new JsonObject();
-                pattern.addProperty("tag", inscription.sherdTag().location().toString());
-                json.add("pattern", pattern);
-                json.addProperty("result", Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(cast)).toString());
-            }));
+            Item redCast = TFItems.INSCRIBED_RED_SAND_CASTS.get(inscription).get();
+            MoldingRecipeBuilder.moldingTable(cast)
+                    .setMaterial(TinkerTags.Items.SAND_CASTS)
+                    .setPattern(inscription.sherdTag(), false)
+                    .save(consumer, location("smeltery/casts/inscribed/" + name));
+            MoldingRecipeBuilder.moldingTable(redCast)
+                    .setMaterial(TinkerTags.Items.RED_SAND_CASTS)
+                    .setPattern(inscription.sherdTag(), false)
+                    .save(consumer, location("smeltery/casts/inscribed/red_sand/" + name));
             ItemCastingRecipeBuilder.tableRecipe(ingot)
                     .setFluidAndTime(TinkerFluids.moltenBronze, FluidValues.INGOT)
-                    .setCast(cast, true)
+                    .setCast(Ingredient.of(cast, redCast), true)
                     .save(consumer, location("smeltery/casting/inscribed_bronze/" + name));
             MeltingRecipeBuilder.melting(Ingredient.of(ingot), TinkerFluids.moltenBronze, FluidValues.INGOT, 1.0f)
                     .save(consumer, location("smeltery/melting/inscribed_bronze/" + name));
@@ -469,6 +543,7 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
     /** 淬火流程：前体浇铸 + 熔炉/高炉加热（加热后 10 秒内放进装水的炼药锅） */
     private void addQuenchingRecipes(Consumer<FinishedRecipe> consumer)
     {
+        addTungstenRecipes(consumer);
         // 铁部件 + 熔融黏土（每份 250mB）→ 待加热的覆土钢部件
         precursorCasting(consumer, "clay_coated_steel", TinkerFluids.moltenClay.ingredient(1), FluidValues.BRICK, 450,
                 MaterialIds.iron, CLAY_COATED_STEEL, CLAY_COATED_STEEL_UNHEATED);
@@ -486,6 +561,76 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
             heatMaterial(consumer, serializer, folder + "high_carbon_steel_part", MaterialIds.pigIron, HIGH_CARBON_STEEL);
             consumer.accept(new JsonRecipe(location(folder + "precursor_part"), serializer,
                     json -> json.addProperty("mode", HeatingLogic.Mode.PRECURSOR.serializedName())));
+        }
+    }
+
+    /** 单独提供熔化与前体浇铸。不能注册成品部件的 material_fluid，否则重铸和浇铸会绕过 60 秒加热。 */
+    private void addTungstenRecipes(Consumer<FinishedRecipe> consumer)
+    {
+        var fluid = TFFluids.MOLTEN_TUNGSTEN_STEEL;
+        String melting = "smeltery/melting/metal/tungsten_steel/";
+        MeltingRecipeBuilder.melting(Ingredient.of(forgeItem("ingots/tungsten_steel")), fluid, FluidValues.INGOT, 1f)
+                .save(consumer, location(melting + "ingot"));
+        MeltingRecipeBuilder.melting(Ingredient.of(forgeItem("nuggets/tungsten_steel")), fluid, FluidValues.INGOT / 9, 1f / 3)
+                .save(consumer, location(melting + "nugget"));
+        MeltingRecipeBuilder.melting(Ingredient.of(forgeItem("storage_blocks/tungsten_steel")), fluid, FluidValues.INGOT * 9, 3f)
+                .save(consumer, location(melting + "block"));
+        MaterialMeltingRecipeBuilder.material(TUNGSTEN_STEEL, fluid, FluidValues.INGOT)
+                .save(consumer, location("tools/materials/melting/tungsten_steel"));
+
+        // 单位数与匠魂部件铸模一致。先封装最终部件，淬火前工匠站只会看到前体物品。
+        tungstenCast(consumer, "ingot", 1, new ItemStack(TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT));
+        tungstenPart(consumer, TinkerToolParts.toolHandle.get(), 1);
+        tungstenPart(consumer, TinkerToolParts.toolBinding.get(), 1);
+        tungstenPart(consumer, TinkerToolParts.smallBlade.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.smallAxeHead.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.adzeHead.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.pickHead.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.bowLimb.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.bowGrip.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.repairKit.get(), 2);
+        tungstenPart(consumer, TinkerToolParts.toughBinding.get(), 3);
+        tungstenPart(consumer, TinkerToolParts.toughHandle.get(), 3);
+        tungstenPart(consumer, TinkerToolParts.largePlate.get(), 4);
+        tungstenPart(consumer, TinkerToolParts.broadBlade.get(), 8);
+        tungstenPart(consumer, TinkerToolParts.broadAxeHead.get(), 8);
+        tungstenPart(consumer, TinkerToolParts.hammerHead.get(), 8);
+
+        for (boolean ingot : new boolean[]{false, true})
+        {
+            var mode = ingot ? HeatingLogic.Mode.ITEM : HeatingLogic.Mode.PRECURSOR;
+            var id = location("quenching/smelting/tungsten_steel_" + (ingot ? "ingot" : "part"));
+            consumer.accept(new JsonRecipe(id, TFRecipeSerializers.HEATING.get(), json -> {
+                json.addProperty("mode", mode.serializedName());
+                json.addProperty("output_material", TUNGSTEN_STEEL.toString());
+                json.addProperty("cookingtime", 60 * 20);
+                if (ingot)
+                {
+                    json.add("ingredient", Ingredient.of(TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT).toJson());
+                    JsonObject result = new JsonObject();
+                    result.addProperty("item", location("tungsten_steel_ingot").toString());
+                    json.add("result", result);
+                }
+            }));
+        }
+    }
+
+    private void tungstenPart(Consumer<FinishedRecipe> consumer, IMaterialItem part, int units)
+    {
+        ItemStack result = part.setMaterialForced(new ItemStack(part.asItem()), TUNGSTEN_STEEL);
+        String name = Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(result.getItem())).getPath();
+        tungstenCast(consumer, name, units, PrecursorPartItem.create(result, TUNGSTEN_STEEL_PRECURSOR));
+    }
+
+    private void tungstenCast(Consumer<FinishedRecipe> consumer, String name, int units, ItemStack output)
+    {
+        for (boolean singleUse : new boolean[]{false, true})
+        {
+            String cast = "casts/" + (singleUse ? "single_use/" : "multi_use/") + name;
+            ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(output))
+                    .setFluidAndTime(TFFluids.MOLTEN_TUNGSTEN_STEEL, units * FluidValues.INGOT)
+                    .setCast(ItemTags.create(new ResourceLocation("tconstruct", cast)), singleUse)
+                    .save(consumer, location("quenching/casting/tungsten_steel/" + name + (singleUse ? "_sand" : "_gold")));
         }
     }
 

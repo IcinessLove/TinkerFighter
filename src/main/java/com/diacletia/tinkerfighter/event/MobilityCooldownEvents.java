@@ -2,7 +2,7 @@ package com.diacletia.tinkerfighter.event;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.modifier.GrappleCooldownModule;
-import com.diacletia.tinkerfighter.library.MobilityAbility;
+import com.diacletia.tinkerfighter.library.AbilityCooldown;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -12,6 +12,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import slimeknights.tconstruct.library.events.teleport.EnderportingTeleportEvent;
+import slimeknights.tconstruct.library.events.teleport.SlingModifierTeleportEvent;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
@@ -20,8 +21,8 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * 匠魂位移技能冷却里靠事件实现的部分：末影传送（匠魂的代码词条，没法往 JSON 里加模块）、抓钩收竿前的检查。
- * 其余见 {@link MobilityAbility}。
+ * 匠魂位移技能冷却里靠事件实现的部分：末影传送（匠魂的代码词条，没法往 JSON 里加模块）、折跃传送前的检查、抓钩收竿前的检查。
+ * 其余见 {@link AbilityCooldown}。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MobilityCooldownEvents
@@ -43,8 +44,24 @@ public final class MobilityCooldownEvents
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onEnderporting(EnderportingTeleportEvent event)
     {
-        if (MobilityAbility.ENDERPORTING.id().equals(event.getModifier().getId()) && event.getEntity() instanceof LivingEntity living
+        if (AbilityCooldown.ENDERPORTING.id().equals(event.getModifier().getId()) && event.getEntity() instanceof LivingEntity living
                 && !living.level().isClientSide && !allowEnderporting(living, event.getTargetX(), event.getTargetY(), event.getTargetZ()))
+        {
+            event.setCanceled(true);
+        }
+    }
+
+    /*
+     * 折跃真正传送前（匠魂发的弹弓传送事件）：冷却中取消。
+     * 头盔快捷键（末影人头颅铸的黏液头盔自带折跃）只靠拦"开始蓄力"拦不住：
+     * 匠魂照样记下按键时刻，松开时不管蓄力有没有真正开始都调用折跃，蓄力时长没记下来时还会按满蓄力算。
+     * 冷却照旧在传送成功后开始（见 SlingCooldownModule）。
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onSlingTeleport(SlingModifierTeleportEvent event)
+    {
+        AbilityCooldown ability = AbilityCooldown.byId(event.getModifier().getId());
+        if (ability != null && event.getEntity() instanceof LivingEntity living && !living.level().isClientSide && !ability.isReady(living))
         {
             event.setCanceled(true);
         }
@@ -63,7 +80,7 @@ public final class MobilityCooldownEvents
         {
             return true;
         }
-        MobilityAbility ability = MobilityAbility.ENDERPORTING;
+        AbilityCooldown ability = AbilityCooldown.ENDERPORTING;
         if (!ability.isReady(living))
         {
             return false;
@@ -81,7 +98,7 @@ public final class MobilityCooldownEvents
         for (InteractionHand hand : InteractionHand.values())
         {
             ItemStack stack = living.getItemInHand(hand);
-            if (ModifierUtil.getModifierLevel(stack, MobilityAbility.ENDERPORTING.id()) > 0)
+            if (ModifierUtil.getModifierLevel(stack, AbilityCooldown.ENDERPORTING.id()) > 0)
             {
                 return ToolStack.from(stack).getStats().get(ToolStats.DRAW_SPEED);
             }

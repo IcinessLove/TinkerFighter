@@ -1,0 +1,14 @@
+{
+  "perStat": {
+    "tconstruct:arrow_shaft": [
+      {
+        "level": 1,
+        "name": "tconstruct:spike"
+      },
+      {
+        "level": 1,
+        "name": "tconstruct:cheap"
+      }
+    ]
+  }
+}

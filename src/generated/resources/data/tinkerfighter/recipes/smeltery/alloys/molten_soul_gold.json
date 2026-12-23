@@ -7,7 +7,11 @@
     },
     {
       "amount": 250,
-      "tag": "forge:viscous_soul"
+      "tag": "tconstruct:seared_stone"
+    },
+    {
+      "amount": 50,
+      "tag": "tconstruct:venom"
     }
   ],
   "result": {

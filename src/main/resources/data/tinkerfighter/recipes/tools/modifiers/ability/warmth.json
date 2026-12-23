@@ -1,0 +1,23 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": false,
+  "check_trait_level": true,
+  "inputs": [
+    {
+      "tag": "minecraft:wool",
+      "amount_needed": 12
+    },
+    {
+      "item": "minecraft:leather",
+      "amount_needed": 4
+    }
+  ],
+  "level": 1,
+  "result": "tinkerfighter:warmth",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "tag": "tconstruct:modifiable/armor/worn"
+  }
+}

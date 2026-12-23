@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "item": "tconstruct:venombone"
+  },
+  "cast_consumed": true,
+  "cooling_time": 88,
+  "fluid": {
+    "amount": 125,
+    "tag": "forge:liquid_wither"
+  },
+  "result": "tinkerfighter:toxic_bone"
+}

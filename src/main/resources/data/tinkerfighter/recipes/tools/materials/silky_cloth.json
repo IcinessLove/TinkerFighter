@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:material",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "tinkers_things"
+      }
+    }
+  ],
+  "ingredient": {
+    "item": "tconstruct:silky_cloth"
+  },
+  "material": "tinkerfighter:silky_cloth",
+  "value": 1,
+  "needed": 1
+}

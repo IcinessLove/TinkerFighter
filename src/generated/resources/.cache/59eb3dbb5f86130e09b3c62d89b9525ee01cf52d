@@ -1,7 +1,8 @@
-// 1.20.1	2026-12-10T14:53:28.1848434	Loot Tables
+// 1.20.1	2026-12-21T12:31:16.8593157	Loot Tables
 a23a6090b1967fb5c39d42092281f6c8b69f2639 data/tinkerfighter/loot_tables/blocks/brass_block.json
 4dadd01a2c6bf3b492c7ad32f1ea2849b8afd861 data/tinkerfighter/loot_tables/blocks/carborundum_block.json
 ee5289d0e6004828c69d92e4a0587edd3564e9a4 data/tinkerfighter/loot_tables/blocks/clay_coated_steel_block.json
+b602bf95df2d5d374f66deaa5954ca30d9b2eabb data/tinkerfighter/loot_tables/blocks/emperor_slime_block.json
 c3f5dd5dfc666d8a31aef13775ff4bda3725744d data/tinkerfighter/loot_tables/blocks/glued_planks.json
 8f219551e4ec2c61c45679a96e584147b44945cf data/tinkerfighter/loot_tables/blocks/high_carbon_steel_block.json
 05ebfdba26aafe718e1358f6f7e3f8b3ca5e39e7 data/tinkerfighter/loot_tables/blocks/high_speed_steel_block.json
@@ -19,6 +20,7 @@ df9c70ce41a3755b944dc066b4fec0edcb5c0d73 data/tinkerfighter/loot_tables/blocks/s
 2d4a1985cae112699449936532857e65468b3068 data/tinkerfighter/loot_tables/blocks/soul_gold_block.json
 ea66a3886d83ea0efbed4ca24b841ce1df1f1c7d data/tinkerfighter/loot_tables/blocks/tin_block.json
 23d236fa662747f576121049d2b6eee8eb28bb73 data/tinkerfighter/loot_tables/blocks/tin_heavy_sand.json
+93e2d4973849fb1ad9476da8c22ec14b4b78b636 data/tinkerfighter/loot_tables/blocks/tungsten_steel_block.json
 ffec066a3f750fc6359883264f58bf9c6a455081 data/tinkerfighter/loot_tables/blocks/withered_block.json
 0efe6d32f7b51f86099d29440b1634b8b5ce6054 data/tinkerfighter/loot_tables/blocks/xeno_bronze_block.json
 1d90be66c0efee7c466ba3e698a1a8d22204d5f6 data/tinkerfighter/loot_tables/blocks/zinc_block.json

@@ -1,0 +1,13 @@
+{
+  "modifier_id": "tinkerfighter:warmth",
+  "text": [
+    {
+      "text": "每件使战斗冰冻、细雪流体的冻结时长和离开细雪后的解冻时间缩短 40%。多件乘算，四件共缩短 87.04%。"
+    }
+  ],
+  "more_text_space": true,
+  "effects": [
+    "12 个羊毛和 4 个皮革",
+    "每件限 1 级，消耗 1 个能力槽"
+  ]
+}

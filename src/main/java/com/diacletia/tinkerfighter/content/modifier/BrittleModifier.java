@@ -6,7 +6,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.client.TooltipKey;
@@ -15,15 +17,19 @@ import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
-import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolDurabilityChangedHook;
+import slimeknights.tconstruct.library.modifiers.hook.build.VolatileDataModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeDamageModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.MaterialRepairModifierHook;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
+import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
+import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
 
@@ -32,35 +38,31 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 脆硬（高碳钢）
- * 近战：武器获得 mdl × 15 点刃口值，工具真正掉耐久时 -1（被过载黏液、坚固等抵消时不减），
+ * 高碳钢·脆硬。
+ * 近战：武器获得 mdl × 15 点刃口值，每次实际掉耐久按 1 / 耐久倍率判定是否失去 1 点。
  * 每点提供 1% 伤害加成。修补时优先补刃口值（1 刃口 = 1 耐久），铁、钢、生铁、高碳钢锭都能修补。
  * 护甲：转化流血的效果在 TFCombatEvents 中全身合计结算。
  */
-public class BrittleModifier extends TFModifier implements ToolDamageModifierHook, MeleeDamageModifierHook, InventoryTickModifierHook, MaterialRepairModifierHook
+public class BrittleModifier extends TFModifier implements VolatileDataModifierHook, ToolDurabilityChangedHook, MeleeDamageModifierHook, InventoryTickModifierHook, MaterialRepairModifierHook
 {
     /** 已损失的刃口值；没有记录时刃口是满的 */
     private static final ResourceLocation EDGE_LOST = TinkerFighter.getResource("edge_lost");
     /** 上次看到的耐久损伤，用来发现修补 */
     private static final ResourceLocation DAMAGE_REF = TinkerFighter.getResource("edge_damage_ref");
+    private static final ResourceLocation EDGE_CHANCE = TinkerFighter.getResource("edge_wear_chance");
     private static final int EDGE_PER_LEVEL = 15;
+    private static final int EDGE_PER_INGOT = 10;
     private static final Set<MaterialId> REPAIR_MATERIALS = Set.of(MaterialIds.iron, MaterialIds.steel, MaterialIds.pigIron, TFMaterialIds.HIGH_CARBON_STEEL);
 
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder)
     {
         super.registerHooks(hookBuilder);
-        hookBuilder.addHook(this, ModifierHooks.TOOL_DAMAGE, ModifierHooks.MELEE_DAMAGE, ModifierHooks.INVENTORY_TICK, ModifierHooks.MATERIAL_REPAIR);
+        hookBuilder.addHook(this, ModifierHooks.VOLATILE_DATA);
+        hookBuilder.addHook(this, ModifierHooks.DURABILITY_CHANGED, ModifierHooks.MELEE_DAMAGE, ModifierHooks.INVENTORY_TICK, ModifierHooks.MATERIAL_REPAIR);
     }
 
-    /** 最后执行，拿到的已经是坚固、过载黏液等处理后的真实耐久损耗 */
-    @Override
-    public int getPriority()
-    {
-        return 10;
-    }
-
-    private static boolean hasEdge(IToolStackView tool)
+    private static boolean hasEdge(IToolContext tool)
     {
         return !tool.hasTag(TinkerTags.Items.ARMOR);
     }
@@ -75,22 +77,81 @@ public class BrittleModifier extends TFModifier implements ToolDamageModifierHoo
         return Math.max(0, maxEdge(level) - tool.getPersistentData().getInt(EDGE_LOST));
     }
 
-    @Override
-    public int onDamageTool(IToolStackView tool, ModifierEntry modifier, int amount, @Nullable LivingEntity holder)
+    /**
+     * getMultiplier 只记录 multiplyAll。手柄通过 percent、绿宝石等通过 multiply 参与耐久计算。
+     * 在副本中对比增加固定耐久前后的未取整数值，得到所有倍率的乘积。
+     * 取 1024 作为差值基准以降低浮点误差。原有的头部耐久、钻石等固定加值会相消。
+     */
+    private static float computeWearChance(IToolContext context)
     {
-        if (amount > 0 && hasEdge(tool))
-        {
-            ModDataNBT data = tool.getPersistentData();
-            int lost = data.getInt(EDGE_LOST);
-            if (lost < maxEdge(modifier.getLevel()))
-            {
-                data.putInt(EDGE_LOST, lost + 1);
-            }
-            data.putInt(DAMAGE_REF, tool.getDamage() + amount);
-        }
-        return amount;
+        var stats = DurabilityStatBoostModule.measureStats(context);
+        float before = stats.getStat(ToolStats.DURABILITY);
+        final float step = 1024f;
+        ToolStats.DURABILITY.add(stats, step);
+        float factor = (stats.getStat(ToolStats.DURABILITY) - before) / step;
+        return 1f / Math.max(1f, factor);
     }
 
+    @Override
+    public void addVolatileData(IToolContext context, ModifierEntry modifier, ToolDataNBT volatileData)
+    {
+        if (hasEdge(context)) volatileData.putFloat(EDGE_CHANCE, computeWearChance(context));
+    }
+
+    public static float wearChance(IToolStackView tool)
+    {
+        // 部件或强化更改时，匠魂会重建临时数据。旧版工具首次重建前直接复算。
+        var data = tool.getVolatileData();
+        return data.contains(EDGE_CHANCE) ? data.getFloat(EDGE_CHANCE) : computeWearChance(tool);
+    }
+
+    /** 在匠魂实际扣耐久后判定，每次最多损失 1 点。护甲和被覆层抵消的损耗不参与。 */
+    @Override
+    public void afterDamageTool(IToolStackView tool, ModifierEntry modifier, int amount,
+                                @Nullable LivingEntity holder, ItemStack stack)
+    {
+        if (amount <= 0 || !hasEdge(tool) || (holder != null && holder.level().isClientSide)) return;
+
+        ModDataNBT data = tool.getPersistentData();
+        data.putInt(DAMAGE_REF, tool.getDamage());
+        int max = maxEdge(modifier.getLevel());
+        int lost = Math.min(max, data.getInt(EDGE_LOST));
+        if (lost < max && RANDOM.nextFloat() < wearChance(tool))
+        {
+            // 铁粒只补本次实际掉的 1 点。已有缺口不追扣，同次也不再扣铁锭。
+            if (holder instanceof Player player && consumeIron(player, Items.IRON_NUGGET))
+            {
+                data.putInt(EDGE_LOST, lost);
+                return;
+            }
+            lost++;
+        }
+        // 缺铁时保留缺口，后续实际损耗再尝试。只处理当前工具，不从背包里被动扣铁。
+        if (lost >= EDGE_PER_INGOT && holder instanceof Player player && consumeIron(player, Items.IRON_INGOT))
+        {
+            lost -= EDGE_PER_INGOT;
+        }
+        data.putInt(EDGE_LOST, lost);
+    }
+
+    private static boolean consumeIron(Player player, Item iron)
+    {
+        for (ItemStack stack : player.getInventory().items)
+        {
+            if (stack.is(iron))
+            {
+                stack.shrink(1);
+                player.getInventory().setChanged();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 每点刃口 +1% 伤害，也吃暴击：匠魂的暴击只给白值加 (暴击倍率 - 1) 倍，词条加的伤害不乘暴击，
+     * 所以这里直接把刃口加成乘上本次的暴击倍率（不暴击时为 1）。
+     */
     @Override
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage)
     {
@@ -98,7 +159,7 @@ public class BrittleModifier extends TFModifier implements ToolDamageModifierHoo
         {
             return damage;
         }
-        return damage + baseDamage * 0.01f * edge(tool, modifier.getLevel());
+        return damage + baseDamage * 0.01f * edge(tool, modifier.getLevel()) * context.getCriticalModifier();
     }
 
     /**
@@ -166,7 +227,8 @@ public class BrittleModifier extends TFModifier implements ToolDamageModifierHoo
         {
             int level = modifier.getLevel();
             int edge = edge(tool, level);
-            tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.brittle.edge", edge, maxEdge(level), edge)));
+            tooltip.add(applyStyle(Component.translatable("modifier.tinkerfighter.brittle.edge", edge, maxEdge(level), edge)));
+            tooltip.add(applyStyle(Component.translatable("modifier.tinkerfighter.brittle.wear", HexBladeModifier.fmt(100f * wearChance(tool)), EDGE_PER_INGOT)));
         }
         else
         {

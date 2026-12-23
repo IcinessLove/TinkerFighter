@@ -1,0 +1,24 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "tag": "tconstruct:casts/multi_use/broad_blade"
+  },
+  "cooling_time": 204,
+  "fluid": {
+    "amount": 720,
+    "tag": "forge:molten_tungsten_steel"
+  },
+  "result": {
+    "item": "tinkerfighter:precursor_part",
+    "nbt": {
+      "Display": "tinkerfighter:tungsten_steel#precursor",
+      "Part": {
+        "Count": 1,
+        "id": "tconstruct:broad_blade",
+        "tag": {
+          "Material": "tinkerfighter:tungsten_steel"
+        }
+      }
+    }
+  }
+}

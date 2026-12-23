@@ -28,7 +28,9 @@ import java.util.WeakHashMap;
 
 /**
  * 斩杀（黑钢）：近战额外造成 目标已损生命 × 4.5% × mdl，远程 × 6% × mdl。
- * 惩罚：攻击没有击杀目标（包括被盾牌挡下、目标处于无敌时间）时，攻击者获得 4 秒挖掘疲劳 II；
+ * 只有满蓄力的攻击才触发（追加伤害和惩罚都是）：近战蓄力条超过 90%（匠魂的 isFullyCharged，和原版暴击、横扫同一门槛）；
+ * 远程是暴击箭（匠魂弓拉满才射出暴击箭，弩射出的箭都是暴击箭）。没满蓄力的攻击既不追加伤害，也不受惩罚。
+ * 惩罚：满蓄力的攻击没有击杀目标（包括被盾牌挡下、目标处于无敌时间）时，攻击者获得 4 秒挖掘疲劳 II；
  * 已有挖掘疲劳（任何来源）时等级 +2、重新计时 4 秒。原版会把更长的旧效果（如远古守卫者的）藏起来，到期后恢复。
  * 近战只算主目标（横扫、范围攻击的附带目标不算）；每个攻击者每刻最多结算一次（多重射击、穿透箭只罚一次），
  * 在服务端这一刻结束时看本刻命中过的目标是否都已死亡。
@@ -64,7 +66,7 @@ public class ExecuteModifier extends TFModifier implements MeleeDamageModifierHo
     public float getMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage)
     {
         LivingEntity target = context.getLivingTarget();
-        if (target == null)
+        if (target == null || !context.isFullyCharged())
         {
             return damage;
         }
@@ -74,7 +76,7 @@ public class ExecuteModifier extends TFModifier implements MeleeDamageModifierHo
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt)
     {
-        if (!context.isExtraAttack())
+        if (!context.isExtraAttack() && context.isFullyCharged())
         {
             noteAttack(context.getAttacker(), context.getLivingTarget());
         }
@@ -83,7 +85,7 @@ public class ExecuteModifier extends TFModifier implements MeleeDamageModifierHo
     @Override
     public void failedMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageAttempted)
     {
-        if (!context.isExtraAttack())
+        if (!context.isExtraAttack() && context.isFullyCharged())
         {
             noteAttack(context.getAttacker(), context.getLivingTarget());
         }
@@ -92,7 +94,7 @@ public class ExecuteModifier extends TFModifier implements MeleeDamageModifierHo
     @Override
     public boolean onProjectileHitEntity(ModifierNBT modifiers, ModDataNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target)
     {
-        if (target != null && projectile instanceof AbstractArrow arrow)
+        if (target != null && projectile instanceof AbstractArrow arrow && arrow.isCritArrow())
         {
             if (!persistentData.getBoolean(APPLIED))
             {

@@ -1,0 +1,19 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tinkerfighter:recurrent_protection",
+      "percent": {
+        "flat": 0.4
+      },
+      "absorb": {
+        "each_level": 0.2
+      },
+      "max_absorb": 1,
+      "max_level": 10,
+      "duration": {
+        "flat": 100
+      }
+    }
+  ]
+}

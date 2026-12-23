@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 
@@ -48,6 +49,11 @@ public class QuenchingCategory implements IRecipeCategory<QuenchingRecipe>
     private static String key(String suffix)
     {
         return "jei." + TinkerFighter.MOD_ID + ".quenching" + suffix;
+    }
+
+    private static MutableComponent timingText(QuenchingRecipe recipe, String suffix)
+    {
+        return Component.translatable(key(recipe.tungstenSteel() ? suffix + ".tungsten_steel" : suffix));
     }
 
     @Override
@@ -98,9 +104,9 @@ public class QuenchingCategory implements IRecipeCategory<QuenchingRecipe>
         cauldron.draw(graphics, CAULDRON_X, ICON_Y);
         arrow.draw(graphics, CAULDRON_X + 18, 5);
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, Component.translatable(key(".heat")), 0, 30, 0xFF404040, false);
-        graphics.drawString(font, Component.translatable(key(".quench")), 0, 41, 0xFF404040, false);
-        graphics.drawString(font, Component.translatable(key(".cool")), 0, 52, 0xFF808080, false);
+        graphics.drawString(font, timingText(recipe, ".heat"), 0, 30, 0xFF404040, false);
+        graphics.drawString(font, timingText(recipe, ".quench"), 0, 41, 0xFF404040, false);
+        graphics.drawString(font, timingText(recipe, ".cool"), 0, 52, 0xFF808080, false);
     }
 
     @Override
@@ -108,12 +114,12 @@ public class QuenchingCategory implements IRecipeCategory<QuenchingRecipe>
     {
         if (over(mouseX, mouseY, FURNACE_X))
         {
-            tooltip.add(Component.translatable(key(".furnace_tip")));
+            tooltip.add(timingText(recipe, ".furnace_tip"));
         }
         else if (over(mouseX, mouseY, CAULDRON_X))
         {
             tooltip.add(Component.translatable(key(".cauldron_tip")));
-            tooltip.add(Component.translatable(key(".cool")).withStyle(ChatFormatting.GRAY));
+            tooltip.add(timingText(recipe, ".cool").withStyle(ChatFormatting.GRAY));
         }
     }
 

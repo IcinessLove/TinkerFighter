@@ -5,6 +5,7 @@ import com.diacletia.tinkerfighter.registry.TFModifiers;
 import net.minecraft.data.PackOutput;
 import slimeknights.tconstruct.library.data.material.AbstractMaterialDataProvider;
 import slimeknights.tconstruct.library.data.material.AbstractMaterialTraitDataProvider;
+import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.tools.stats.GripMaterialStats;
@@ -48,6 +49,14 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
 
         addDefaultTraits(HIGH_CARBON_STEEL, TFModifiers.BRITTLE);
 
+        addDefaultTraits(SILKY_CLOTH, TFModifiers.SILKITOXIN);
+        addDefaultTraits(TUNGSTEN_STEEL, TFModifiers.EXTREME_HARDNESS);
+        addDefaultTraits(TOXIC_BONE, TFModifiers.DEATH_KNELL);
+        addTraits(TOXIC_BONE, StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.VIRULENCE);
+
+        addDefaultTraits(EMPEROR_SLIME, TFModifiers.SLIME_ARMY, TinkerModifiers.overslime);
+        addTraits(EMPEROR_SLIME, ARMOR, TFModifiers.SLIME_GUARD, TinkerModifiers.overslime);
+
         addTraits(HIGH_SPEED_STEEL, MELEE_HARVEST, TFModifiers.SWIFT_EDGE);
         addTraits(HIGH_SPEED_STEEL, ARMOR, TFModifiers.SPEED_VIBRATION);
 
@@ -57,6 +66,14 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addTraits(JIZHU, AMMO, TFModifiers.RESILIENT);
 
         addDefaultTraits(SONIC_STEEL, TFModifiers.RESONANCE);
+        addDefaultTraits(LILY_PAD, TFModifiers.HYDROPHOBIC);
+        addTraits(MaterialIds.turtle, StatlessMaterialStats.MAILLE.getIdentifier(), TFModifiers.NATURAL_GROWTH);
+        addTraits(MaterialIds.bone, StatlessMaterialStats.ARROW_SHAFT.getIdentifier(), ModifierIds.spike, ModifierIds.cheap);
+        addTraits(MaterialIds.cactus, MELEE_HARVEST, TFModifiers.PRICKLY);
+        // 只覆盖武器和盾芯，保留烈焰之骨箭杆、肋架的导热。
+        addTraits(MaterialIds.blazingBone, MELEE_HARVEST, TFModifiers.CONDUCTING);
+        addTraits(MaterialIds.blazingBone, RANGED, TFModifiers.CONDUCTING);
+        addTraits(MaterialIds.blazingBone, StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.FLAME_BARRIER);
 
         // 黑钢：近战/远程为斩杀，护甲沿用匠魂铁的弹射物保护
         addDefaultTraits(BLACK_STEEL, TFModifiers.EXECUTE);
@@ -79,6 +96,8 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addTraits(JADEITE, LimbMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
         addTraits(JADEITE, GripMaterialStats.ID, TFModifiers.CONCEALED_EDGE);
         addDefaultTraits(ICE_JADE, TFModifiers.FROST_CRACK);
+        // 净琉璃：武器部件和锁链基底都是驱散（武器削目标增益，盔甲削自己减益）
+        addDefaultTraits(JINGLIULI, TFModifiers.DISPEL);
         addDefaultTraits(INDUCED_WOOD, TFModifiers.MATCHMAKER);
         addDefaultTraits(BRASS, TFModifiers.SOLDER);
         addDefaultTraits(SOUL_GOLD, TFModifiers.VENGEANCE);

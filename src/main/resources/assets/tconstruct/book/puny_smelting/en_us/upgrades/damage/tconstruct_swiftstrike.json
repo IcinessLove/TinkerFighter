@@ -1,0 +1,13 @@
+{
+  "modifier_id": "tconstruct:swiftstrike",
+  "text": [
+    {
+      "text": "Such a nice \"clink\" sound when you break amethyst."
+    }
+  ],
+  "effects": [
+    "+8% base attack speed per level",
+    "16 amethyst shards or 4 blocks per level",
+    "1 upgrade slot per level, up to level 5"
+  ]
+}

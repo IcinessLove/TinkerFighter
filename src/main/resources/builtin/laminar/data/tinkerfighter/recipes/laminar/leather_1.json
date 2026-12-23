@@ -1,0 +1,19 @@
+{
+  "type": "tconstruct:table_casting_part_swapping",
+  "index": 3,
+  "item_cost": 2,
+  "tools": [
+    {
+      "item": "tinkers_things:laminar_helmet"
+    },
+    {
+      "item": "tinkers_things:laminar_chestplate"
+    },
+    {
+      "item": "tinkers_things:laminar_leggings"
+    },
+    {
+      "item": "tinkers_things:laminar_boots"
+    }
+  ]
+}

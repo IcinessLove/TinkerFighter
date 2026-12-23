@@ -1,0 +1,30 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 250,
+      "tag": "forge:slime"
+    },
+    {
+      "amount": 250,
+      "tag": "tconstruct:sky_slime"
+    },
+    {
+      "amount": 250,
+      "tag": "tconstruct:ender_slime"
+    },
+    {
+      "amount": 250,
+      "tag": "tconstruct:ichor"
+    },
+    {
+      "amount": 90,
+      "tag": "forge:molten_gold"
+    }
+  ],
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_emperor_slime"
+  },
+  "temperature": 1200
+}

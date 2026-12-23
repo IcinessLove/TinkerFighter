@@ -1,0 +1,44 @@
+{
+  "condition": {
+    "type": "forge:not",
+    "value": {
+      "type": "forge:mod_loaded",
+      "modid": "tinkers_things"
+    }
+  },
+  "level_display": "tconstruct:single_level",
+  "modules": [
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "minecraft:generic.max_health",
+      "each_level": -3.0,
+      "operation": "addition",
+      "slots": [
+        "head",
+        "chest",
+        "legs",
+        "feet",
+        "mainhand",
+        "offhand"
+      ],
+      "unique": "tinkerfighter.modifier.silkitoxin",
+      "tooltip_style": "boost"
+    },
+    {
+      "type": "tconstruct:update_health",
+      "slots": [
+        "head",
+        "chest",
+        "legs",
+        "feet",
+        "mainhand",
+        "offhand"
+      ]
+    },
+    {
+      "type": "tconstruct:modifier_slot",
+      "each_level": 1,
+      "name": "abilities"
+    }
+  ]
+}

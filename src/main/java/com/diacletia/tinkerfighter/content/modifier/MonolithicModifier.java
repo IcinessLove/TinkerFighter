@@ -1,6 +1,7 @@
 package com.diacletia.tinkerfighter.content.modifier;
 
 import com.diacletia.tinkerfighter.TinkerFighter;
+import com.diacletia.tinkerfighter.library.LaminarArmor;
 import com.diacletia.tinkerfighter.registry.TFModifiers;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -82,6 +83,17 @@ public class MonolithicModifier extends TFModifier implements ModifierTraitHook
     @Nullable
     public static ModifierId pickTarget(IToolContext tool)
     {
+        // 层板与均衡一样指定第一块镶板，衬里即使叠到二级也不参与选取。
+        if (LaminarArmor.matches(tool.getDefinition().getId()))
+        {
+            var stats = ToolMaterialHook.stats(tool.getDefinition());
+            if (stats.isEmpty() || tool.getMaterials().isEmpty()) return null;
+            for (var trait : MaterialRegistry.getInstance().getTraits(tool.getMaterials().get(0).getId(), stats.get(0)))
+            {
+                if (eligible(trait)) return trait.getId();
+            }
+            return null;
+        }
         Set<ModifierId> candidates = new HashSet<>();
         tool.getUpgrades().getModifiers().forEach(entry -> candidates.add(entry.getId()));
         List<MaterialStatsId> stats = ToolMaterialHook.stats(tool.getDefinition());
@@ -114,7 +126,9 @@ public class MonolithicModifier extends TFModifier implements ModifierTraitHook
         int bonus = modifier.getLevel();
         if (tool.getModifierLevel(TFModifiers.CURED.getId()) <= 0)
         {
-            tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.monolithic.stat.uncured", bonus)));
+            tooltip.add(modifier.getModifier().applyStyle(Component.translatable(
+                    LaminarArmor.matches(tool.getDefinition().getId()) ? "modifier.tinkerfighter.monolithic.stat.laminar"
+                            : "modifier.tinkerfighter.monolithic.stat.uncured", bonus)));
             return;
         }
         ModifierId target = target(tool);

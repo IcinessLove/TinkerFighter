@@ -32,7 +32,9 @@ public final class TFItems
     public static final MetalItemObject XENO_BRONZE = BLOCKS.registerMetal("xeno_bronze", metal(MapColor.COLOR_PURPLE), BLOCK_ITEM, PROPS);
     public static final MetalItemObject CLAY_COATED_STEEL = BLOCKS.registerMetal("clay_coated_steel", metal(MapColor.TERRACOTTA_GRAY), BLOCK_ITEM, PROPS);
     public static final MetalItemObject HIGH_CARBON_STEEL = BLOCKS.registerMetal("high_carbon_steel", metal(MapColor.COLOR_GRAY), BLOCK_ITEM, PROPS);
+    public static final MetalItemObject EMPEROR_SLIME = BLOCKS.registerMetal("emperor_slime", metal(MapColor.COLOR_PURPLE), BLOCK_ITEM, PROPS);
     public static final MetalItemObject HIGH_SPEED_STEEL = BLOCKS.registerMetal("high_speed_steel", metal(MapColor.COLOR_LIGHT_BLUE), BLOCK_ITEM, PROPS);
+    public static final MetalItemObject TUNGSTEN_STEEL = BLOCKS.registerMetal("tungsten_steel", metal(MapColor.COLOR_GRAY), BLOCK_ITEM, PROPS);
     public static final MetalItemObject SONIC_STEEL = BLOCKS.registerMetal("sonic_steel", metal(MapColor.COLOR_CYAN), BLOCK_ITEM, PROPS);
     /** 黄铜：用匠魂自带的熔融黄铜（铜 + 锌，605 度）；有了 forge:ingots/brass，匠魂的黄铜合金和锭 / 粒 / 块熔铸配方就会启用 */
     public static final MetalItemObject BRASS = BLOCKS.registerMetal("brass", metal(MapColor.GOLD), BLOCK_ITEM, PROPS);
@@ -65,8 +67,12 @@ public final class TFItems
     public static final ItemObject<Block> INDUCED_PLANKS = BLOCKS.register("induced_planks",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS)
                     .strength(2.0f, 3.0f).sound(SoundType.WOOD)), BLOCK_ITEM);
-    /** 冰玉：铸造盆里放一块浮冰，浇 100mB 熔融绿宝石（部件制作台材料，1 个 = 1 份） */
+    /** 冰玉：铸造盆里放一块普通冰，浇 100mB 熔融绿宝石（部件制作台材料，1 个 = 1 份） */
     public static final ItemObject<Item> ICE_JADE = ITEMS.register("ice_jade", PROPS);
+    public static final ItemObject<Item> ANCIENT_HIDE = ITEMS.register("ancient_hide", PROPS);
+    public static final ItemObject<Item> TOXIC_BONE = ITEMS.register("toxic_bone", PROPS);
+    /** 净琉璃锭：浇铸台上放一颗下界之星（消耗），浇 100mB 熔融石英（部件制作台材料，1 锭 = 1 份） */
+    public static final ItemObject<Item> JINGLIULI_INGOT = ITEMS.register("jingliuli_ingot", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     /** 蕨束前体：2 个蕨 + 1 根木棍无序合成，不可组装；浇 100mB 松脂得到蕨编束 */
     public static final ItemObject<Item> FERN_BUNDLE_PRECURSOR = ITEMS.register("fern_bundle_precursor", PROPS);
     /** 蕨编束：部件制作台材料，1 个 = 1 份 */
@@ -74,6 +80,8 @@ public final class TFItems
 
     // 铭文青铜：空白沙子 / 红沙铸模用同类任意纹样陶片压印出铭文砂模，浇 90mB 熔融青铜得到对应类别的铭文青铜锭
     public static final Map<Inscription, ItemObject<Item>> INSCRIBED_SAND_CASTS = new EnumMap<>(Inscription.class);
+    // 旧版不记录原砂色，保留旧 ID 作为普通砂模，红沙单独注册以便空手还原。
+    public static final Map<Inscription, ItemObject<Item>> INSCRIBED_RED_SAND_CASTS = new EnumMap<>(Inscription.class);
     public static final Map<Inscription, ItemObject<Item>> INSCRIBED_BRONZE_INGOTS = new EnumMap<>(Inscription.class);
 
     static
@@ -81,11 +89,17 @@ public final class TFItems
         for (Inscription inscription : Inscription.values())
         {
             INSCRIBED_SAND_CASTS.put(inscription, ITEMS.register("inscribed_sand_cast_" + inscription.getName(), PROPS));
+            INSCRIBED_RED_SAND_CASTS.put(inscription, ITEMS.register("inscribed_red_sand_cast_" + inscription.getName(), PROPS));
             INSCRIBED_BRONZE_INGOTS.put(inscription, ITEMS.register("inscribed_bronze_ingot_" + inscription.getName(), PROPS));
         }
     }
 
-    // 草绳：9 个黏液草丛合成，黏液靴绑带的材料，部件制作台 1 根 = 1 份
+    /** 珍宝强化材料，在绿宝石的上下左右各放一份丝绢制成。 */
+    public static final ItemObject<Item> SILK_WRAPPED_JEWEL = ITEMS.register("silk_wrapped_jewel", PROPS);
+
+    /** 草绳：9 个草合成，本身不是材料；浇铸台上浇 2250mB（9 个黏液球的量）对应黏液变成黏液草绳 */
+    public static final ItemObject<Item> GRASS_ROPE = ITEMS.register("grass_rope", PROPS);
+    // 黏液草绳：9 个黏液草丛合成，或草绳浇黏液；黏液靴绑带的材料，部件制作台 1 根 = 1 份
     public static final ItemObject<Item> EARTH_GRASS_ROPE = ITEMS.register("earth_grass_rope", PROPS);
     public static final ItemObject<Item> SKY_GRASS_ROPE = ITEMS.register("sky_grass_rope", PROPS);
     public static final ItemObject<Item> ICHOR_GRASS_ROPE = ITEMS.register("ichor_grass_rope", PROPS);
@@ -102,10 +116,13 @@ public final class TFItems
     public static final ItemObject<Item> UNHEATED_CLAY_COATED_STEEL_INGOT = ITEMS.register("unheated_clay_coated_steel_ingot", PROPS);
     /** 高速钢前体锭：高碳钢锭浇灵浆 */
     public static final ItemObject<Item> HIGH_SPEED_STEEL_PRECURSOR_INGOT = ITEMS.register("high_speed_steel_precursor_ingot", PROPS);
+    public static final ItemObject<Item> TUNGSTEN_STEEL_PRECURSOR_INGOT = ITEMS.register("tungsten_steel_precursor_ingot", PROPS);
     /** 热的 xx：熔炉加热后的物品，10 秒后冷却回原物品 */
     public static final ItemObject<HotItem> HOT_ITEM = ITEMS.register("hot_item", () -> new HotItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
     /** 前体部件：不可组装，加热淬火后才是真正的部件 */
     public static final ItemObject<PrecursorPartItem> PRECURSOR_PART = ITEMS.register("precursor_part", () -> new PrecursorPartItem(new Item.Properties()));
+    /** 细雪瓶：空玻璃瓶右键细雪炼药锅装走一级细雪，也能倒回去 */
+    public static final ItemObject<Item> POWDER_SNOW_BOTTLE = ITEMS.register("powder_snow_bottle", () -> new Item(new Item.Properties().stacksTo(16)));
 
     private TFItems() {}
 

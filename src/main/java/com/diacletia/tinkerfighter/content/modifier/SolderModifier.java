@@ -6,13 +6,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraftforge.common.Tags;
+import slimeknights.tconstruct.shared.TinkerCommons;
+import slimeknights.tconstruct.shared.block.SlimeType;
+import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.inventory.BaseContainerMenu;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
 import slimeknights.tconstruct.library.recipe.modifiers.adding.IModifierRecipe;
+import slimeknights.tconstruct.library.recipe.modifiers.adding.IncrementalModifierRecipe;
 import slimeknights.tconstruct.library.recipe.tinkerstation.IMutableTinkerStationContainer;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationContainer;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
@@ -28,8 +35,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 钎料（黄铜）：在工匠站 / 工匠砧上给这件工具加强化时，每级返还 10% 的强化材料，最多 50%。
- * 同一种物品先合计这次用掉的数量，再按比例向下取整。
+ * 钎料（黄铜）：在工匠站 / 工匠砧上加强化时，基础返还 20%，每级再加 10%，最多 80%。
+ * 材料块折为单体，合并同种材料并扣除配方找零后，再按比例向下取整。
  * <p>
  * 返还的材料留在工匠台上：先叠进装着同种物品的输入格，再放回原来装它、现在空了的输入格；
  * 还放不下的进背包，背包满了掉在地上。
@@ -40,8 +47,9 @@ import java.util.List;
  */
 public class SolderModifier extends TFModifier
 {
+    public static final int BASE_PERCENT = 20;
     public static final int PERCENT_PER_LEVEL = 10;
-    public static final int MAX_PERCENT = 50;
+    public static final int MAX_PERCENT = 80;
 
     /** 这一刻要返还的材料 */
     private static final List<Refund> PENDING = new ArrayList<>();
@@ -51,7 +59,7 @@ public class SolderModifier extends TFModifier
 
     public static int percent(int level)
     {
-        return Math.max(0, Math.min(MAX_PERCENT, PERCENT_PER_LEVEL * level));
+        return level <= 0 ? 0 : Math.min(MAX_PERCENT, BASE_PERCENT + PERCENT_PER_LEVEL * level);
     }
 
     @Override
@@ -155,7 +163,40 @@ public class SolderModifier extends TFModifier
     /** 这次合成用掉的一种物品：合计数量和它原来所在的输入格 */
     public record Consumed(ItemStack stack, int count, List<Integer> slots) {}
 
-    /** 用配方对输入格的副本跑一遍扣材料，按物品合计用掉的数量 */
+    /** 每件输入对应的单体。只拆明确的材料块，不把任意建筑方块或强化水晶当作原料。 */
+    private static ItemStack units(ItemStack input)
+    {
+        if (input.is(Tags.Items.STORAGE_BLOCKS_QUARTZ)) return new ItemStack(Items.QUARTZ, 4);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_REDSTONE)) return new ItemStack(Items.REDSTONE, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_LAPIS)) return new ItemStack(Items.LAPIS_LAZULI, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_COAL)) return new ItemStack(Items.COAL, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_AMETHYST)) return new ItemStack(Items.AMETHYST_SHARD, 4);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_DIAMOND)) return new ItemStack(Items.DIAMOND, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_EMERALD)) return new ItemStack(Items.EMERALD, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_COPPER)) return new ItemStack(Items.COPPER_INGOT, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_IRON)) return new ItemStack(Items.IRON_INGOT, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_GOLD)) return new ItemStack(Items.GOLD_INGOT, 9);
+        if (input.is(Tags.Items.STORAGE_BLOCKS_NETHERITE)) return new ItemStack(Items.NETHERITE_INGOT, 9);
+        if (!(input.getItem() instanceof BlockItem)) return input.copyWithCount(1);
+        if (input.is(Items.GLOWSTONE)) return new ItemStack(Items.GLOWSTONE_DUST, 4);
+        if (input.is(Items.PRISMARINE)) return new ItemStack(Items.PRISMARINE_SHARD, 4);
+        if (input.is(Items.PRISMARINE_BRICKS)) return new ItemStack(Items.PRISMARINE_SHARD, 9);
+        if (input.is(Items.CLAY)) return new ItemStack(Items.CLAY_BALL, 4);
+        if (input.is(Items.SNOW_BLOCK)) return new ItemStack(Items.SNOWBALL, 4);
+        if (input.is(Items.MAGMA_BLOCK)) return new ItemStack(Items.MAGMA_CREAM, 4);
+        for (SlimeType type : SlimeType.values())
+        {
+            if (input.is(TinkerWorld.slime.get(type).asItem())) return new ItemStack(TinkerCommons.slimeball.get(type), 9);
+            if (input.is(TinkerWorld.congealedSlime.get(type).asItem())) return new ItemStack(TinkerCommons.slimeball.get(type), 4);
+        }
+        for (var crystal : List.of(TinkerWorld.earthGeode, TinkerWorld.skyGeode, TinkerWorld.ichorGeode, TinkerWorld.enderGeode))
+        {
+            if (input.is(crystal.getBlock().asItem())) return new ItemStack(crystal.get(), 4);
+        }
+        return input.copyWithCount(1);
+    }
+
+    /** 用配方对输入格的副本跑一遍扣材料，按单体合计实际用量。 */
     public static List<Consumed> consumed(ITinkerStationRecipe recipe, ITinkerStationContainer inventory, ItemStack result)
     {
         Simulated simulated = new Simulated(inventory);
@@ -174,10 +215,12 @@ public class SolderModifier extends TFModifier
             {
                 continue;
             }
+            ItemStack unit = units(before);
+            used *= unit.getCount();
             int index = -1;
             for (int j = 0; j < consumed.size(); j++)
             {
-                if (ItemStack.isSameItemSameTags(consumed.get(j).stack(), before))
+                if (ItemStack.isSameItemSameTags(consumed.get(j).stack(), unit))
                 {
                     index = j;
                     break;
@@ -187,7 +230,7 @@ public class SolderModifier extends TFModifier
             {
                 List<Integer> slots = new ArrayList<>();
                 slots.add(i);
-                consumed.add(new Consumed(before.copyWithCount(1), used, slots));
+                consumed.add(new Consumed(unit.copyWithCount(1), used, slots));
             }
             else
             {
@@ -196,15 +239,29 @@ public class SolderModifier extends TFModifier
                 consumed.set(index, new Consumed(old.stack(), old.count() + used, old.slots()));
             }
         }
+        // 增量配方有时会把最后一块中多余的单体直接交给玩家，不能再次参与返还。
+        if (recipe instanceof IncrementalModifierRecipe && !simulated.change.isEmpty())
+        {
+            consumed.replaceAll(entry -> {
+                int count = entry.count();
+                for (ItemStack change : simulated.change)
+                {
+                    if (ItemStack.isSameItemSameTags(entry.stack(), change)) count -= change.getCount();
+                }
+                return new Consumed(entry.stack(), count, entry.slots());
+            });
+            consumed.removeIf(entry -> entry.count() <= 0);
+        }
         return consumed;
     }
 
-    /** 输入格的副本：扣材料只改副本，交还的容器物品（空桶等）直接丢弃 */
+    /** 只修改副本并记录配方找零，实际发放由匠魂完成。 */
     private static final class Simulated implements IMutableTinkerStationContainer
     {
         private final ITinkerStationContainer original;
         private final ItemStack tool;
         private final ItemStack[] inputs;
+        private final List<ItemStack> change = new ArrayList<>();
 
         private Simulated(ITinkerStationContainer original)
         {
@@ -258,6 +315,9 @@ public class SolderModifier extends TFModifier
         }
 
         @Override
-        public void giveItem(ItemStack stack) {}
+        public void giveItem(ItemStack stack)
+        {
+            if (!stack.isEmpty()) change.add(stack.copy());
+        }
     }
 }

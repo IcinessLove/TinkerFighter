@@ -3,33 +3,47 @@ package com.diacletia.tinkerfighter.content.modifier;
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.library.TFUtil;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.EntityHitResult;
+import slimeknights.mantle.client.TooltipKey;
+import slimeknights.mantle.data.predicate.damage.DamageSourcePredicate;
+import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.armor.ProtectionModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.combat.MeleeHitModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.ranged.ProjectileHitModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.ranged.ProjectileLaunchModifierHook;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.item.ranged.ModifiableBowItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
+import slimeknights.tconstruct.library.utils.Util;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * 共振（声波钢）：命中时额外造成 0.25 × mdl × x 点魔法伤害，x 为目标身上所有状态效果的等级之和。
- * 弓射出的弹射物再乘以本次发射的蓄力时间比例（拉弓刻数 / 拉满所需刻数，满蓄为 1）。
+ * 近战乘以这一击的蓄力比例（攻击冷却条，满蓄为 1）；弓射出的弹射物乘以本次发射的蓄力时间比例（拉弓刻数 / 拉满所需刻数，满蓄为 1）。
+ * 伤害来源是攻击者本人（间接魔法，来源和直接实体都是攻击的玩家 / 射手），击杀算在他头上。
+ * 护甲：每级共振使自身每级减益提供 1% 保护抗性，全身和其他保护相加后由匠魂统一按上限截断。
  */
-public class ResonanceModifier extends TFModifier implements MeleeHitModifierHook, ProjectileLaunchModifierHook, ProjectileHitModifierHook
+public class ResonanceModifier extends TFModifier implements MeleeHitModifierHook, ProjectileLaunchModifierHook, ProjectileHitModifierHook, ProtectionModifierHook
 {
     /** 存在弹射物上的蓄力比例 */
     public static final ResourceLocation CHARGE = TinkerFighter.getResource("resonance_charge");
@@ -38,15 +52,18 @@ public class ResonanceModifier extends TFModifier implements MeleeHitModifierHoo
     protected void registerHooks(ModuleHookMap.Builder hookBuilder)
     {
         super.registerHooks(hookBuilder);
-        hookBuilder.addHook(this, ModifierHooks.MELEE_HIT, ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_HIT);
+        hookBuilder.addHook(this, ModifierHooks.MELEE_HIT, ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_HIT, ModifierHooks.PROTECTION);
     }
 
-    private static int effectLevels(LivingEntity target)
+    private static int effectLevels(LivingEntity target, boolean debuffsOnly)
     {
         int total = 0;
         for (MobEffectInstance effect : target.getActiveEffects())
         {
-            total += effect.getAmplifier() + 1;
+            if (!debuffsOnly || DispelModifier.isDebuff(effect))
+            {
+                total += effect.getAmplifier() + 1;
+            }
         }
         return total;
     }
@@ -55,7 +72,28 @@ public class ResonanceModifier extends TFModifier implements MeleeHitModifierHoo
     {
         if (!attacker.level().isClientSide)
         {
-            TFUtil.magicDamage(target, attacker, 0.25f * level * effectLevels(target) * scale);
+            TFUtil.magicDamage(target, attacker, 0.25f * level * effectLevels(target, false) * scale);
+        }
+    }
+
+    @Override
+    public float getProtectionModifier(IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source, float protection)
+    {
+        // 匠魂也会遍历手里的武器。只有护甲和盾牌参与防御，1 点保护 = 4%。
+        if (tool.hasTag(TinkerTags.Items.ARMOR) && DamageSourcePredicate.CAN_PROTECT.matches(source))
+        {
+            protection += 0.25f * modifier.getEffectiveLevel() * effectLevels(context.getEntity(), true);
+        }
+        return protection;
+    }
+
+    @Override
+    public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag)
+    {
+        if (tool.hasTag(TinkerTags.Items.ARMOR))
+        {
+            tooltip.add(applyStyle(Component.translatable("modifier.tinkerfighter.resonance.armor_stat",
+                    Util.COMMA_FORMAT.format(modifier.getEffectiveLevel()) + "%")));
         }
     }
 
@@ -85,7 +123,8 @@ public class ResonanceModifier extends TFModifier implements MeleeHitModifierHoo
         LivingEntity target = context.getLivingTarget();
         if (target != null && damageDealt > 0)
         {
-            resonate(target, context.getAttacker(), modifier.getLevel(), 1);
+            // 蓄力比例：匠魂记下的攻击冷却条（0 ~ 1），和弓的拉弓比例一样线性缩放
+            resonate(target, context.getAttacker(), modifier.getLevel(), Mth.clamp(context.getCooldown(), 0, 1));
         }
     }
 

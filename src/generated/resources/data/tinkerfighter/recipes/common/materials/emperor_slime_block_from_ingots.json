@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:emperor_slime_block",
+  "key": {
+    "#": {
+      "tag": "forge:ingots/emperor_slime"
+    },
+    "*": {
+      "item": "tinkerfighter:emperor_slime_ingot"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:emperor_slime_block"
+  },
+  "show_notification": true
+}

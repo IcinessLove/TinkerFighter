@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "item": "minecraft:nether_star"
+  },
+  "cast_consumed": true,
+  "cooling_time": 58,
+  "fluid": {
+    "amount": 100,
+    "tag": "tconstruct:molten_quartz"
+  },
+  "result": "tinkerfighter:jingliuli_ingot"
+}

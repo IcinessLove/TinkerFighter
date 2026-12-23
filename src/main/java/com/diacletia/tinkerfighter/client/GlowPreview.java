@@ -33,6 +33,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import org.joml.Matrix4f;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
+import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.TinkerTools;
 
 import java.io.IOException;
@@ -180,8 +182,154 @@ public final class GlowPreview
     }
 
     /** 日志里写出每行最高档那把工具的各部件档位、镐的 model map 里有没有发光层，截图不对时对照 */
+    /** 两个提示构建入口都只能在客户端验证，服务端测试不加载 LocalPlayer。 */
+    @SuppressWarnings("removal")
+    /** 走匠魂的 Shift 提示入口，核对客户端同步后的倍率、词条等级和翻译参数。 */
+    /** 在整合包的实际劈刀配置下测量两件猛毒搭配两件候选材料，无强化。 */
+    private static void describeCleavers(Minecraft mc)
+    {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("tinkersmastermind")) return;
+        String weed = "tinkersmastermind:jimsonweed";
+        var item = TinkerTools.cleaver.get();
+        for (String other : List.of("toxic_bone", "sonic_steel", "emperor_slime", "tungsten_steel"))
+        {
+            for (boolean blade : new boolean[]{false, true})
+            {
+                var materials = new ListTag();
+                String candidate = "tinkerfighter:" + other;
+                for (String part : List.of(blade ? candidate : weed, weed, candidate, blade ? weed : candidate))
+                    materials.add(StringTag.valueOf(part));
+                var tool = slimeknights.tconstruct.library.tools.nbt.ToolStack.createTool(item, item.getToolDefinition(),
+                        slimeknights.tconstruct.library.tools.nbt.MaterialNBT.readFromNBT(materials));
+                var lines = new ArrayList<net.minecraft.network.chat.Component>();
+                slimeknights.tconstruct.library.tools.helper.TooltipUtil.addInformation(item, tool.createStack(), mc.player, lines,
+                        slimeknights.mantle.client.TooltipKey.SHIFT, net.minecraft.world.item.TooltipFlag.Default.NORMAL);
+                TinkerFighter.LOGGER.info("Cleaver sample {} blade={} attack={} speed={} details={}", other, blade,
+                        tool.getStats().get(ToolStats.ATTACK_DAMAGE), tool.getStats().get(ToolStats.ATTACK_SPEED),
+                        lines.stream().map(net.minecraft.network.chat.Component::getString).toList());
+            }
+        }
+    }
+
+    private static void checkDeathKnellTooltip(Minecraft mc)
+    {
+        for (boolean ranged : new boolean[]{false, true})
+        {
+            net.minecraft.world.item.Item item = ranged ? TinkerTools.crossbow.get() : TinkerTools.cleaver.get();
+            var materials = new ListTag();
+            var parts = ranged ? List.of("tinkerfighter:toxic_bone", "tconstruct:wood", "tconstruct:string")
+                    : List.of("tinkerfighter:toxic_bone", "tinkerfighter:toxic_bone", "tconstruct:wood", "tconstruct:iron");
+            for (String id : parts) materials.add(StringTag.valueOf(id));
+            var definition = ((slimeknights.tconstruct.library.tools.item.IModifiable)item).getToolDefinition();
+            var tool = slimeknights.tconstruct.library.tools.nbt.ToolStack.createTool(item, definition,
+                    slimeknights.tconstruct.library.tools.nbt.MaterialNBT.readFromNBT(materials));
+            tool.addModifier(slimeknights.tconstruct.tools.data.ModifierIds.emerald, 1);
+            List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
+            slimeknights.tconstruct.library.tools.helper.TooltipUtil.addInformation(
+                    (slimeknights.tconstruct.library.tools.item.IModifiableDisplay)item, tool.createStack(), mc.player, lines,
+                    slimeknights.mantle.client.TooltipKey.SHIFT, net.minecraft.world.item.TooltipFlag.Default.NORMAL);
+            var texts = lines.stream().map(net.minecraft.network.chat.Component::getString).toList();
+            // 整合包可能修改劈刀的攻击系数。按这把工具的实值校验，基础环境的固定数值另有 GameTest。
+            float multiplier = tool.getMultiplier(ToolStats.ATTACK_DAMAGE);
+            if (ranged && !ToolStats.ATTACK_DAMAGE.supports(item)) multiplier *= 1.25f;
+            String rate = Util.COMMA_FORMAT.format(50f * multiplier) + "%";
+            String cap = Util.COMMA_FORMAT.format((ranged ? 2f : 3f) * 0.5f * multiplier);
+            String detail = texts.stream().filter(line -> line.contains(rate) && line.replace(rate, "").contains(cap))
+                    .findFirst().orElseThrow(() -> new IllegalStateException("Missing Death Knell values in Shift tooltip " + texts));
+            TinkerFighter.LOGGER.info("Death Knell Shift tooltip passed {}", detail);
+        }
+    }
+
+    private static void checkLaminarTooltips(Minecraft mc)
+    {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("tinkers_things")) return;
+        var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(
+                new net.minecraft.resources.ResourceLocation("tinkers_things", "laminar_helmet"));
+        // 客户端拿到的布局经过网络序列化，必须在同步后仍然接受藤蔓和羊毛。
+        var layout = slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader.getInstance()
+                .get(new net.minecraft.resources.ResourceLocation("tinkers_things", "laminar_armor"));
+        for (int i : new int[]{4, 5})
+        {
+            var slot = layout.getSlot(i);
+            if (slot.isHidden() || !slot.isValid(new ItemStack(net.minecraft.world.item.Items.VINE))
+                    || !slot.isValid(new ItemStack(net.minecraft.world.item.Items.RED_WOOL))
+                    || slot.isValid(new ItemStack(net.minecraft.world.item.Items.DIRT)))
+                throw new IllegalStateException("Incorrect synced laminar filter at slot " + i);
+        }
+        TinkerFighter.LOGGER.info("Laminar client slot checks passed: vines and wool");
+        var definition = ((slimeknights.tconstruct.library.tools.item.IModifiable)item).getToolDefinition();
+        var materials = slimeknights.tconstruct.library.tools.nbt.MaterialNBT.readFromNBT(
+                liningTestMaterials());
+        var tool = slimeknights.tconstruct.library.tools.nbt.ToolStack.createTool(item, definition, materials);
+        var access = mc.level.registryAccess();
+        var tanned = tool.getModifier(new slimeknights.tconstruct.library.modifiers.ModifierId("tconstruct", "tanned"));
+        var name = tanned.getModifier().getDisplayName(tool, tanned, access);
+        var legacy = new slimeknights.tconstruct.library.tools.helper.TooltipBuilder(tool)
+                .addModifierInfo(false, access).getTooltips();
+        var station = new slimeknights.tconstruct.library.tools.helper.TooltipBuilder(tool)
+                .addModifierInfo(slimeknights.tconstruct.library.modifiers.util.ModifierTooltip.TINKER_STATION, access).getTooltips();
+        for (var lines : List.of(legacy, station))
+        {
+            if (tanned.getLevel() != 1 || lines.size() < 2 || !name.equals(lines.get(lines.size() - 1)))
+                throw new IllegalStateException("Laminar tooltip order: " + lines);
+        }
+        var tooltip = tool.createStack().getTooltipLines(mc.player, net.minecraft.world.item.TooltipFlag.Default.NORMAL);
+        TinkerFighter.LOGGER.info("Laminar tooltip checks passed: both overloads, {} tooltip lines", tooltip.size());
+    }
+
+    private static ListTag liningTestMaterials()
+    {
+        var list = new ListTag();
+        for (String id : List.of("iron", "iron", "wood", "leather", "leather"))
+            list.add(StringTag.valueOf("tconstruct:" + id));
+        return list;
+    }
+
     private static void describe(Minecraft mc)
     {
+        for (var item : java.util.List.of(com.diacletia.tinkerfighter.registry.TFItems.EMPEROR_SLIME.getIngot(),
+                com.diacletia.tinkerfighter.registry.TFItems.SILK_WRAPPED_JEWEL.get(),
+                com.diacletia.tinkerfighter.registry.TFItems.TOXIC_BONE.get(),
+                com.diacletia.tinkerfighter.registry.TFItems.TUNGSTEN_STEEL.getIngot(),
+                com.diacletia.tinkerfighter.registry.TFItems.TUNGSTEN_STEEL_PRECURSOR_INGOT.get()))
+        {
+            var stack = new ItemStack(item);
+            if (mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0) == mc.getModelManager().getMissingModel())
+            {
+                throw new IllegalStateException("Missing material item model " + stack);
+            }
+        }
+        for (var entry : com.diacletia.tinkerfighter.registry.TFItems.INSCRIBED_RED_SAND_CASTS.entrySet())
+        {
+            var stack = new ItemStack(entry.getValue().get());
+            if (mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0) == mc.getModelManager().getMissingModel()
+                    || mc.getItemColors().getColor(stack, 0) != 0xFFE38A50
+                    || stack.getHoverName().getString().equals(stack.getDescriptionId()))
+            {
+                throw new IllegalStateException("Missing inscribed red sand cast model, tint or name " + stack);
+            }
+        }
+        TinkerFighter.LOGGER.info("Inscribed red sand cast models, tints and names passed");
+        ItemStack silk = new ItemStack(slimeknights.tconstruct.tools.TinkerModifiers.silkyCloth.get());
+        var silkLines = silk.getTooltipLines(mc.player, net.minecraft.world.item.TooltipFlag.Default.NORMAL).stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        if (silkLines.stream().noneMatch(line -> line.contains("-3") && line.contains("+1"))
+                || silkLines.stream().anyMatch(line -> line.contains("tooltip.tinkerfighter.silk_lining")))
+        {
+            throw new IllegalStateException("Missing silk lining hint " + silkLines);
+        }
+        TinkerFighter.LOGGER.info("Silky cloth lining tooltip passed {}", silkLines);
+        ItemStack jewel = new ItemStack(com.diacletia.tinkerfighter.registry.TFItems.SILK_WRAPPED_JEWEL.get());
+        var jewelLines = jewel.getTooltipLines(mc.player, net.minecraft.world.item.TooltipFlag.Default.NORMAL).stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        if (jewelLines.size() < 2 || jewelLines.stream().anyMatch(line -> line.contains("item.tinkerfighter.silk_wrapped_jewel")))
+        {
+            throw new IllegalStateException("Missing jewel text " + jewelLines);
+        }
+        TinkerFighter.LOGGER.info("Treasure item model and tooltip passed {}", jewelLines);
+        describeCleavers(mc);
+        checkDeathKnellTooltip(mc);
+        checkLaminarTooltips(mc);
         var map = slimeknights.tconstruct.library.client.modifiers.ModifierModelMapManager.INSTANCE.getModelsForTool(
                 material -> mc.getModelManager().getAtlas(material.atlasLocation()).getSprite(material.texture()),
                 List.of(new net.minecraft.resources.ResourceLocation("tconstruct", "pickaxe")));

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "minecraft:lily_pad"
+  },
+  "material": "tinkerfighter:lily_pad",
+  "needed": 1,
+  "value": 1
+}

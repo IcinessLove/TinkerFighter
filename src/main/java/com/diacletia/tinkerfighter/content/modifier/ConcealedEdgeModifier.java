@@ -49,7 +49,7 @@ import java.util.WeakHashMap;
  * <p>
  * 计时在服务端每个玩家 tick 结束时进行，"蓄力满"的含义：
  * <ul>
- *     <li>近战：主手工具攻击冷却达到 100%；</li>
+ *     <li>近战：主手工具攻击冷却达到 100%，TMM 蓄力时按技能保留的普攻进度计时；</li>
  *     <li>弓：正在拉弓且已经拉满（拉弓刻数 ≥ 匠魂存在弓上的拉满刻数）；</li>
  *     <li>弩：主手（主手不是藏锋工具时看副手）的弩已装填。</li>
  * </ul>
@@ -77,6 +77,7 @@ public class ConcealedEdgeModifier extends TFModifier implements MeleeDamageModi
     /** 副手的格子编号 */
     private static final int OFFHAND_SLOT = Inventory.SLOT_OFFHAND;
 
+    private static final ResourceLocation SMASHING = new ResourceLocation("tinkersmastermind", "is_smashing");
     private static final Map<Player, State> STATES = new WeakHashMap<>();
     /** 这一刻要追加击退的目标（藏锋近战命中、藏锋箭命中时记下，目标的下一次击退用掉） */
     private static final Map<LivingEntity, Long> PENDING_KNOCKBACK = new WeakHashMap<>();
@@ -96,6 +97,8 @@ public class ConcealedEdgeModifier extends TFModifier implements MeleeDamageModi
         long fireTick = Long.MIN_VALUE;
         /** 上一 tick 结束时的攻击计时，变小说明挥击过（服务端收到挥手包会重置攻击计时） */
         int lastTicker;
+        boolean charging;
+        boolean waveReady;
     }
 
     /** 当前要计时的物品：没有藏锋工具时为 null */
@@ -200,6 +203,10 @@ public class ConcealedEdgeModifier extends TFModifier implements MeleeDamageModi
         if (held == null || held.stack != state.stack || held.slot != state.slot)
         {
             clearProgress(state);
+            state.charging = false;
+            state.waveReady = false;
+            state.lastTicker = 0;
+            state.strikeTick = Long.MIN_VALUE;
             state.stack = held == null ? null : held.stack;
             state.slot = held == null ? -1 : held.slot;
         }
@@ -210,9 +217,40 @@ public class ConcealedEdgeModifier extends TFModifier implements MeleeDamageModi
         }
         // 弩不看攻击冷却，挥击要单独检测；近战的挥击本来就会让攻击冷却不满
         int ticker = LeverageModifier.attackStrengthTicker(player);
+        boolean charged = held.charged;
+        if (!(held.stack.getItem() instanceof ModifiableLauncherItem))
+        {
+            var clock = TmmChargeCompat.read(player);
+            // 松手到突进/落地出刀之间只保留快照，不能趁位移补足 30 刻。
+            if (clock.mode() == TmmChargeCompat.Mode.WAVE)
+            {
+                state.waveReady |= state.ticks >= HOLD_TICKS;
+                clearProgress(state);
+                return;
+            }
+            state.waveReady = false;
+            if (clock.mode() == TmmChargeCompat.Mode.PENDING)
+            {
+                // 不让尚未就绪的部件在位移途中继续变亮。
+                if (state.ticks < HOLD_TICKS) clearProgress(state);
+                return;
+            }
+            boolean charging = clock.mode() == TmmChargeCompat.Mode.CHARGING;
+            if (charging)
+            {
+                ticker = clock.attackTicks();
+                charged = ticker >= player.getCurrentItemAttackStrengthDelay();
+            }
+            else if (state.charging || clock.mode() == TmmChargeCompat.Mode.LOCKED)
+            {
+                // 取消、挥空或进入收招，不能把技能中的进度带到下一击。
+                charged = false;
+            }
+            state.charging = charging;
+        }
         boolean swung = ticker < state.lastTicker;
         state.lastTicker = ticker;
-        if (held.charged && !swung)
+        if (charged && !swung)
         {
             if (state.ticks == 0)
             {
@@ -312,7 +350,7 @@ public class ConcealedEdgeModifier extends TFModifier implements MeleeDamageModi
             return;
         }
         State state = STATES.get(player);
-        if (state == null || state.stack != player.getMainHandItem())
+        if (state == null || state.stack != player.getMainHandItem() || state.slot != player.getInventory().selected)
         {
             return;
         }
@@ -329,7 +367,21 @@ public class ConcealedEdgeModifier extends TFModifier implements MeleeDamageModi
         {
             State state = STATES.get(player);
             long now = player.level().getGameTime();
-            if (state != null && state.strikeTick == now)
+            if (state == null || state.stack != player.getMainHandItem() || state.slot != player.getInventory().selected
+                    || context.getHand() != InteractionHand.MAIN_HAND) return damage;
+            // TMM 锤击直接调用匠魂额外攻击，没有 AttackEntityEvent。按同一击的所有目标共享加成。
+            if (state.ticks >= HOLD_TICKS && tool.getPersistentData().getBoolean(SMASHING))
+            {
+                onAttack(player);
+            }
+            // 近距离剑气可能在首个玩家 tick 末尾读取飞行状态之前就命中。
+            boolean wave = (state.waveReady || state.ticks >= HOLD_TICKS) && TmmChargeCompat.isWaveHit(player);
+            if (wave)
+            {
+                state.waveReady = true;
+                clearProgress(state);
+            }
+            if (wave || state.strikeTick == now)
             {
                 LivingEntity target = context.getLivingTarget();
                 if (target != null)

@@ -1,0 +1,13 @@
+{
+  "modifier_id": "tinkerfighter:treasure",
+  "text": [
+    {
+      "text": "在工匠站或工匠砧上用一颗裹稠珠宝为工具或护甲增加 1 个升级槽。"
+    }
+  ],
+  "effects": [
+    "每件装备限一次",
+    "无需槽位"
+  ],
+  "more_text_space": true
+}

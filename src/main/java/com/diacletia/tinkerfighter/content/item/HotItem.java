@@ -27,13 +27,14 @@ import java.util.function.LongSupplier;
 
 /**
  * 热的 xx：熔炉加热后得到，记录原物品与淬火产物。
- * 加热完成 10 秒后冷却回原物品；在此之前放进装水的炼药锅（右键或丢进去）即可淬火。
+ * 钨钢出炉后保持高温 20 秒，其他物品保持 10 秒。放进装水或细雪的炼药锅即可淬火。
  * 物品外观由客户端的代理模型直接借用原物品的模型。
  */
 public class HotItem extends Item
 {
     /** 加热完成后保持高温的时间（刻） */
-    public static final int HOT_TICKS = 200;
+    public static final int HOT_TICKS = 10 * 20;
+    public static final int TUNGSTEN_HOT_TICKS = 20 * 20;
     private static final String TAG_ITEM = "Item";
     private static final String TAG_RESULT = "Result";
     private static final String TAG_COOL_AT = "CoolAt";
@@ -72,6 +73,11 @@ public class HotItem extends Item
         return tag == null ? ItemStack.EMPTY : ItemStack.of(tag.getCompound(TAG_RESULT));
     }
 
+    public static int hotTicks(ItemStack original)
+    {
+        return PrecursorPartItem.isTungstenSteel(original) ? TUNGSTEN_HOT_TICKS : HOT_TICKS;
+    }
+
     /** 剩余高温刻数，0 表示已经冷却 */
     public static int getRemaining(ItemStack hot, long gameTime)
     {
@@ -83,7 +89,7 @@ public class HotItem extends Item
         long coolAt = tag.getLong(TAG_COOL_AT);
         if (coolAt <= 0)
         {
-            return HOT_TICKS;
+            return hotTicks(getOriginal(hot));
         }
         return (int) Math.max(0, coolAt - gameTime);
     }
@@ -106,7 +112,7 @@ public class HotItem extends Item
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.getLong(TAG_COOL_AT) <= 0)
         {
-            tag.putLong(TAG_COOL_AT, level.getGameTime() + HOT_TICKS);
+            tag.putLong(TAG_COOL_AT, level.getGameTime() + hotTicks(getOriginal(stack)));
         }
     }
 
@@ -155,13 +161,13 @@ public class HotItem extends Item
             entity.setItem(cooledStack(stack));
             return false;
         }
-        // 丢进装水的炼药锅也能淬火
+        // 丢进装水或细雪的炼药锅也能淬火
         BlockPos pos = entity.blockPosition();
         BlockState state = level.getBlockState(pos);
-        if (QuenchHandler.isWaterCauldron(state))
+        if (QuenchHandler.isQuenchCauldron(state))
         {
             entity.setItem(QuenchHandler.quenchResult(stack));
-            QuenchHandler.consumeWater(state, level, pos);
+            QuenchHandler.consumeLevel(state, level, pos);
             QuenchHandler.playEffects(level, pos);
         }
         return false;
@@ -207,7 +213,7 @@ public class HotItem extends Item
     @Override
     public int getBarWidth(ItemStack stack)
     {
-        return Mth.clamp(Math.round(13f * getRemaining(stack, clientGameTime.getAsLong()) / HOT_TICKS), 0, 13);
+        return Mth.clamp(Math.round(13f * getRemaining(stack, clientGameTime.getAsLong()) / hotTicks(getOriginal(stack))), 0, 13);
     }
 
     @Override

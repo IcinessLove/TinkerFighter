@@ -7,6 +7,6 @@
     "amount": 10,
     "tag": "forge:molten_clay_coated_steel"
   },
-  "temperature": 1200,
-  "time": 24
+  "temperature": 1000,
+  "time": 22
 }

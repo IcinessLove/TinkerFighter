@@ -27,6 +27,7 @@ minecraft {
             // 让 libs/ 里第三方模组的 mixin（SRG 名）在开发环境里重映射
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            args '--mixin.config', 'tinkerfighter.mixins.json'
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -41,6 +42,13 @@ minecraft {
             if (project.hasProperty('glowPreview')) {
                 workingDirectory project.file(project.property('glowPreview'))
                 property 'tinkerfighter.glowPreview', project.file(project.property('glowPreview')).absolutePath
+            }
+            // 本地双人对打：./gradlew runClient -PduelClient=<目录> -PduelName=<名字> -PduelServer=<地址>（客户端在这个目录里运行，
+            // 自己连服务器、看向对方、蓄满就砍，被断开后写记录并退出，见 DuelBot；服务端见 DuelHarness）
+            if (project.hasProperty('duelClient')) {
+                workingDirectory project.file(project.property('duelClient'))
+                property 'tinkerfighter.duelBot', project.findProperty('duelServer') ?: 'localhost:25565'
+                args '--username', project.property('duelName')
             }
         }
 
@@ -106,6 +114,8 @@ tasks.named('processResources', ProcessResources).configure {
             mod_authors: mod_authors, mod_description: mod_description,
     ]
     inputs.properties replaceProperties
+    // 替换占位符时按 UTF-8 读写，否则在中文 Windows 上按 GBK 处理，会吞掉 mods.toml 里中文注释的末尾字节
+    filteringCharset = 'UTF-8'
 
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
@@ -121,6 +131,7 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'    : project.name,
                 'Implementation-Version'  : project.jar.archiveVersion,
                 'Implementation-Vendor'   : mod_authors,
+                'MixinConfigs'            : 'tinkerfighter.mixins.json',
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
@@ -130,3 +141,5 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+apply from: 'gradle/verify-mixin-refmap.gradle'

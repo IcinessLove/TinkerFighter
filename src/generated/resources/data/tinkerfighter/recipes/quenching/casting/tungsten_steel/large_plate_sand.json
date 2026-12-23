@@ -1,0 +1,25 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "tag": "tconstruct:casts/single_use/large_plate"
+  },
+  "cast_consumed": true,
+  "cooling_time": 144,
+  "fluid": {
+    "amount": 360,
+    "tag": "forge:molten_tungsten_steel"
+  },
+  "result": {
+    "item": "tinkerfighter:precursor_part",
+    "nbt": {
+      "Display": "tinkerfighter:tungsten_steel#precursor",
+      "Part": {
+        "Count": 1,
+        "id": "tconstruct:large_plate",
+        "tag": {
+          "Material": "tinkerfighter:tungsten_steel"
+        }
+      }
+    }
+  }
+}

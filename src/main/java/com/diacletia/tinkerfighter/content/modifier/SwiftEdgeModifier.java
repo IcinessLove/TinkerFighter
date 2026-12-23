@@ -17,17 +17,22 @@ import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.context.ToolHarvestContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 迅刃（高速钢·近战）：命中目标或破坏方块后，急迫等级变为 当前急迫等级 + mdl，持续 5 秒，内置冷却 10 秒。
- * 冷却比持续时间长，所以只会叠在别的来源（比如信标）给的急迫上；那个急迫更长时，原版会在 5 秒后恢复它。
+ * 迅刃（高速钢·近战 / 挖掘）：命中目标或破坏方块后，获得急迫 IV，持续 2 × mdl 秒；
+ * 急迫结束后再冷却 8 / 武器攻速 秒。冷却从触发时开始算，总长 = 持续时间 + 8 / 攻速 秒，期间不会再次触发。
+ * 已有急迫时按原版规则合并：更高等级的保留；更低等级但更长的，在急迫 IV 结束后恢复。
  */
 public class SwiftEdgeModifier extends TFModifier implements MeleeHitModifierHook, BlockBreakModifierHook
 {
-    private static final int DURATION = 5 * 20;
+    /** 急迫 IV */
+    public static final int HASTE_AMPLIFIER = 3;
+    /** 急迫结束后的冷却 = 8 秒 / 攻速 */
+    private static final float COOLDOWN_SECONDS = 8;
 
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder)
@@ -41,36 +46,45 @@ public class SwiftEdgeModifier extends TFModifier implements MeleeHitModifierHoo
     {
         if (damageDealt > 0)
         {
-            trigger(context.getAttacker(), modifier.getLevel());
+            trigger(context.getAttacker(), tool, modifier.getLevel());
         }
     }
 
     @Override
     public void afterBlockBreak(IToolStackView tool, ModifierEntry modifier, ToolHarvestContext context)
     {
-        trigger(context.getLiving(), modifier.getLevel());
+        trigger(context.getLiving(), tool, modifier.getLevel());
     }
 
-    public static void trigger(LivingEntity entity, int level)
+    /** 急迫持续时间（刻）：2 × mdl 秒 */
+    public static int durationTicks(int level)
+    {
+        return 2 * 20 * level;
+    }
+
+    /** 从触发起算的冷却（刻）：急迫持续时间 + 8 / 攻速 秒（没有攻速属性的工具按 1 算） */
+    public static int cooldownTicks(IToolStackView tool, int level)
+    {
+        float speed = Math.max(tool.getStats().get(ToolStats.ATTACK_SPEED), 0.1f);
+        return durationTicks(level) + Math.round(COOLDOWN_SECONDS * 20 / speed);
+    }
+
+    public static void trigger(LivingEntity entity, IToolStackView tool, int level)
     {
         if (!entity.level().isClientSide && TFCooldowns.isReady(entity, TFEffects.SWIFT_EDGE_COOLDOWN.get()))
         {
-            int amplifier = hasteAmplifier(entity.getEffect(MobEffects.DIG_SPEED), level);
-            entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, DURATION, amplifier, false, true, true));
-            TFCooldowns.start(entity, TFEffects.SWIFT_EDGE_COOLDOWN.get(), TFCooldowns.SWIFT_EDGE_TICKS);
+            entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, durationTicks(level), HASTE_AMPLIFIER, false, true, true));
+            TFCooldowns.start(entity, TFEffects.SWIFT_EDGE_COOLDOWN.get(), cooldownTicks(tool, level));
         }
-    }
-
-    /** 新的急迫等级 = 当前急迫等级 + mdl；返回 amplifier（比等级小 1），127 是存档能存下的最高值 */
-    public static int hasteAmplifier(@Nullable MobEffectInstance current, int level)
-    {
-        int currentLevel = current == null ? 0 : current.getAmplifier() + 1;
-        return Math.min(currentLevel + level - 1, 127);
     }
 
     @Override
     public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag)
     {
+        int level = modifier.getLevel();
+        int after = cooldownTicks(tool, level) - durationTicks(level);
+        tooltip.add(modifier.getModifier().applyStyle(Component.translatable("modifier.tinkerfighter.swift_edge.stat",
+                String.format("%.1f", durationTicks(level) / 20f), String.format("%.1f", after / 20f))));
         tooltip.add(TFCooldowns.tooltipLine(player, TFEffects.SWIFT_EDGE_COOLDOWN.get(), null));
     }
 }

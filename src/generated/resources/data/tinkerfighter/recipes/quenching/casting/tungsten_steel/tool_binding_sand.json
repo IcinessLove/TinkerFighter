@@ -1,0 +1,25 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "tag": "tconstruct:casts/single_use/tool_binding"
+  },
+  "cast_consumed": true,
+  "cooling_time": 72,
+  "fluid": {
+    "amount": 90,
+    "tag": "forge:molten_tungsten_steel"
+  },
+  "result": {
+    "item": "tinkerfighter:precursor_part",
+    "nbt": {
+      "Display": "tinkerfighter:tungsten_steel#precursor",
+      "Part": {
+        "Count": 1,
+        "id": "tconstruct:tool_binding",
+        "tag": {
+          "Material": "tinkerfighter:tungsten_steel"
+        }
+      }
+    }
+  }
+}

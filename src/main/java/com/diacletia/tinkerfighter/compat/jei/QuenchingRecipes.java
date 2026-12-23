@@ -16,10 +16,13 @@ import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.casting.ICastingRecipe;
 import slimeknights.tconstruct.library.recipe.casting.IDisplayableCastingRecipe;
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** 生成 JEI 淬火页的展示数据。不引用任何 JEI 类，没装 JEI 时也能安全加载（测试会直接调用） */
 public final class QuenchingRecipes
@@ -66,6 +69,22 @@ public final class QuenchingRecipes
                 }
                 case PRECURSOR ->
                 {
+                    if (logic.outputMaterial() != null)
+                    {
+                        // 钨钢用原生浇铸台配方，金属铸模和砂模会产出同一部件，每个部件只轮播一次。
+                        Set<Item> parts = new HashSet<>();
+                        for (ICastingRecipe casting : manager.getAllRecipesFor(TinkerRecipeTypes.CASTING_TABLE.get()))
+                        {
+                            ItemStack input = casting.getResultItem(access);
+                            ItemStack output = logic.quenchResult(input);
+                            if (output != null && output.getItem() instanceof IMaterialItem && parts.add(output.getItem()))
+                            {
+                                builder.add(input.copyWithCount(1), output);
+                            }
+                        }
+                        builder.addTo(result, recipe.getId());
+                        continue;
+                    }
                     // 每条前体浇铸配方单独一页：待加热的覆土钢部件 / 高速钢前体部件
                     for (ICastingRecipe casting : manager.getAllRecipesFor(TinkerRecipeTypes.CASTING_TABLE.get()))
                     {
@@ -103,7 +122,8 @@ public final class QuenchingRecipes
         {
             if (!inputs.isEmpty())
             {
-                list.add(new QuenchingRecipe(id, List.copyOf(inputs), List.copyOf(hots), List.copyOf(outputs)));
+                list.add(new QuenchingRecipe(id, List.copyOf(inputs), List.copyOf(hots), List.copyOf(outputs),
+                        PrecursorPartItem.isTungstenSteel(inputs.get(0))));
             }
         }
     }

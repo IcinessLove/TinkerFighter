@@ -22,7 +22,7 @@ public enum Inscription
     /** 情绪：心碎、悲恸、爱心、举臂 → 共鸣 */
     EMOTION("emotion", List.of("heartbreak", "mourner", "heart", "arms_up")),
     /** 生物：狼嚎、危机、嗅探、挚友 → 见闻 */
-    CREATURE("creature", List.of("howl", "danger", "sniffer", "friend")),
+    CREATURE("creature", List.of("howl", "danger", "snort", "friend")),
     /** 探索：探险、树荫、富饶、珍宝 → 拓荒 */
     EXPLORATION("exploration", List.of("explorer", "shelter", "plenty", "prize"));
 

@@ -1,0 +1,14 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:overshield",
+      "consumed": {
+        "flat": 1
+      },
+      "protection": {
+        "each_level": 1.25
+      }
+    }
+  ]
+}

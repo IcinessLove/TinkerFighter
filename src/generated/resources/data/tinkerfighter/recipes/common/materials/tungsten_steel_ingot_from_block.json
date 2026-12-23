@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tinkerfighter:tungsten_steel_ingot",
+  "ingredients": [
+    {
+      "item": "tinkerfighter:tungsten_steel_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "tinkerfighter:tungsten_steel_ingot"
+  }
+}

@@ -25,6 +25,12 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         addMaterial(CARBORUNDUM, 4, ORDER_WEAPON, false);
         addMaterial(CLAY_COATED_STEEL, 3, ORDER_GENERAL, false);
         addMaterial(HIGH_CARBON_STEEL, 3, ORDER_WEAPON, false);
+        // 杂物已有同一物品的完整材料定义，不能再注册第二条材料配方。
+        addMaterial(SILKY_CLOTH, 3, ORDER_COMPAT, true, false,
+                new net.minecraftforge.common.crafting.conditions.NotCondition(new ModLoadedCondition("tinkers_things")));
+        addMaterial(TUNGSTEN_STEEL, 5, ORDER_WEAPON, false);
+        addMaterial(TOXIC_BONE, 5, ORDER_WEAPON, true);
+        addMaterial(EMPEROR_SLIME, 5, ORDER_SPECIAL, false);
         addMaterial(HIGH_SPEED_STEEL, 4, ORDER_HARVEST, false);
         // 积竹柲块在部件制作台使用，1 块 = 1 份材料
         addMaterial(JIZHU, 3, ORDER_BINDING, true);
@@ -33,6 +39,7 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         addMaterial(VISCOUS_SOUL, 3, ORDER_SPECIAL, false);
         // 锁链：部件制作台直接用原版锁链，1 个 = 1 份，只有绑定结
         addMaterial(CHAIN, 2, ORDER_BINDING, true);
+        addMaterial(LILY_PAD, 1, ORDER_BINDING, true);
         // 魂灵木：部件制作台用魂灵木板，1 块 = 1 份，盾牌基底 + 手柄
         addMaterial(SOULWOOD, 3, ORDER_SPECIAL, true);
         // 黏液靴绑带：草绳 / 小麦在部件制作台使用，1 个 = 1 份
@@ -49,6 +56,8 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         // 冰玉 III、诱导木 I（第五期）：冰玉、诱导木板在部件制作台使用，1 个 = 1 份
         addMaterial(ICE_JADE, 3, ORDER_WEAPON, true);
         addMaterial(INDUCED_WOOD, 1, ORDER_SPECIAL, true);
+        // 净琉璃 IV：净琉璃锭在部件制作台使用，1 锭 = 1 份；不能熔化
+        addMaterial(JINGLIULI, 4, ORDER_SPECIAL, true);
         // 黄铜 III：熔融黄铜用匠魂自带的；和匠魂的金属一样部件只能浇铸，锭用来修理
         addMaterial(BRASS, 3, ORDER_GENERAL, false);
         // 灵魂金 III：同样只能浇铸部件，锭用来修理

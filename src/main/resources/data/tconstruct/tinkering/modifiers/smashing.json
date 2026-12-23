@@ -1,0 +1,11 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:smashing"
+    },
+    {
+      "type": "tinkerfighter:glass_ammo_cooldown"
+    }
+  ]
+}

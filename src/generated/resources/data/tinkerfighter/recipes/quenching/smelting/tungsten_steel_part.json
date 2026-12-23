@@ -1,0 +1,6 @@
+{
+  "type": "tinkerfighter:heating",
+  "cookingtime": 1200,
+  "mode": "precursor",
+  "output_material": "tinkerfighter:tungsten_steel"
+}

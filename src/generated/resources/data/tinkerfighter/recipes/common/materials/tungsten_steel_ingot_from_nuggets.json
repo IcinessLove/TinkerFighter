@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tinkerfighter:tungsten_steel_ingot",
+  "key": {
+    "#": {
+      "tag": "forge:nuggets/tungsten_steel"
+    },
+    "*": {
+      "item": "tinkerfighter:tungsten_steel_nugget"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "item": "tinkerfighter:tungsten_steel_ingot"
+  },
+  "show_notification": true
+}

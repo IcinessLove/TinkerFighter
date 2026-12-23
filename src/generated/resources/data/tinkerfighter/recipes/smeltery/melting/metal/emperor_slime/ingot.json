@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": {
+    "tag": "forge:ingots/emperor_slime"
+  },
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_emperor_slime"
+  },
+  "temperature": 1200,
+  "time": 72
+}

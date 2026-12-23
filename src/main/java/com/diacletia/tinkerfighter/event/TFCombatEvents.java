@@ -19,14 +19,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
@@ -47,7 +45,7 @@ import java.util.List;
 
 /**
  * 需要全身合计结算的盔甲特性，以及盾牌、战斗状态追踪：
- * 至坚 → 速振（护甲前）、脆硬（护甲与魔咒之后）、凋零之心（致死判定，最后执行）、
+ * 速振 → 至坚（护甲前）、脆硬（护甲与魔咒之后）、凋零之心（致死判定，最后执行）、
  * 咒术护身（脱战回复）、回弹（盾牌基底）。
  */
 @Mod.EventBusSubscriber(modid = TinkerFighter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -62,7 +60,7 @@ public final class TFCombatEvents
     /* 护甲减伤之前 */
 
     /**
-     * 至坚：每级格挡 0.5 点有来源的伤害，按护甲与魔咒减伤之前的数值结算，格挡后不低于 1。
+     * 至坚：每级格挡 0.5 点有来源的伤害，按护甲与魔咒减伤之前的数值结算，最多挡到 0。
      * 匠魂在 LOW 优先级里把保护类强化和保护魔咒折算进伤害，所以这里用 NORMAL，保证先于它执行。
      */
     @SubscribeEvent
@@ -99,42 +97,6 @@ public final class TFCombatEvents
         {
             attacker.getPersistentData().putLong(LAST_COMBAT, now);
         }
-
-        // 速振：按最高一件的等级判定概率，把伤害均分成两份分别过护甲
-        if (!source.is(DamageTypeTags.BYPASSES_ARMOR) && event.getAmount() > 0)
-        {
-            int level = TFUtil.maxArmorLevel(victim, TFModifiers.SPEED_VIBRATION.getId());
-            if (level > 0 && victim.getRandom().nextFloat() < 0.25f * level)
-            {
-                event.setAmount(splitDamage(victim, event.getAmount()));
-            }
-        }
-    }
-
-    /**
-     * 求一个伤害值 d'，使原版护甲对 d' 的结算结果等于两份 d/2 分别结算之和。
-     * 护甲对小伤害减免更多（韧性项），所以 d' ≤ d。
-     */
-    private static float splitDamage(LivingEntity victim, float damage)
-    {
-        float armor = victim.getArmorValue();
-        float toughness = (float) victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-        float target = 2 * CombatRules.getDamageAfterAbsorb(damage / 2, armor, toughness);
-        float low = 0;
-        float high = damage;
-        for (int i = 0; i < 24; i++)
-        {
-            float mid = (low + high) / 2;
-            if (CombatRules.getDamageAfterAbsorb(mid, armor, toughness) < target)
-            {
-                low = mid;
-            }
-            else
-            {
-                high = mid;
-            }
-        }
-        return high;
     }
 
     /* 护甲与魔咒减伤之后 */
@@ -169,7 +131,6 @@ public final class TFCombatEvents
         event.setAmount(amount);
     }
 
-    /** 凋零之心：最后执行，确认伤害确实致死再触发 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLethalDamage(LivingDamageEvent event)
     {

@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:modifier",
+  "inputs": [
+    {
+      "item": "tinkerfighter:silk_wrapped_jewel"
+    }
+  ],
+  "level": 1,
+  "result": "tinkerfighter:treasure",
+  "tools": {
+    "tag": "tconstruct:modifiable/bonus_slots"
+  }
+}
