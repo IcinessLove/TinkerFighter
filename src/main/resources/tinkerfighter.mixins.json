@@ -4,6 +4,6 @@
   "package": "com.diacletia.tinkerfighter.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "tinkerfighter.refmap.json",
-  "mixins": ["LivingEntityMixin", "DamageSourceMixin", "ToolAttackContextMixin", "VirulenceMixin", "LaceratingModifierMixin", "SlingCooldownMixin", "ExplosionFireMixin", "FluidFireMixin", "BaseFireBlockMixin", "JavelinJumpMixin", "CombatRulesMixin", "ArmorUtilMixin", "AbstractArrowMixin", "LiquidBlockMixin", "PowderSnowBlockMixin", "TinkerStationBlockEntityMixin", "MaterialStatsManagerMixin", "OverforcedCapacityMixin", "OverburnModuleMixin", "LaminarBuildingMixin", "LaminarLiningMixin", "LaminarTooltipUtilMixin", "LaminarTooltipBuilderMixin"],
+  "mixins": ["LivingEntityMixin", "DamageSourceMixin", "ResonanceDamageMixin", "ToolAttackContextMixin", "VirulenceMixin", "LaceratingModifierMixin", "SlingCooldownMixin", "ExplosionFireMixin", "FluidFireMixin", "BaseFireBlockMixin", "JavelinJumpMixin", "CombatRulesMixin", "ArmorUtilMixin", "AbstractArrowMixin", "LiquidBlockMixin", "PowderSnowBlockMixin", "TinkerStationBlockEntityMixin", "MaterialStatsManagerMixin", "OverforcedCapacityMixin", "OverburnModuleMixin", "LaminarBuildingMixin", "LaminarLiningMixin", "LaminarTooltipUtilMixin", "LaminarTooltipBuilderMixin"],
   "client": ["LaminarToolTableScreenMixin"]
 }

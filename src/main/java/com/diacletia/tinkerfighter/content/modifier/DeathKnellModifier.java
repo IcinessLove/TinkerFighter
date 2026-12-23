@@ -29,7 +29,6 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.Util;
 
 import javax.annotation.Nullable;
@@ -55,15 +54,6 @@ public final class DeathKnellModifier extends TFModifier implements MeleeHitModi
     public int getPriority()
     {
         return -100;
-    }
-
-    private static float attackMultiplier(IToolStackView tool)
-    {
-        float multiplier = tool.getMultiplier(ToolStats.ATTACK_DAMAGE);
-        // 匠魂剑、劈刀及弓弩的条件攻击倍率已含绿宝石。只有不支持该属性的发射器会被匠魂跳过。
-        if (tool.getItem() instanceof ModifiableLauncherItem && !ToolStats.ATTACK_DAMAGE.supports(tool.getItem()))
-            multiplier *= emeraldBonusScale(tool);
-        return multiplier;
     }
 
     @Override

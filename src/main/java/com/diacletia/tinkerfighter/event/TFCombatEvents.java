@@ -5,6 +5,7 @@ import com.diacletia.tinkerfighter.content.effect.BleedingEffect;
 import com.diacletia.tinkerfighter.content.effect.CooldownEffect;
 import com.diacletia.tinkerfighter.content.modifier.AdamantModifier;
 import com.diacletia.tinkerfighter.content.modifier.BracedModifier;
+import com.diacletia.tinkerfighter.content.modifier.ResonanceModifier;
 import com.diacletia.tinkerfighter.content.modifier.SolderModifier;
 import com.diacletia.tinkerfighter.content.modifier.ExecuteModifier;
 import com.diacletia.tinkerfighter.library.TFCooldowns;
@@ -135,18 +136,21 @@ public final class TFCombatEvents
     public static void onLethalDamage(LivingDamageEvent event)
     {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide || event.getAmount() < victim.getHealth()
-                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+        // 共振还要经过其他模组的 LOWEST 格挡和最终上限，届时再判断凋零之心。
+        if (event.getSource() instanceof ResonanceModifier.ResonanceDamage hit && hit.appliesTo(victim)) return;
+        if (preventLethalDamage(victim, event.getSource(), event.getAmount())) event.setCanceled(true);
+    }
+
+    public static boolean preventLethalDamage(LivingEntity victim, DamageSource source, float amount)
+    {
+        if (victim.level().isClientSide || amount < victim.getHealth()
+                || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || victim.hasEffect(TFEffects.WITHER_HEART_COOLDOWN.get()))
         {
-            return;
+            return false;
         }
         int level = TFUtil.totalArmorLevel(victim, TFModifiers.WITHER_HEART.getId());
-        if (level <= 0)
-        {
-            return;
-        }
-        event.setCanceled(true);
+        if (level <= 0) return false;
         TFCooldowns.start(victim, TFEffects.WITHER_HEART_COOLDOWN.get(), TFCooldowns.witherHeart(level));
         victim.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.WITHER_SKELETON_HURT, SoundSource.PLAYERS, 1.0f, 0.6f);
         if (victim.level() instanceof ServerLevel server)
@@ -154,6 +158,7 @@ public final class TFCombatEvents
             server.sendParticles(ParticleTypes.SOUL, victim.getX(), victim.getY(1.0), victim.getZ(), 16, 0.4, 0.5, 0.4, 0.02);
             server.sendParticles(ParticleTypes.LARGE_SMOKE, victim.getX(), victim.getY(0.5), victim.getZ(), 10, 0.3, 0.4, 0.3, 0.01);
         }
+        return true;
     }
 
     /*

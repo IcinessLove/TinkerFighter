@@ -9,7 +9,9 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
+import slimeknights.tconstruct.library.tools.item.ranged.ModifiableLauncherItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -24,6 +26,15 @@ public class TFModifier extends Modifier implements TooltipModifierHook
     protected static float emeraldBonusScale(IToolStackView tool)
     {
         return tool.getModifierLevel(slimeknights.tconstruct.tools.data.ModifierIds.emerald) > 0 ? 1.25f : 1f;
+    }
+
+    protected static float attackMultiplier(IToolStackView tool)
+    {
+        float multiplier = tool.getMultiplier(ToolStats.ATTACK_DAMAGE);
+        // 匠魂剑、劈刀及弓弩的条件攻击倍率已含绿宝石。只有不支持该属性的发射器会被匠魂跳过。
+        if (tool.getItem() instanceof ModifiableLauncherItem && !ToolStats.ATTACK_DAMAGE.supports(tool.getItem()))
+            multiplier *= emeraldBonusScale(tool);
+        return multiplier;
     }
 
     @Override
