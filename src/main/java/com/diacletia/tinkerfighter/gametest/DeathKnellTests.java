@@ -281,7 +281,8 @@ public class DeathKnellTests
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    // 必须保持三箭间没有其他伤害。相邻测试的流体范围伤害会按设计中断同轮连射。
+    @GameTest(template = "empty", batch = "death_knell_split_volley")
     public static void deathKnellSplitVolley(GameTestHelper helper)
     {
         var shooter = helper.makeMockPlayer();
@@ -297,8 +298,10 @@ public class DeathKnellTests
                 if (index == 2) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 219));
                 var arrow = arrows.get(index);
                 impact(helper, arrow, target);
+                var previous = target.getLastDamageSource();
                 helper.assertTrue(ShotgunModifier.hurt(arrow, target, shooter.damageSources().arrow(arrow, shooter), 2),
-                        "prior detonation blocked arrow " + index);
+                        "prior detonation blocked arrow " + index + ", previous=" + previous
+                                + ", health=" + target.getHealth() + ", i-frames=" + target.invulnerableTime);
                 helper.assertTrue(!target.hurt(shooter.damageSources().playerAttack(shooter), 0.25f),
                         "unrelated hit bypassed i-frames");
             });

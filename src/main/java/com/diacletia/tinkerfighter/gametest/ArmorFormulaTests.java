@@ -161,7 +161,7 @@ public final class ArmorFormulaTests
                                 float toughness = (float) pig.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
                                 double points = Math.max(armor * 0.2, armor - (raw / hits) / (2 + toughness / 4.0));
                                 double after = linear ? raw * 5 / (5 + points) : raw * (1 - Math.min(points, 20) / 25);
-                                double expected = after * (1 - Math.max(0, protection.effective() - 2 * breakLevel) / 25.0);
+                                double expected = after * (1 - Math.max(0, protection.effective() - breakLevel) / 25.0);
                                 check(helper, loss(pig, source, raw, split), expected,
                                         "linear=" + linear + " break=" + breakLevel + " hits=" + hits + " raw=" + raw);
                             }

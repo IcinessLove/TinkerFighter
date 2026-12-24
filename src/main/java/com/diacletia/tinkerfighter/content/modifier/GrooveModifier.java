@@ -20,22 +20,22 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 研槽（金刚砂·近战）：近战命中时给目标叠 1 层磨痕，持续时间刷新为 4 秒。叠到 2 层时清空磨痕，
- * 让目标破抗 3 秒：期间受到直接近战物理伤害时，每级研槽降低 2 点有效保护，最低为 0；触发破抗的这一击已经生效。
+ * 研槽（金刚砂·近战）：首击在目标上记录本人的研槽等级。4 秒内再命中一次直接近战即可触发，
+ * 换武器也沿用首击等级。破抗持续 3 秒，每级降低 1 点有效保护，最低为 0，触发这一击已经生效。
  * <p>
- * 磨痕记在目标的持久数据里（层数 + 到期时间），不是状态效果，所以不算进共振的状态效果等级；
- * 破抗是状态效果，等级与研槽相同。刻痕（金刚砂箭头）只叠磨痕，破抗由研槽的近战命中触发。
+ * 磨痕按攻击者分别保存在目标的持久数据里，不计入共振。刻痕只叠层和刷新时间，
+ * 只有箭头磨痕时仍需用研槽近战触发，按该次近战的研槽等级结算。
  * 命中在 LivingHurtEvent 里判定（打中才算，并且在匠魂折算保护之前），减保护见 TFProtection。
  */
 public class GrooveModifier extends TFModifier
 {
     public static final int MARKS_TO_BREAK = 2;
-    /** 每点有效保护减伤 1/25，每级研槽降低 8 个百分点。 */
-    private static final int PROTECTION_PER_LEVEL = 2;
+    /** 每点有效保护减伤 1/25，每级研槽降低 4 个百分点。 */
+    private static final int PROTECTION_PER_LEVEL = 1;
     public static final int MARK_TICKS = 4 * 20;
     public static final int BREAK_TICKS = 3 * 20;
-    private static final String MARKS = "tinkerfighter.scratch_marks";
-    private static final String MARKS_UNTIL = "tinkerfighter.scratch_until";
+    private static final String MARKS = "tinkerfighter.groove_marks";
+    private static final String UNOWNED = "unowned";
 
     @Override
     public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey key, TooltipFlag flag)
@@ -44,27 +44,41 @@ public class GrooveModifier extends TFModifier
         tooltip.add(applyStyle(Component.translatable("modifier.tinkerfighter.groove.stat", points, points * 4)));
     }
 
-    /** 目标当前的磨痕层数（过期即为 0） */
-    public static int marks(LivingEntity target)
+    /** 读写时一并清理过期的记录，避免多人交战时长期保留已经离场的攻击者。 */
+    private static CompoundTag activeMarks(LivingEntity target)
     {
         CompoundTag data = target.getPersistentData();
-        return data.getLong(MARKS_UNTIL) >= target.level().getGameTime() ? data.getInt(MARKS) : 0;
-    }
-
-    /** 叠 count 层磨痕并把持续时间刷新为 4 秒，返回叠完后的层数 */
-    public static int addMarks(LivingEntity target, int count)
-    {
-        int marks = marks(target) + count;
-        CompoundTag data = target.getPersistentData();
-        data.putInt(MARKS, marks);
-        data.putLong(MARKS_UNTIL, target.level().getGameTime() + MARK_TICKS);
+        CompoundTag marks = data.getCompound(MARKS);
+        long now = target.level().getGameTime();
+        if (marks.getAllKeys().removeIf(key -> marks.getCompound(key).getLong("until") < now) && marks.isEmpty())
+        {
+            data.remove(MARKS);
+        }
         return marks;
     }
 
-    public static void clearMarks(LivingEntity target)
+    /** 仅用于检查目标身上的总层数，触发时只取攻击者自己的记录。 */
+    public static int marks(LivingEntity target)
     {
-        target.getPersistentData().remove(MARKS);
-        target.getPersistentData().remove(MARKS_UNTIL);
+        CompoundTag marks = activeMarks(target);
+        return marks.getAllKeys().stream().mapToInt(key -> marks.getCompound(key).getInt("count")).sum();
+    }
+
+    private static void store(LivingEntity target, CompoundTag marks, String owner, CompoundTag mark)
+    {
+        mark.putLong("until", target.level().getGameTime() + MARK_TICKS);
+        marks.put(owner, mark);
+        target.getPersistentData().put(MARKS, marks);
+    }
+
+    /** 箭头只叠层，不覆盖已有的首刀等级。发射器等无主箭留下的磨痕仍可由研槽近战引爆。 */
+    public static void addMarks(@Nullable LivingEntity attacker, LivingEntity target, int count)
+    {
+        CompoundTag marks = activeMarks(target);
+        String owner = attacker == null ? UNOWNED : attacker.getStringUUID();
+        CompoundTag mark = marks.getCompound(owner);
+        mark.putInt("count", mark.getInt("count") + count);
+        store(target, marks, owner, mark);
     }
 
     /** 匠魂在伤害结算期间把本击的攻击槽位写入战利品上下文，普通近战默认主手。 */
@@ -79,21 +93,38 @@ public class GrooveModifier extends TFModifier
     }
 
     /**
-     * 直接近战命中：叠 1 层，满 2 层时清空并让目标破抗（等级 = 研槽等级）。
+     * 有首刀记录时只读取首刀等级。没有首刀记录时，必须由研槽武器起手或接续箭头。
      * @return 这一击是否触发了破抗
      */
     public static boolean onMeleeHit(LivingEntity attacker, LivingEntity target)
     {
-        int level = weaponLevel(attacker);
-        if (level <= 0 || target.level().isClientSide)
+        if (target.level().isClientSide)
         {
             return false;
         }
-        if (addMarks(target, 1) < MARKS_TO_BREAK)
+        int weapon = weaponLevel(attacker);
+        if (weapon <= 0 && !target.getPersistentData().contains(MARKS))
         {
             return false;
         }
-        clearMarks(target);
+        CompoundTag marks = activeMarks(target);
+        String owner = attacker.getStringUUID();
+        CompoundTag mark = marks.getCompound(owner);
+        int level = mark.contains("level") ? mark.getInt("level") : weapon;
+        if (level <= 0)
+        {
+            return false;
+        }
+        if (mark.getInt("count") + 1 < MARKS_TO_BREAK && !marks.contains(UNOWNED))
+        {
+            mark.putInt("count", 1);
+            mark.putInt("level", level);
+            store(target, marks, owner, mark);
+            return false;
+        }
+        if (mark.isEmpty()) marks.remove(UNOWNED);
+        marks.remove(owner);
+        if (marks.isEmpty()) target.getPersistentData().remove(MARKS);
         target.addEffect(new MobEffectInstance(TFEffects.ARMOR_BREAK.get(), BREAK_TICKS, level - 1, false, true, true), attacker);
         return true;
     }

@@ -17,7 +17,7 @@ public final class TFEffects
     public static final RegistryObject<TFMobEffect> LIONHEART = MOB_EFFECTS.register("lionheart", () ->
             (TFMobEffect) new TFMobEffect(MobEffectCategory.BENEFICIAL, 0xE8B23A, true)
                     .addAttributeModifier(Attributes.ARMOR, "c1e0b7a2-5f3d-4b8e-9a61-2d7f4e8c3b19", 1.0, Operation.ADDITION));
-    /** 破抗：研槽叠满 2 层磨痕后 3 秒，受到直接近战物理伤害时每级降低 2 点有效保护（在 TFProtection 里结算） */
+    /** 破抗：触发后持续 3 秒，直接近战物理伤害每级降低 1 点有效保护。 */
     public static final RegistryObject<TFMobEffect> ARMOR_BREAK = MOB_EFFECTS.register("armor_break", () ->
             new TFMobEffect(MobEffectCategory.HARMFUL, 0x5EC28A, true));
     /** 流血：高碳钢护甲转化的延迟伤害 */

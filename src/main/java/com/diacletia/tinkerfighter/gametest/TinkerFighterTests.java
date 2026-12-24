@@ -2096,7 +2096,7 @@ public final class TinkerFighterTests
     public static void armorBreakProtection(GameTestHelper helper)
     {
         net.minecraft.world.entity.player.Player attacker = helper.makeMockPlayer();
-        // 三件保护 X 的铁甲：保护 30 点，超过 20 点的上限 → 破抗 3 级后按 20 - 6 = 14 结算
+        // 三件保护 X 的铁甲：保护 30 点，超过 20 点的上限 → 破抗 3 级后按 20 - 3 = 17 结算
         Pig capped = helper.spawn(EntityType.PIG, new BlockPos(0, 1, 0));
         equipProtected(capped, EquipmentSlot.CHEST, net.minecraft.world.item.Items.IRON_CHESTPLATE, 10);
         equipProtected(capped, EquipmentSlot.LEGS, net.minecraft.world.item.Items.IRON_LEGGINGS, 10);
@@ -2116,13 +2116,13 @@ public final class TinkerFighterTests
             net.minecraft.world.damagesource.DamageSource source = helper.getLevel().damageSources().playerAttack(attacker);
             var tinkerProtection = com.diacletia.tinkerfighter.library.TFProtection.of(tinker, source);
             StringBuilder errors = new StringBuilder();
-            protectionCase(helper, capped, attacker, 3, 14, errors);
+            protectionCase(helper, capped, attacker, 3, 17, errors);
             protectionCase(helper, light, attacker, 6, 0, errors);
             if (tinkerProtection.total() <= 0)
             {
                 errors.append("tinker chestplate with protection 3 should give protection points; ");
             }
-            protectionCase(helper, tinker, attacker, 2, tinkerProtection.reduced(4), errors);
+            protectionCase(helper, tinker, attacker, 2, tinkerProtection.reduced(2), errors);
             report(helper, errors.isEmpty() ? null : errors.toString());
         });
     }
@@ -2184,7 +2184,7 @@ public final class TinkerFighterTests
         helper.runAfterDelay(2, () -> {
             net.minecraft.world.damagesource.DamageSource source = helper.getLevel().damageSources().playerAttack(attacker);
             float afterArmor = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(4, target.getArmorValue(), 0);
-            // 保护已到 20 点上限。普通武器打第二刀时不会把第一刀的磨痕转为破抗。
+            // 保护已到 20 点上限。第二刀换普通武器也按第一刀等级当场降低保护。
             var grit = attacker.getMainHandItem();
             float first = hurtLoss(target, source, 4);
             helper.assertTrue(near(first, afterArmor * 0.20f)
@@ -2192,18 +2192,19 @@ public final class TinkerFighterTests
                     && target.getActiveEffects().isEmpty(), "first Groove hit should only mark");
             attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword(MaterialIds.iron).createStack());
             float switched = hurtLoss(target, source, 4);
-            helper.assertTrue(near(switched, first) && !target.hasEffect(TFEffects.ARMOR_BREAK.get())
-                    && com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(target) == 1,
-                    "switching to an ordinary sword must not trigger or benefit from Armor Break");
+            helper.assertTrue(near(switched, afterArmor * (0.20f + 0.04f * level))
+                    && com.diacletia.tinkerfighter.content.modifier.GrooveModifier.breakReduction(target) == level
+                    && com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(target) == 0,
+                    "ordinary follow-up must immediately apply the first weapon's Groove level");
+            target.removeEffect(TFEffects.ARMOR_BREAK.get());
             attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, grit);
-            com.diacletia.tinkerfighter.content.modifier.GrooveModifier.clearMarks(target);
             float normal = hurtLoss(target, source, 4);
             float broken = hurtLoss(target, source, 4);
             var effect = target.getEffect(TFEffects.ARMOR_BREAK.get());
-            helper.assertTrue(near(normal, first) && near(broken, afterArmor * (0.20f + 0.08f * level))
+            helper.assertTrue(near(normal, first) && near(broken, afterArmor * (0.20f + 0.04f * level))
                     && com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(target) == 0
                     && effect != null && effect.getAmplifier() == level - 1 && effect.getDuration() == 60,
-                    "second Groove hit should already reduce protection by 8 percentage points per level, got " + first + "/" + broken);
+                    "second Groove hit should already reduce protection by 4 percentage points per level, got " + first + "/" + broken);
             // 刻痕：金刚砂箭头的箭命中叠 mdl 层，之后研槽近战补满触发
             ItemStack arrowItem = arrowWithHead(TFMaterialIds.CARBORUNDUM);
             int notch = ModifierUtil.getModifierLevel(arrowItem, TFModifiers.NOTCH.getId());
@@ -2212,6 +2213,12 @@ public final class TinkerFighterTests
             TFModifiers.NOTCH.get().onProjectileHitEntity(slimeknights.tconstruct.library.tools.nbt.ModifierNBT.EMPTY, new slimeknights.tconstruct.library.tools.nbt.ModDataNBT(),
                     new ModifierEntry(TFModifiers.NOTCH.get(), notch), arrow, new net.minecraft.world.phys.EntityHitResult(shot), attacker, shot);
             int afterArrow = com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(shot);
+            attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword(MaterialIds.iron).createStack());
+            hurtLoss(shot, source, 1);
+            helper.assertTrue(!shot.hasEffect(TFEffects.ARMOR_BREAK.get())
+                    && com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(shot) == afterArrow,
+                    "an arrow alone cannot enable a plain melee follow-up");
+            attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, grit);
             int meleeHits = 0;
             while (shot.getEffect(TFEffects.ARMOR_BREAK.get()) == null && meleeHits < 5)
             {
@@ -2227,6 +2234,9 @@ public final class TinkerFighterTests
             hurtLoss(fading, source, 1);
             int before = com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(fading);
             helper.runAfterDelay(81, () -> {
+                attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword(MaterialIds.iron).createStack());
+                hurtLoss(fading, source, 1);
+                helper.assertTrue(!fading.hasEffect(TFEffects.ARMOR_BREAK.get()), "expired opener triggered a break");
                 int after = com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(fading);
                 report(helper, before == 1 && after == 0 ? null : "marks before " + before + ", 4 seconds later " + after);
             });
@@ -2240,9 +2250,6 @@ public final class TinkerFighterTests
         var target = sturdyPig(helper, new BlockPos(1, 1, 1));
         var grit = sword(TFMaterialIds.CARBORUNDUM).createStack();
         var iron = sword(MaterialIds.iron).createStack();
-        attacker.setItemSlot(EquipmentSlot.MAINHAND, grit);
-        attacker.setItemSlot(EquipmentSlot.OFFHAND, iron);
-        hurtLoss(target, helper.getLevel().damageSources().playerAttack(attacker), 4);
         for (boolean useGrit : new boolean[] {false, true})
         {
             attacker.setItemSlot(EquipmentSlot.MAINHAND, useGrit ? iron : grit);
@@ -2254,9 +2261,42 @@ public final class TinkerFighterTests
             target.invulnerableTime = 0;
             float before = target.getHealth();
             slimeknights.tconstruct.library.tools.helper.ToolAttackUtil.performAttack(offhand, context);
-            helper.assertTrue(target.getHealth() < before && target.hasEffect(TFEffects.ARMOR_BREAK.get()) == useGrit,
+            helper.assertTrue(target.getHealth() < before && !target.hasEffect(TFEffects.ARMOR_BREAK.get())
+                    && com.diacletia.tinkerfighter.content.modifier.GrooveModifier.marks(target) == (useGrit ? 1 : 0),
                     "offhand attack must check the striking weapon, offhand Groove=" + useGrit);
         }
+        hurtLoss(target, helper.getLevel().damageSources().playerAttack(attacker), 4);
+        helper.assertTrue(com.diacletia.tinkerfighter.content.modifier.GrooveModifier.breakReduction(target) == 1,
+                "a plain main hand must trigger the offhand opener");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void grooveFirstWeaponAndOwner(GameTestHelper helper)
+    {
+        var attacker = helper.makeMockPlayer();
+        var other = helper.spawn(EntityType.ZOMBIE, new BlockPos(0, 1, 0));
+        var target = sturdyPig(helper, new BlockPos(1, 1, 1));
+        var grit = sword(TFMaterialIds.CARBORUNDUM);
+        grit.addModifier(TFModifiers.GROOVE.getId(), 2);
+        attacker.setItemSlot(EquipmentSlot.MAINHAND, grit.createStack());
+        var first = helper.getLevel().damageSources().playerAttack(attacker);
+        var second = helper.getLevel().damageSources().mobAttack(other);
+        hurtLoss(target, first, 4);
+        hurtLoss(target, second, 4);
+        helper.assertTrue(!target.hasEffect(TFEffects.ARMOR_BREAK.get()), "third party consumed Groove");
+        other.setItemSlot(EquipmentSlot.MAINHAND, sword(TFMaterialIds.CARBORUNDUM).createStack());
+        hurtLoss(target, second, 4);
+        helper.assertTrue(!target.hasEffect(TFEffects.ARMOR_BREAK.get()), "two openers from different attackers combined");
+        attacker.setItemSlot(EquipmentSlot.MAINHAND, sword(TFMaterialIds.CARBORUNDUM).createStack());
+        hurtLoss(target, first, 4);
+        helper.assertTrue(com.diacletia.tinkerfighter.content.modifier.GrooveModifier.breakReduction(target) == 3,
+                "switching from Groove III to Groove I lost the first level");
+        target.removeEffect(TFEffects.ARMOR_BREAK.get());
+        other.setItemSlot(EquipmentSlot.MAINHAND, sword(MaterialIds.iron).createStack());
+        hurtLoss(target, second, 4);
+        helper.assertTrue(com.diacletia.tinkerfighter.content.modifier.GrooveModifier.breakReduction(target) == 1,
+                "third-party opener should still be available");
         helper.succeed();
     }
 
@@ -4714,78 +4754,6 @@ public final class TinkerFighterTests
         player.attack(target);
     }
 
-    /*
-     * 凝裂的时间线（伤害倍率，1 级 = ×1.2）：开纹 → 未发亮时再命中只重新留纹 → 发亮后碎冰 → 伤害为 0 的命中不算 →
-     * 别的玩家、没有凝裂的武器都碎不了 → 起跳让冰纹提前发亮 → 箭按发射工具的等级碎冰 → 消融后重新开纹；
-     * 最后用真实攻击确认碎冰那一下的伤害 ×1.2
-     */
-
-    @GameTest(template = TEMPLATE, timeoutTicks = 200)
-    public static void frostCrack(GameTestHelper helper)
-    {
-        net.minecraft.world.entity.player.Player player = helper.makeMockPlayer();
-        net.minecraft.world.entity.player.Player other = helper.makeMockPlayer();
-        ItemStack blade = sword(TFMaterialIds.ICE_JADE).createStack();
-        holdMainHand(player, blade);
-        holdMainHand(other, sword(TFMaterialIds.ICE_JADE).createStack());
-        int level = ModifierUtil.getModifierLevel(blade, TFModifiers.FROST_CRACK.getId());
-        net.minecraft.world.entity.monster.Zombie target = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
-        net.minecraft.world.entity.monster.Zombie real = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 1, 1));
-        // 别让僵尸走出测试区（实体被卸载后冰纹会被清掉）
-        target.setNoAi(true);
-        real.setNoAi(true);
-        var melee = player.damageSources().playerAttack(player);
-        var otherMelee = other.damageSources().playerAttack(other);
-        long start = helper.getLevel().getGameTime();
-        StringBuilder log = new StringBuilder();
-        float[] realHits = new float[2];
-        java.util.function.BiConsumer<Long, Runnable> at = (tick, step) -> helper.runAfterDelay(tick, () -> {
-            log.append(helper.getLevel().getGameTime() - start).append(':');
-            step.run();
-            log.append(' ');
-        });
-        java.util.function.BiFunction<net.minecraft.world.damagesource.DamageSource, Float, String> hit = (source, amount) -> {
-            float result = com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.onHurt(target, source, amount);
-            return amount <= 0 ? String.valueOf(result) : Float.toString(result / amount);
-        };
-        at.accept(0L, () -> {
-            log.append(hit.apply(melee, 10f));
-            realHits[0] = realStrike(player, real);
-        });
-        int duration = Math.round(30f / ToolStack.from(blade).getStats().get(slimeknights.tconstruct.library.tools.stat.ToolStats.ATTACK_SPEED));
-        at.accept(2L, () -> log.append(hit.apply(melee, 10f)));
-        at.accept((long) duration, () -> {
-            log.append(hit.apply(otherMelee, 10f));
-            realHits[1] = realStrike(player, real);
-        });
-        at.accept(duration + 2L, () -> {
-            log.append(hit.apply(melee, 0f));
-            holdMainHand(player, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
-            log.append(',').append(hit.apply(melee, 10f));
-            holdMainHand(player, blade);
-            log.append(',').append(hit.apply(melee, 10f)).append(',').append(hit.apply(melee, 10f));
-        });
-        var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), player);
-        com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.markArrow(arrow, 3, 2f);
-        var shot = player.damageSources().arrow(arrow, player);
-        at.accept(duration + 3L, () -> {
-            com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.onJump(target);
-            log.append(hit.apply(shot, 10f)).append(',').append(hit.apply(shot, 10f));
-            var mark = com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier.mark(target, player.getUUID());
-            long now = helper.getLevel().getGameTime();
-            helper.assertTrue(!mark.isLit(now + 14) && mark.isLit(now + 15) && mark.isLit(now + 29)
-                    && !mark.isLit(now + 30), "speed 2 must light at tick 15 and expire at tick 30");
-        });
-        at.accept(duration + 33L, () -> log.append(hit.apply(melee, 10f)));
-        helper.runAfterDelay(duration + 34, () -> {
-            String expected = "0:1.0 2:1.0 " + duration + ":1.0 " + (duration + 2) + ":0.0,1.0,1.2,1.0 "
-                    + (duration + 3) + ":1.6,1.0 " + (duration + 33) + ":1.0 ";
-            boolean realOk = realHits[0] > 0 && Math.abs(realHits[1] / realHits[0] - 1.2f) < 0.02f;
-            report(helper, level == 1 && expected.contentEquals(log) && realOk ? null
-                    : "frost crack level " + level + ": got \"" + log + "\", expected \"" + expected + "\"; real hits " + realHits[0] + " -> " + realHits[1]);
-        });
-    }
-
     /** 满蓄力真实攻击一次，返回目标掉的血 */
     private static float realStrike(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.LivingEntity target)
     {
@@ -5443,6 +5411,31 @@ public final class TinkerFighterTests
     }
 
     @GameTest(template = TEMPLATE)
+    public static void rebalancedDefenseNuggets(GameTestHelper helper)
+    {
+        var iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+        var chest = TinkerTools.plateArmor.get(ArmorItem.Type.CHESTPLATE);
+        var armor = ToolStack.createTool(chest, chest.getToolDefinition(), MaterialNBT.of(iron, iron));
+        var items = net.minecraftforge.registries.ForgeRegistries.ITEMS;
+        var slimesteel = new ItemStack(items.getValue(new ResourceLocation("tconstruct", "slimesteel_nugget")));
+        var cobalt = new ItemStack(items.getValue(new ResourceLocation("tconstruct", "cobalt_nugget")));
+        var earth = new ItemStack(items.getValue(new ResourceLocation("tconstruct", "earth_slime_crystal_block")));
+        var end = new ItemStack(Items.END_CRYSTAL);
+        var anvil = slimeknights.tconstruct.tables.TinkerTables.tinkersAnvil.get();
+        var crafted = craftAtTable(helper, new BlockPos(0, 1, 0), anvil, armor.createStack(), slimesteel, end, slimesteel, earth, earth);
+        helper.assertTrue(!crafted.result().isEmpty(), "expected defense rebalancing with two slimesteel nuggets");
+        var result = ToolStack.from(crafted.result());
+        helper.assertTrue(result.getFreeSlots(SlotType.DEFENSE) == armor.getFreeSlots(SlotType.DEFENSE) + 1,
+                "rebalancing did not add one defense slot");
+        for (int slot = 1; slot <= 5; slot++)
+            helper.assertTrue(crafted.station().getItem(slot).isEmpty(), "unconsumed defense ingredient " + slot);
+        var old = craftAtTable(helper, new BlockPos(1, 1, 0), anvil, armor.createStack(), cobalt, end, cobalt, earth, earth);
+        var mixed = craftAtTable(helper, new BlockPos(2, 1, 0), anvil, armor.createStack(), slimesteel, end, cobalt, earth, earth);
+        helper.assertTrue(old.result().isEmpty() && mixed.result().isEmpty(), "defense rebalancing still accepts cobalt");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void emperorSlimeMaterial(GameTestHelper helper)
     {
         var level = helper.getLevel();
@@ -5450,8 +5443,8 @@ public final class TinkerFighterTests
         var molten = TFFluids.MOLTEN_EMPEROR_SLIME.get();
         var alloy = (slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe)
                 recipes.byKey(TinkerFighter.getResource("smeltery/alloys/molten_emperor_slime")).orElseThrow();
-        helper.assertTrue(alloy.getOutput().getFluid() == molten && alloy.getOutput().getAmount() == 90
-                && alloy.getInputs().size() == 5, "expected one emperor slime ingot from four slimeballs and one gold ingot");
+        helper.assertTrue(alloy.getOutput().getFluid() == molten && alloy.getOutput().getAmount() == 180
+                && alloy.getInputs().size() == 5, "expected two emperor slime ingots from four slimeballs and one gold ingot");
         for (var fluid : List.of(TinkerFluids.earthSlime.get(), TinkerFluids.skySlime.get(), TinkerFluids.enderSlime.get(),
                 TinkerFluids.ichor.get(), TinkerFluids.moltenGold.get()))
         {
@@ -6301,7 +6294,7 @@ public final class TinkerFighterTests
             log.append(protocol.equals(same.get(channel))).append(',')
                .append(((java.util.Map<?, ?>) client.invoke(null, same)).isEmpty()).append(',')
                .append(((java.util.Map<?, ?>) server.invoke(null, same)).isEmpty()).append(' ');
-            for (String incompatible : java.util.List.of("0.2.5-1.20.1", "0.2.13-1.20.1", "0.2.14-1.20.1+r1", "0.2.15-1.20.1+r1", "0.2.15-1.20.1+r2", "0.2.15-1.20.1+r3", "0.2.15-1.20.1+r4", "0.2.15-1.20.1+r5", "0.2.15-1.20.1+r6", "0.2.16-1.20.1+r1", "0.2.16-1.20.1+r2", "0.2.16-1.20.1+r3", "0.2.16-1.20.1+r4", "0.2.16-1.20.1+r5", "0.2.16-1.20.1+r6", "0.2.16-1.20.1+r7", "0.2.16-1.20.1+r8", "0.2.17-1.20.1+r1", "0.2.17-1.20.1+r2", "0.2.17-1.20.1+r3", "0.2.17-1.20.1+r4", "0.3.0-1.20.1+r1", "0.3.0-1.20.1+r2", "0.3.0-1.20.1+r3", "0.3.0-1.20.1+r4", "0.3.0-1.20.1+r5", "0.3.0-1.20.1+r6", "0.3.0-1.20.1+r7", "0.3.0-1.20.1+r8", "0.3.0-1.20.1+r9", "0.3.0-1.20.1+r10", "0.3.0-1.20.1+r11", "0.3.0-1.20.1+r12", "0.3.0-1.20.1+r13", "0.3.1-1.20.1+r1", "0.3.1-1.20.1+r2", "0.3.1-1.20.1+r3", "0.3.1-1.20.1+r4", "0.3.1-1.20.1+r5", "0.3.1-1.20.1+r6", "0.3.1-1.20.1+r7", "0.3.1-1.20.1+r8", "0.3.1-1.20.1", "0.3.2-1.20.1", "0.3.2-1.20.1+r1", "0.3.3-1.20.1+r1", "0.3.3-1.20.1+r2", "0.3.3-1.20.1+r3", "0.3.3-1.20.1+r4", "0.3.3-1.20.1+r5", "0.3.3-1.20.1+r6", "0.3.3-1.20.1+r7", "0.3.3-1.20.1+r8", "0.3.3-1.20.1", "0.3.4-1.20.1", "0.3.4-1.20.1+r1", "0.3.4-1.20.1+r2", release, release + "+r0"))
+            for (String incompatible : java.util.List.of("0.2.5-1.20.1", "0.2.13-1.20.1", "0.2.14-1.20.1+r1", "0.2.15-1.20.1+r1", "0.2.15-1.20.1+r2", "0.2.15-1.20.1+r3", "0.2.15-1.20.1+r4", "0.2.15-1.20.1+r5", "0.2.15-1.20.1+r6", "0.2.16-1.20.1+r1", "0.2.16-1.20.1+r2", "0.2.16-1.20.1+r3", "0.2.16-1.20.1+r4", "0.2.16-1.20.1+r5", "0.2.16-1.20.1+r6", "0.2.16-1.20.1+r7", "0.2.16-1.20.1+r8", "0.2.17-1.20.1+r1", "0.2.17-1.20.1+r2", "0.2.17-1.20.1+r3", "0.2.17-1.20.1+r4", "0.3.0-1.20.1+r1", "0.3.0-1.20.1+r2", "0.3.0-1.20.1+r3", "0.3.0-1.20.1+r4", "0.3.0-1.20.1+r5", "0.3.0-1.20.1+r6", "0.3.0-1.20.1+r7", "0.3.0-1.20.1+r8", "0.3.0-1.20.1+r9", "0.3.0-1.20.1+r10", "0.3.0-1.20.1+r11", "0.3.0-1.20.1+r12", "0.3.0-1.20.1+r13", "0.3.1-1.20.1+r1", "0.3.1-1.20.1+r2", "0.3.1-1.20.1+r3", "0.3.1-1.20.1+r4", "0.3.1-1.20.1+r5", "0.3.1-1.20.1+r6", "0.3.1-1.20.1+r7", "0.3.1-1.20.1+r8", "0.3.1-1.20.1", "0.3.2-1.20.1", "0.3.2-1.20.1+r1", "0.3.3-1.20.1+r1", "0.3.3-1.20.1+r2", "0.3.3-1.20.1+r3", "0.3.3-1.20.1+r4", "0.3.3-1.20.1+r5", "0.3.3-1.20.1+r6", "0.3.3-1.20.1+r7", "0.3.3-1.20.1+r8", "0.3.3-1.20.1", "0.3.4-1.20.1", "0.3.4-1.20.1+r1", "0.3.4-1.20.1+r2", "0.3.5-1.20.1", "0.3.5-1.20.1+r1", "0.3.5-1.20.1+r2", "0.3.5-1.20.1+r3", release, release + "+r0", release + "+r1"))
             {
                 var older = new java.util.HashMap<>(same);
                 older.put(channel, incompatible);

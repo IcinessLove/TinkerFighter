@@ -40,7 +40,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
-/** 皇帝史莱姆【黏液军队】。每个可用黏液部件按装配顺序入队，实际命中时才扣发射工具的黏液覆层。 */
+/** 统帅史莱姆【黏液军队】。每个可用黏液部件按装配顺序入队，实际命中时才扣发射工具的黏液覆层。 */
 public final class SlimeArmyModifier extends TFModifier implements MeleeHitModifierHook, MonsterMeleeHitModifierHook.RedirectAfter,
         ProjectileLaunchModifierHook, ProjectileHitModifierHook
 {

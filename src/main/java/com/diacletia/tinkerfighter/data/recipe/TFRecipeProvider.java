@@ -224,8 +224,8 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
                 .addInput(TFFluids.MOLTEN_HIGH_CARBON_STEEL.ingredient(FluidValues.INGOT))
                 .addInput(TFFluids.MOLTEN_HIGH_SPEED_STEEL.ingredient(FluidValues.INGOT))
                 .save(consumer, location("smeltery/alloys/molten_tungsten_steel"));
-        // 皇帝史莱姆：大地、碧空、末影、灵浆各一球和一锭金合成一锭。
-        AlloyRecipeBuilder.alloy(TFFluids.MOLTEN_EMPEROR_SLIME, FluidValues.INGOT)
+        // 统帅史莱姆：大地、碧空、末影、灵浆各一球和一锭金合成两锭。
+        AlloyRecipeBuilder.alloy(TFFluids.MOLTEN_EMPEROR_SLIME, 2 * FluidValues.INGOT)
                 .addInput(TinkerFluids.earthSlime.ingredient(FluidValues.SLIMEBALL))
                 .addInput(TinkerFluids.skySlime.ingredient(FluidValues.SLIMEBALL))
                 .addInput(TinkerFluids.enderSlime.ingredient(FluidValues.SLIMEBALL))

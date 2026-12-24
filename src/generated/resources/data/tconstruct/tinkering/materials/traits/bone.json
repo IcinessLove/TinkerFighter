@@ -9,6 +9,12 @@
         "level": 1,
         "name": "tconstruct:cheap"
       }
+    ],
+    "tconstruct:melee_harvest": [
+      {
+        "level": 1,
+        "name": "tconstruct:piercing"
+      }
     ]
   }
 }

@@ -5,11 +5,12 @@ import com.diacletia.tinkerfighter.content.modifier.ConcealedEdgeModifier;
 import com.diacletia.tinkerfighter.content.modifier.FrostCrackModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -100,10 +101,20 @@ public final class TFJadeEvents
         }
     }
 
-    @SubscribeEvent
-    public static void onJump(LivingEvent.LivingJumpEvent event)
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void beforeAttack(AttackEntityEvent event)
     {
-        FrostCrackModifier.onJump(event.getEntity());
+        FrostCrackModifier.beforeAttack(event.getEntity(), event.getTarget());
+    }
+
+    @SubscribeEvent
+    public static void onArrowJoin(EntityJoinLevelEvent event)
+    {
+        if (!event.getLevel().isClientSide && !event.loadedFromDisk()
+                && event.getEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof Player player)
+        {
+            FrostCrackModifier.onArrowJoin(arrow, player);
+        }
     }
 
     @SubscribeEvent

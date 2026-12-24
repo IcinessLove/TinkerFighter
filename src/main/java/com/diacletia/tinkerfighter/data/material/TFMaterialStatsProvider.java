@@ -66,7 +66,7 @@ public class TFMaterialStatsProvider extends AbstractMaterialStatsDataProvider
                 new GripMaterialStats(-0.10f, 0.10f, 3.0f),
                 StatlessMaterialStats.SHIELD_CORE);
 
-        // 皇帝史莱姆 V
+        // 统帅史莱姆 V
         addMaterialStats(EMPEROR_SLIME,
                 new HeadMaterialStats(1500, 8.5f, NETHERITE, 3.75f),
                 handle(1.10f, 1.15f, 1.10f, 1.10f),

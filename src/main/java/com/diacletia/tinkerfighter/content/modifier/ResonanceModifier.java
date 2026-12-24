@@ -42,9 +42,9 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 共振（声波钢）：命中时额外造成 0.25 × mdl × x 点魔法伤害，x 为目标身上所有状态效果的等级之和。
+ * 共振（声波钢）：命中时额外造成 0.25 × mdl × x 点魔法伤害，x 为目标身上非冷却状态的等级之和。
  * 近战乘以这一击的蓄力比例（攻击冷却条，满蓄为 1）；弓射出的弹射物乘以本次发射的蓄力时间比例（拉弓刻数 / 拉满所需刻数，满蓄为 1）。
- * 保护、吸收和固定格挡结算后，单次扣血最多为 1.5 × 攻击系数 × mdl。蓄力只影响原始伤害。
+ * 重复等前段格挡后，魔法伤害上限为 1.5 × 攻击系数 × mdl。随后照常结算保护、抗性和吸收。蓄力只影响原始伤害。
  * 伤害来源是攻击者本人（间接魔法，来源和直接实体都是攻击的玩家 / 射手），击杀算在他头上。
  * 护甲：每级共振使自身每级减益提供 1% 保护抗性，全身和其他保护相加后由匠魂统一按上限截断。
  */
@@ -67,7 +67,7 @@ public class ResonanceModifier extends TFModifier implements MeleeHitModifierHoo
         int total = 0;
         for (MobEffectInstance effect : target.getActiveEffects())
         {
-            if (!debuffsOnly || DispelModifier.isDebuff(effect))
+            if (debuffsOnly ? DispelModifier.isDebuff(effect) : !DispelModifier.isCooldown(effect.getEffect()))
             {
                 total += effect.getAmplifier() + 1;
             }

@@ -15,7 +15,7 @@ public final class TFNetwork
 {
     public static final ResourceLocation VERSION_CHANNEL = TinkerFighter.getResource("version");
     // 0.2.14 早期内测包只发送发行版本。相同发行版本再次出现不兼容改动时递增修订号。
-    private static final int REVISION = 1;
+    private static final int REVISION = 2;
 
     private static String protocol = "";
 

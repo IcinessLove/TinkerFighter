@@ -68,6 +68,8 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addDefaultTraits(SONIC_STEEL, TFModifiers.RESONANCE);
         addDefaultTraits(LILY_PAD, TFModifiers.HYDROPHOBIC);
         addTraits(MaterialIds.turtle, StatlessMaterialStats.MAILLE.getIdentifier(), TFModifiers.NATURAL_GROWTH);
+        // 仅工具头、手柄和绑定结改穿刺，弓臂、弓把和肋架继续沿用默认穿甲。
+        addTraits(MaterialIds.bone, MELEE_HARVEST, TinkerModifiers.piercing);
         addTraits(MaterialIds.bone, StatlessMaterialStats.ARROW_SHAFT.getIdentifier(), ModifierIds.spike, ModifierIds.cheap);
         addTraits(MaterialIds.cactus, MELEE_HARVEST, TFModifiers.PRICKLY);
         // 只覆盖武器和盾芯，保留烈焰之骨箭杆、肋架的导热。

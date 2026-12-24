@@ -43,7 +43,7 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
         buildMaterial(XENO_BRONZE).meleeHarvest().ranged().armor().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
                 .fallbacks("metal")
                 .colorMapper(palette(0xFF2E2760, 0xFF3D3780, 0xFF4D4E9E, 0xFF6170B6, 0xFF8494CC, 0xFFBCD6E4));
-        // 皇帝史莱姆：深紫底色，只有最亮的反光处呈浅金色。
+        // 统帅史莱姆：深紫底色，只有最亮的反光处呈浅金色。
         buildMaterial(EMPEROR_SLIME).meleeHarvest().ranged().armor().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
                 .fallbacks("metal")
                 .colorMapper(palette(0xFF352056, 0xFF522E80, 0xFF7543AD, 0xFF9963CE, 0xFFC697ED, 0xFFFFE5A7));

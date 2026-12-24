@@ -71,7 +71,7 @@ public final class TFModifiers
             () -> new StatTooltipModifier("modifier.tinkerfighter.hex_ward.stat", level -> new Object[] {level * 4}, TFEffects.HEX_WARD_RECHARGE));
     /** 至坚（金刚砂·护甲）：每级在护甲前格挡 0.5 点有来源伤害，最多挡到 0 */
     public static final StaticModifier<AdamantModifier> ADAMANT = MODIFIERS.register("adamant", AdamantModifier::new);
-    /** 研槽（金刚砂·近战）：近战叠磨痕，满 3 层让目标破抗（直接近战物理伤害的有效保护 -mdl） */
+    /** 研槽（金刚砂·近战）：首击留痕，后续近战可换武器触发，按首击等级破抗。 */
     public static final StaticModifier<GrooveModifier> GROOVE = MODIFIERS.register("groove", GrooveModifier::new);
     /** 刻痕（金刚砂·箭头）：弹射物命中叠 mdl 层磨痕 */
     public static final StaticModifier<NotchModifier> NOTCH = MODIFIERS.register("notch", NotchModifier::new);
@@ -170,7 +170,7 @@ public final class TFModifiers
 
     /** 藏锋（匠魂硬玉·头部 / 手柄 / 弓臂 / 弓把）：满蓄力后持握 1.5 秒，下一击 +2 × mdl 条件伤害、+0.20 水平击退 */
     public static final StaticModifier<ConcealedEdgeModifier> CONCEALED_EDGE = MODIFIERS.register("concealed_edge", ConcealedEdgeModifier::new);
-    /** 凝裂（冰玉）：命中留冰纹，冰纹发亮期间再命中击碎，这一击物理伤害 +20% × mdl */
+    /** 凝裂（冰玉）：命中立即留纹，跨武器满蓄力碎冰，每级增加 10% 甲前物理伤害。 */
     public static final StaticModifier<FrostCrackModifier> FROST_CRACK = MODIFIERS.register("frost_crack", FrostCrackModifier::new);
     /** 催情（诱导木·头部）：满蓄力命中动物，剩余繁殖冷却 × 0.5^mdl */
     public static final StaticModifier<MatchmakerModifier> MATCHMAKER = MODIFIERS.register("matchmaker", MatchmakerModifier::new);

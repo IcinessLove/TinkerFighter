@@ -242,7 +242,7 @@ public final class SpeedVibrationTests
             // 复现 II：第一段给重复 III，第二段当场减 3 × 0.4。
             var effect = pig.getEffect(RecurrentProtectionModule.effect());
             helper.assertTrue(effect != null && effect.getAmplifier() == 2, "expected three recurrent stacks");
-            helper.assertTrue(GrooveModifier.marks(pig) == 0 && GrooveModifier.breakReduction(pig) == 2,
+            helper.assertTrue(GrooveModifier.marks(pig) == 0 && GrooveModifier.breakReduction(pig) == 1,
                     "the second vibration hit must consume both marks and apply Groove I");
             checkLoss(helper, pig, afterArmor(pig, 8) + afterArmor(pig, 6.8f));
             helper.succeed();

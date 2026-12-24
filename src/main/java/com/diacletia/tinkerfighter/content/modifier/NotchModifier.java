@@ -36,7 +36,7 @@ public class NotchModifier extends TFModifier implements ProjectileHitModifierHo
     {
         if (target != null && !target.level().isClientSide)
         {
-            GrooveModifier.addMarks(target, modifier.getLevel());
+            GrooveModifier.addMarks(attacker, target, modifier.getLevel());
         }
         return false;
     }

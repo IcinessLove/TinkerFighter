@@ -136,7 +136,7 @@ public final class TFCombatEvents
     public static void onLethalDamage(LivingDamageEvent event)
     {
         LivingEntity victim = event.getEntity();
-        // 共振还要经过其他模组的 LOWEST 格挡和最终上限，届时再判断凋零之心。
+        // 共振等其他模组的 LOWEST 格挡结束后，再由 ResonanceDamageMixin 判断凋零之心。
         if (event.getSource() instanceof ResonanceModifier.ResonanceDamage hit && hit.appliesTo(victim)) return;
         if (preventLethalDamage(victim, event.getSource(), event.getAmount())) event.setCanceled(true);
     }
