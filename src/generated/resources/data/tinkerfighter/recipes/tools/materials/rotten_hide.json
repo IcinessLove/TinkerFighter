@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "tinkerfighter:rotten_hide"
+  },
+  "material": "tinkerfighter:rotten_hide",
+  "needed": 1,
+  "value": 1
+}

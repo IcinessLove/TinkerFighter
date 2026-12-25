@@ -8,7 +8,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 /**
- * 只读 TMM 的服务端技能时钟和副手追击目标。它的 Player mixin 在锁定期间始终返回 0%。
+ * 只读 TMM 的服务端技能时钟、本次攻击和副手追击目标。它的 Player mixin 在锁定期间始终返回 0%。
  * 不改玩家冷却，不替 TMM 解除锁定。未安装或旧版没有该时钟时沿用原版判定。
  */
 final class TmmChargeCompat
@@ -26,6 +26,7 @@ final class TmmChargeCompat
     private final Method recovery, heldBy, actions;
     private final Field phase, start, saved, delayedCharge, waves, qiStrike;
     private Field offhandStrikeTarget;
+    private Field active, hitTarget, hitDamage;
 
     private static Field field(Class<?> type, String name) throws ReflectiveOperationException
     {
@@ -54,6 +55,17 @@ final class TmmChargeCompat
         catch (ReflectiveOperationException | RuntimeException ignored)
         {
             // 旧版没有副手追击时，仍可使用技能时钟。
+        }
+        try
+        {
+            Field current = field(state, "active");
+            hitTarget = field(current.getType(), "targetId");
+            hitDamage = field(current.getType(), "damage");
+            active = current;
+        }
+        catch (ReflectiveOperationException | RuntimeException ignored)
+        {
+            // 有些版本不提供 ActiveHit，保留武器自身倍率。
         }
     }
 
@@ -92,6 +104,27 @@ final class TmmChargeCompat
             }
         }
         return NORMAL;
+    }
+
+    /** TMM 在 LivingHurtEvent 中读取并清空 ActiveHit，需在本次主伤害前读取。 */
+    static float skillBonus(Player player, int targetId)
+    {
+        if (access == null || access.active == null) return 1;
+        try
+        {
+            Object state = access.actions.invoke(null, player);
+            Object hit = state == null ? null : access.active.get(state);
+            if (hit == null || access.hitTarget.getInt(hit) != targetId) return 1;
+            float scale = access.hitDamage.getFloat(hit);
+            // 仅继承招式增伤。暴击及双持副击的衰减由 TMM 处理物理段。
+            return scale > 1 && Float.isFinite(scale) ? scale : 1;
+        }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError e)
+        {
+            access.active = null;
+            TinkerFighter.LOGGER.warn("Could not read TMM active hit for Slime Army", e);
+            return 1;
+        }
     }
 
     /** TMM 的原版武器副手追击直接创建 playerAttack，只有结算期间会记录这个目标。 */

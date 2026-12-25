@@ -32,6 +32,9 @@ public class TFMaterialRenderInfoProvider extends AbstractMaterialRenderInfoProv
         buildRenderInfo(HIGH_SPEED_STEEL).color(0x8CA9BC).fallbacks("metal");
         buildRenderInfo(HIGH_SPEED_STEEL_PRECURSOR).color(0xD9822F).fallbacks("slime", "metal");
         buildRenderInfo(SILKY_CLOTH).color(0xF5C7BC).fallbacks("cloth");
+        buildRenderInfo(ROTTEN_HIDE).color(0xBE7953).fallbacks("leather", "cloth");
+        buildRenderInfo(PRISMARINE_COPPER).color(0x54CBBA).fallbacks("metal");
+        buildRenderInfo(GLOW_WOOD).color(0xFFDB65).fallbacks("wood", "stick");
         buildRenderInfo(TUNGSTEN_STEEL).color(0x8098BD).fallbacks("metal");
         buildRenderInfo(TUNGSTEN_STEEL_PRECURSOR).color(0xEF863D).fallbacks("metal");
         buildRenderInfo(JIZHU).color(0x8F3826).fallbacks("wood", "stick");

@@ -21,6 +21,9 @@ public final class TFMaterialIds
     public static final MaterialId HIGH_CARBON_STEEL = id("high_carbon_steel");
     /** 丝绢 III，杂物未安装时提供旅行者的衬里属性。 */
     public static final MaterialId SILKY_CLOTH = id("silky_cloth");
+    public static final MaterialId ROTTEN_HIDE = id("rotten_hide");
+    public static final MaterialId PRISMARINE_COPPER = id("prismarine_copper");
+    public static final MaterialId GLOW_WOOD = id("glow_wood");
     /** 钨钢 V：钢系合金，前体在普通熔炉中加热 60 秒后淬火 */
     public static final MaterialId TUNGSTEN_STEEL = id("tungsten_steel");
     public static final MaterialId TOXIC_BONE = id("toxic_bone");

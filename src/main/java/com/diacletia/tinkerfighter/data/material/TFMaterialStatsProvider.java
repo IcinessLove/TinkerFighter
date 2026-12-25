@@ -49,6 +49,13 @@ public class TFMaterialStatsProvider extends AbstractMaterialStatsDataProvider
                 StatlessMaterialStats.BINDING);
 
         addMaterialStats(SILKY_CLOTH, StatlessMaterialStats.CUIRASS);
+        addMaterialStats(ROTTEN_HIDE, StatlessMaterialStats.CUIRASS);
+        armor(PRISMARINE_COPPER, new int[] {220, 320, 300, 260}, new float[] {2, 5, 4, 2}, 1f, 0.05f);
+        addMaterialStats(GLOW_WOOD, handle(0.90f, 1.00f, 1.05f, 1.05f),
+                StatlessMaterialStats.BINDING, new GripMaterialStats(-0.10f, 0f, 0f));
+        addMaterialStats(MaterialIds.constantan,
+                new PlatingMaterialStats(PlatingMaterialStats.CHESTPLATE, 400, 6, 2f, 0.05f),
+                new PlatingMaterialStats(PlatingMaterialStats.BOOTS, 325, 2, 2f, 0.05f));
         // 钨钢 V
         addMaterialStats(TUNGSTEN_STEEL,
                 new HeadMaterialStats(1650, 9f, NETHERITE, 4f),

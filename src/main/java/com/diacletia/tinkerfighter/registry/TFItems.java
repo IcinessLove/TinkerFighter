@@ -70,6 +70,9 @@ public final class TFItems
     /** 冰玉：铸造盆里放一块普通冰，浇 100mB 熔融绿宝石（部件制作台材料，1 个 = 1 份） */
     public static final ItemObject<Item> ICE_JADE = ITEMS.register("ice_jade", PROPS);
     public static final ItemObject<Item> ANCIENT_HIDE = ITEMS.register("ancient_hide", PROPS);
+    public static final ItemObject<Item> ROTTEN_HIDE = ITEMS.register("rotten_hide", PROPS);
+    public static final ItemObject<Item> PRISMARINE_COPPER_INGOT = ITEMS.register("prismarine_copper_ingot", PROPS);
+    public static final ItemObject<Item> GLOW_WOOD = ITEMS.register("glow_wood", PROPS);
     public static final ItemObject<Item> TOXIC_BONE = ITEMS.register("toxic_bone", PROPS);
     /** 净琉璃锭：浇铸台上放一颗下界之星（消耗），浇 100mB 熔融石英（部件制作台材料，1 锭 = 1 份） */
     public static final ItemObject<Item> JINGLIULI_INGOT = ITEMS.register("jingliuli_ingot", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));

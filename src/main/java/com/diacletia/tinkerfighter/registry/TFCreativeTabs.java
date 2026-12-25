@@ -51,6 +51,9 @@ public final class TFCreativeTabs
                 }
                 output.accept(TFItems.ICE_JADE);
                 output.accept(TFItems.ANCIENT_HIDE);
+                output.accept(TFItems.ROTTEN_HIDE);
+                output.accept(TFItems.PRISMARINE_COPPER_INGOT);
+                output.accept(TFItems.GLOW_WOOD);
                 output.accept(TFItems.TOXIC_BONE);
                 output.accept(TFItems.JINGLIULI_INGOT);
                 output.accept(TFItems.CARBORUNDUM);

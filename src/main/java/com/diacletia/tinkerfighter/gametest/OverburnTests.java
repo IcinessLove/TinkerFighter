@@ -3,6 +3,7 @@ package com.diacletia.tinkerfighter.gametest;
 import com.diacletia.tinkerfighter.TinkerFighter;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -10,17 +11,22 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.modules.capacity.OverslimeModule;
+import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
+import slimeknights.tconstruct.tools.modules.OvergrowthModule;
+
+import java.util.Map;
 
 @GameTestHolder(TinkerFighter.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -39,6 +45,53 @@ public final class OverburnTests
         if (level > 1) tool.addModifier(ModifierIds.overburn, level - 1);
         SLIME.setAmountRaw(tool.getPersistentData(), 0);
         return tool;
+    }
+
+    @GameTest(template = "empty")
+    public static void overgrowthRecovery(GameTestHelper helper)
+    {
+        var iron = MaterialVariant.of((MaterialVariantId) MaterialIds.iron);
+        var wood = MaterialVariant.of((MaterialVariantId) MaterialIds.slimewood);
+        var item = TinkerTools.sword.get();
+        var tool = ToolStack.createTool(item, item.getToolDefinition(), MaterialNBT.of(iron, iron, wood));
+        var entry = tool.getModifier(ModifierIds.overgrowth);
+        var growth = (OvergrowthModule) entry.getHook(ModifierHooks.INVENTORY_TICK);
+        helper.assertTrue(entry.getLevel() == 1 && growth.chance().compute(entry) == 0.125f
+                && growth.chance().compute(2) == 0.25f && growth.chance().compute(4) == 0.5f,
+                "expected 12.5% overgrowth per level on slimewood");
+
+        // 测试中叠到 VIII 消除随机性，验证每秒只回复一次及黏液增效的加成。
+        tool.addModifier(ModifierIds.overgrowth, 7);
+        entry = tool.getModifier(ModifierIds.overgrowth);
+        SLIME.setAmountRaw(tool.getPersistentData(), 0);
+        var player = helper.makeMockPlayer();
+        var stack = tool.createStack();
+        for (int tick = 1; tick <= 20; tick++)
+        {
+            player.tickCount = tick;
+            growth.onInventoryTick(tool, entry, helper.getLevel(), player, 3, false, false, stack);
+            helper.assertTrue(SLIME.getAmount(tool) == tick / 20, "unexpected overgrowth at tick " + tick);
+        }
+        tool.addModifier(OVERWORKED, 1);
+        player.tickCount = 40;
+        growth.onInventoryTick(tool, tool.getModifier(ModifierIds.overgrowth), helper.getLevel(), player, 3, false, false, stack);
+        helper.assertTrue(SLIME.getAmount(tool) == 3, "Overworked I must double overgrowth recovery");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void cinderslimeAlloyCost(GameTestHelper helper)
+    {
+        var id = new ResourceLocation("tconstruct", "smeltery/alloys/molten_cinderslime");
+        var alloy = (AlloyRecipe) helper.getLevel().getRecipeManager().byKey(id).orElseThrow();
+        var inputs = Map.of(TinkerFluids.ichor.get(), 50, TinkerFluids.moltenGold.get(), 90, TinkerFluids.scorchedStone.get(), 250);
+        helper.assertTrue(alloy.getTemperature() == 1050 && alloy.getInputs().size() == inputs.size()
+                && alloy.getOutput().isFluidStackIdentical(new FluidStack(TinkerFluids.moltenCinderslime.get(), 180)),
+                "expected two cinderslime ingots at 1050 degrees");
+        inputs.forEach((fluid, amount) -> helper.assertTrue(alloy.getInputs().stream()
+                .anyMatch(i -> i.fluid().test(fluid) && i.fluid().getAmount(fluid) == amount),
+                "incorrect alloy input " + fluid + " expected " + amount));
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

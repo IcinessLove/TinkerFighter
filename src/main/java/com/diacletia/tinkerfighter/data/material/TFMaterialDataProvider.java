@@ -40,6 +40,9 @@ public class TFMaterialDataProvider extends AbstractMaterialDataProvider
         // 锁链：部件制作台直接用原版锁链，1 个 = 1 份，只有绑定结
         addMaterial(CHAIN, 2, ORDER_BINDING, true);
         addMaterial(LILY_PAD, 1, ORDER_BINDING, true);
+        addMaterial(ROTTEN_HIDE, 1, ORDER_BINDING, true);
+        addMaterial(PRISMARINE_COPPER, 2, ORDER_GENERAL, true);
+        addMaterial(GLOW_WOOD, 1, ORDER_GENERAL, true);
         // 魂灵木：部件制作台用魂灵木板，1 块 = 1 份，盾牌基底 + 手柄
         addMaterial(SOULWOOD, 3, ORDER_SPECIAL, true);
         // 黏液靴绑带：草绳 / 小麦在部件制作台使用，1 个 = 1 份

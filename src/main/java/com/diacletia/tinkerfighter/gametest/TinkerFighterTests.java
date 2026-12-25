@@ -1391,9 +1391,10 @@ public final class TinkerFighterTests
             }
         }
         var strike = new Strike();
+        strike.hit(1f, false, 0);
         strike.hit(0.5f, false, 1);
         strike.hit(1f, true, 1);
-        strike.hit(1f, false, 0);
+        helper.assertTrue(!target.hasEffect(MobEffects.WITHER), "partial, extra and zero damage hits must not apply wither");
         helper.assertTrue(!player.hasEffect(effect), "partial, extra and zero damage hits must not grant armor");
         for (int level = 1; level <= 2; level++)
         {
@@ -1403,8 +1404,30 @@ public final class TinkerFighterTests
             var buff = player.getEffect(effect);
             helper.assertTrue(buff != null && buff.getDuration() == 60 && buff.getAmplifier() + 1 == level * 2
                     && player.getArmorValue() == level * 2, "wrong lionheart armor or duration");
+            var wither = target.getEffect(MobEffects.WITHER);
+            helper.assertTrue(wither != null && wither.getAmplifier() + 1 == level && wither.getDuration() == 40,
+                    "wither should use the trait level without stacking duration");
         }
-        helper.succeed();
+        helper.runAfterDelay(10, () -> {
+            var old = target.getEffect(MobEffects.WITHER);
+            helper.assertTrue(old != null && old.getDuration() < 40, "wither timer should count down");
+            int left = old.getDuration();
+            strike.hit(0.5f, false, 1);
+            strike.hit(1f, true, 1);
+            strike.hit(1f, false, 0);
+            helper.assertTrue(target.getEffect(MobEffects.WITHER).getDuration() == left,
+                    "partial, extra and zero damage hits must not refresh wither");
+            strike.hit(1f, false, 1);
+            var refreshed = target.getEffect(MobEffects.WITHER);
+            helper.assertTrue(refreshed != null && refreshed.getAmplifier() == 1 && refreshed.getDuration() == 40,
+                    "another hit must refresh Wither II to exactly two seconds");
+            target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 3));
+            strike.hit(1, false, 1);
+            var stronger = target.getEffect(MobEffects.WITHER);
+            helper.assertTrue(stronger != null && stronger.getAmplifier() == 3 && stronger.getDuration() == 100,
+                    "Lionheart must not downgrade stronger wither");
+            helper.succeed();
+        });
     }
 
     /* 坚守（玛玉灵护甲，匠魂自带）：原版先用吸收护盾抵扣，匠魂在 LivingDamageEvent 里才减伤，所以只减超出护盾的部分：
@@ -6294,7 +6317,9 @@ public final class TinkerFighterTests
             log.append(protocol.equals(same.get(channel))).append(',')
                .append(((java.util.Map<?, ?>) client.invoke(null, same)).isEmpty()).append(',')
                .append(((java.util.Map<?, ?>) server.invoke(null, same)).isEmpty()).append(' ');
-            for (String incompatible : java.util.List.of("0.2.5-1.20.1", "0.2.13-1.20.1", "0.2.14-1.20.1+r1", "0.2.15-1.20.1+r1", "0.2.15-1.20.1+r2", "0.2.15-1.20.1+r3", "0.2.15-1.20.1+r4", "0.2.15-1.20.1+r5", "0.2.15-1.20.1+r6", "0.2.16-1.20.1+r1", "0.2.16-1.20.1+r2", "0.2.16-1.20.1+r3", "0.2.16-1.20.1+r4", "0.2.16-1.20.1+r5", "0.2.16-1.20.1+r6", "0.2.16-1.20.1+r7", "0.2.16-1.20.1+r8", "0.2.17-1.20.1+r1", "0.2.17-1.20.1+r2", "0.2.17-1.20.1+r3", "0.2.17-1.20.1+r4", "0.3.0-1.20.1+r1", "0.3.0-1.20.1+r2", "0.3.0-1.20.1+r3", "0.3.0-1.20.1+r4", "0.3.0-1.20.1+r5", "0.3.0-1.20.1+r6", "0.3.0-1.20.1+r7", "0.3.0-1.20.1+r8", "0.3.0-1.20.1+r9", "0.3.0-1.20.1+r10", "0.3.0-1.20.1+r11", "0.3.0-1.20.1+r12", "0.3.0-1.20.1+r13", "0.3.1-1.20.1+r1", "0.3.1-1.20.1+r2", "0.3.1-1.20.1+r3", "0.3.1-1.20.1+r4", "0.3.1-1.20.1+r5", "0.3.1-1.20.1+r6", "0.3.1-1.20.1+r7", "0.3.1-1.20.1+r8", "0.3.1-1.20.1", "0.3.2-1.20.1", "0.3.2-1.20.1+r1", "0.3.3-1.20.1+r1", "0.3.3-1.20.1+r2", "0.3.3-1.20.1+r3", "0.3.3-1.20.1+r4", "0.3.3-1.20.1+r5", "0.3.3-1.20.1+r6", "0.3.3-1.20.1+r7", "0.3.3-1.20.1+r8", "0.3.3-1.20.1", "0.3.4-1.20.1", "0.3.4-1.20.1+r1", "0.3.4-1.20.1+r2", "0.3.5-1.20.1", "0.3.5-1.20.1+r1", "0.3.5-1.20.1+r2", "0.3.5-1.20.1+r3", release, release + "+r0", release + "+r1"))
+            for (String incompatible : java.util.List.of("0.2.5-1.20.1", "0.2.13-1.20.1", "0.2.14-1.20.1+r1", "0.2.15-1.20.1+r1", "0.2.15-1.20.1+r2", "0.2.15-1.20.1+r3", "0.2.15-1.20.1+r4", "0.2.15-1.20.1+r5", "0.2.15-1.20.1+r6", "0.2.16-1.20.1+r1", "0.2.16-1.20.1+r2", "0.2.16-1.20.1+r3", "0.2.16-1.20.1+r4", "0.2.16-1.20.1+r5", "0.2.16-1.20.1+r6", "0.2.16-1.20.1+r7", "0.2.16-1.20.1+r8", "0.2.17-1.20.1+r1", "0.2.17-1.20.1+r2", "0.2.17-1.20.1+r3", "0.2.17-1.20.1+r4", "0.3.0-1.20.1+r1", "0.3.0-1.20.1+r2", "0.3.0-1.20.1+r3", "0.3.0-1.20.1+r4", "0.3.0-1.20.1+r5", "0.3.0-1.20.1+r6", "0.3.0-1.20.1+r7", "0.3.0-1.20.1+r8", "0.3.0-1.20.1+r9", "0.3.0-1.20.1+r10", "0.3.0-1.20.1+r11", "0.3.0-1.20.1+r12", "0.3.0-1.20.1+r13", "0.3.1-1.20.1+r1", "0.3.1-1.20.1+r2", "0.3.1-1.20.1+r3", "0.3.1-1.20.1+r4", "0.3.1-1.20.1+r5", "0.3.1-1.20.1+r6", "0.3.1-1.20.1+r7", "0.3.1-1.20.1+r8", "0.3.1-1.20.1", "0.3.2-1.20.1", "0.3.2-1.20.1+r1", "0.3.3-1.20.1+r1", "0.3.3-1.20.1+r2", "0.3.3-1.20.1+r3", "0.3.3-1.20.1+r4", "0.3.3-1.20.1+r5", "0.3.3-1.20.1+r6", "0.3.3-1.20.1+r7", "0.3.3-1.20.1+r8", "0.3.3-1.20.1", "0.3.4-1.20.1", "0.3.4-1.20.1+r1", "0.3.4-1.20.1+r2", "0.3.5-1.20.1", "0.3.5-1.20.1+r1", "0.3.5-1.20.1+r2", "0.3.5-1.20.1+r3",
+                    "0.3.6-1.20.1", "0.3.6-1.20.1+r1", "0.3.6-1.20.1+r2", "0.3.6-1.20.1+r3",
+                    "0.3.6-1.20.1+r4", "0.3.6-1.20.1+r5", "0.3.6-1.20.1+r6", release, release + "+r0", release + "+r1"))
             {
                 var older = new java.util.HashMap<>(same);
                 older.put(channel, incompatible);

@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "cost": 2,
+  "material": "tinkerfighter:prismarine_copper",
+  "pattern": "tconstruct:boots_plating",
+  "result": {
+    "count": 1,
+    "item": "tconstruct:boots_plating",
+    "nbt": {
+      "Material": "tinkerfighter:prismarine_copper"
+    }
+  }
+}

@@ -50,6 +50,12 @@ public class TFMaterialTraitsProvider extends AbstractMaterialTraitDataProvider
         addDefaultTraits(HIGH_CARBON_STEEL, TFModifiers.BRITTLE);
 
         addDefaultTraits(SILKY_CLOTH, TFModifiers.SILKITOXIN);
+        addDefaultTraits(ROTTEN_HIDE, TFModifiers.STITCHING);
+        addDefaultTraits(PRISMARINE_COPPER, TFModifiers.WAVE_DAMPING);
+        addDefaultTraits(GLOW_WOOD, TFModifiers.TRACING_LIGHT);
+        // 只覆盖防具，保留工具、远程等类别的匠魂词条。
+        addTraits(MaterialIds.pewter, ARMOR, TFModifiers.PEWTER_GUARD);
+        addTraits(MaterialIds.constantan, ARMOR, TFModifiers.STEADY_STATE);
         addDefaultTraits(TUNGSTEN_STEEL, TFModifiers.EXTREME_HARDNESS);
         addDefaultTraits(TOXIC_BONE, TFModifiers.DEATH_KNELL);
         addTraits(TOXIC_BONE, StatlessMaterialStats.SHIELD_CORE.getIdentifier(), TFModifiers.VIRULENCE);

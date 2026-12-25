@@ -1,0 +1,16 @@
+{
+  "stats": {
+    "tconstruct:plating_boots": {
+      "armor": 2.0,
+      "durability": 325,
+      "knockback_resistance": 0.05,
+      "toughness": 2.0
+    },
+    "tconstruct:plating_chestplate": {
+      "armor": 6.0,
+      "durability": 400,
+      "knockback_resistance": 0.05,
+      "toughness": 2.0
+    }
+  }
+}

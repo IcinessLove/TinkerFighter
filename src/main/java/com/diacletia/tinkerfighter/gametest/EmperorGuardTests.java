@@ -3,6 +3,7 @@ package com.diacletia.tinkerfighter.gametest;
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.library.TFMaterialIds;
 import com.diacletia.tinkerfighter.registry.TFModifiers;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -10,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +30,8 @@ import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
+
+import java.util.UUID;
 
 @GameTestHolder(TinkerFighter.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -76,24 +80,49 @@ public final class EmperorGuardTests
         pig.hurt(pig.damageSources().magic(), 1);
         helper.assertTrue(pig.getAbsorptionAmount() == 0 && remaining(chest) == 15, "absorption must be spent before slime");
         helper.assertTrue(finalDamage(pig, 0) == 0 && remaining(chest) == 15, "zero damage should cost nothing");
-        helper.assertTrue(finalDamage(pig, 3) == 2 && remaining(chest) == 10, "level I blocks one point");
-        helper.assertTrue(finalDamage(pig, 3) == 3 && remaining(chest) == 10, "no second proc in the same tick");
+        helper.assertTrue(finalDamage(pig, 3) == 2 && remaining(chest) == 14, "level I spends one to block one");
+        helper.assertTrue(finalDamage(pig, 3) == 3 && remaining(chest) == 14, "no second proc in the same tick");
         var helmet = equip(helper, pig, EquipmentSlot.HEAD, TinkerTools.plateArmor.get(ArmorItem.Type.HELMET),
-                MaterialNBT.of(emperor, material(MaterialIds.iron)), 1, 5);
+                MaterialNBT.of(emperor, material(MaterialIds.iron)), 1, 1);
         helper.assertTrue(finalDamage(pig, 3) == 2 && remaining(helmet) == 0, "per-piece cooldown");
         var copy = chest.copy();
         pig.setItemSlot(EquipmentSlot.CHEST, copy);
-        helper.runAfterDelay(59, () -> helper.assertTrue(finalDamage(pig, 4) == 4 && remaining(copy) == 10,
+        helper.runAfterDelay(59, () -> helper.assertTrue(finalDamage(pig, 4) == 4 && remaining(copy) == 14,
                 "cooldown must survive swapping until tick 60"));
         helper.runAfterDelay(60, () ->
         {
             float health = pig.getHealth();
             pig.setAbsorptionAmount(1);
             pig.hurt(pig.damageSources().magic(), 4);
-            helper.assertTrue(pig.getHealth() == health - 2 && remaining(copy) == 5,
+            helper.assertTrue(pig.getHealth() == health - 2 && remaining(copy) == 13,
                     "tick 60: absorption and guard should each block one point of magic damage");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void slimeGuardKeepsNormalArmorWear(GameTestHelper helper)
+    {
+        // Forge FakePlayer 免疫伤害，这里需要走 Player 的真实盔甲磨损流程。
+        var wearer = new Player(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), 0,
+                new GameProfile(UUID.randomUUID(), "GuardWear"))
+        {
+            @Override public boolean isSpectator() { return false; }
+            @Override public boolean isCreative() { return false; }
+            @Override public boolean isLocalPlayer() { return true; }
+        };
+        var chest = equip(helper, wearer, EquipmentSlot.CHEST, TinkerTools.plateArmor.get(ArmorItem.Type.CHESTPLATE),
+                MaterialNBT.of(material(TFMaterialIds.EMPEROR_SLIME), material(MaterialIds.iron)), 1, 15);
+        var source = wearer.damageSources().mobAttack(helper.spawn(EntityType.PIG, new BlockPos(2, 1, 1)));
+        // 相同的物理伤害，第二次处于冷却中。两次都扣正常磨损，首次额外扣一点。
+        wearer.hurt(source, 8);
+        int firstCost = 15 - remaining(chest);
+        wearer.invulnerableTime = 0;
+        wearer.hurt(source, 8);
+        int normalWear = 15 - firstCost - remaining(chest);
+        helper.assertTrue(normalWear > 0 && firstCost == normalWear + 1,
+                "expected normal wear plus one guard charge, got " + firstCost + " then " + normalWear);
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -111,14 +140,14 @@ public final class EmperorGuardTests
         var parts = MaterialNBT.of(emperor, emperor, material(MaterialIds.wood), leather, leather);
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tinkers_things", "laminar_chestplate"));
         var full = equip(helper, pig, EquipmentSlot.CHEST, item, parts, 2, 15);
-        helper.assertTrue(finalDamage(pig, 4) == 2 && remaining(full) == 5, "two plating levels");
+        helper.assertTrue(finalDamage(pig, 4) == 2 && remaining(full) == 13, "two plating levels spend two");
         var small = equip(helper, pig, EquipmentSlot.CHEST, item, parts, 2, 15);
-        helper.assertTrue(finalDamage(pig, 0.5f) == 0 && remaining(small) == 10, "do not waste a second charge");
-        var partial = equip(helper, pig, EquipmentSlot.CHEST, item, parts, 2, 9);
-        helper.assertTrue(finalDamage(pig, 3) == 2 && remaining(partial) == 4, "only one affordable charge");
-        var empty = equip(helper, pig, EquipmentSlot.CHEST, item, parts, 2, 4);
-        helper.assertTrue(finalDamage(pig, 3) == 3 && remaining(empty) == 4, "no charge below five");
-        OverslimeModule.INSTANCE.setAmountRaw(ToolStack.from(empty).getPersistentData(), 5);
+        helper.assertTrue(finalDamage(pig, 0.5f) == 0 && remaining(small) == 14, "do not waste a second charge");
+        var partial = equip(helper, pig, EquipmentSlot.CHEST, item, parts, 2, 1);
+        helper.assertTrue(finalDamage(pig, 3) == 2 && remaining(partial) == 0, "only one affordable charge");
+        var empty = equip(helper, pig, EquipmentSlot.CHEST, item, parts, 2, 0);
+        helper.assertTrue(finalDamage(pig, 3) == 3 && remaining(empty) == 0, "no guard with no overslime");
+        OverslimeModule.INSTANCE.setAmountRaw(ToolStack.from(empty).getPersistentData(), 1);
         helper.assertTrue(finalDamage(pig, 3) == 2 && remaining(empty) == 0, "failed guard must not start cooldown");
         helper.succeed();
     }

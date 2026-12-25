@@ -27,7 +27,7 @@ public class SlimeGuardModifier extends TFModifier implements ModifyDamageModifi
 {
     private static final ResourceLocation READY_AT = TinkerFighter.getResource("slime_guard_ready_at");
     private static final int COOLDOWN_TICKS = 60;
-    private static final int COST = 5;
+    private static final int COST = 1;
 
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder)
@@ -62,7 +62,7 @@ public class SlimeGuardModifier extends TFModifier implements ModifyDamageModifi
             return amount;
         }
 
-        // 只购买用得上的整档，每 5 点最多挡 1 点。覆层不足一档时不扣费、不开冷却。
+        // 仅按实际参与格挡的等级扣费，装备正常受击消耗由匠魂另行结算。
         var slime = OverslimeModule.INSTANCE;
         int steps = Math.min(Math.min(modifier.getLevel(), slime.getAmount(tool) / COST), (int) Math.ceil(amount));
         if (steps <= 0)

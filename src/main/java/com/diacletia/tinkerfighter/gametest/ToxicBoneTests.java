@@ -3,6 +3,7 @@ package com.diacletia.tinkerfighter.gametest;
 import com.diacletia.tinkerfighter.TinkerFighter;
 import com.diacletia.tinkerfighter.content.effect.BleedingEffect;
 import com.diacletia.tinkerfighter.content.modifier.DeathKnellDamage;
+import com.diacletia.tinkerfighter.library.TFMaterialIds;
 import com.diacletia.tinkerfighter.registry.TFEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -12,12 +13,39 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
+import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
+import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
+import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.shared.TinkerEffects;
+import slimeknights.tconstruct.tools.TinkerTools;
 
 @GameTestHolder(TinkerFighter.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ToxicBoneTests
 {
+    @GameTest(template = "empty")
+    public static void lionheartFeedsDeathKnell(GameTestHelper helper)
+    {
+        var player = helper.makeMockPlayer();
+        var target = helper.spawn(EntityType.PIG, new BlockPos(1, 1, 1));
+        var item = TinkerTools.sword.get();
+        var withered = MaterialVariant.of((MaterialVariantId)TFMaterialIds.WITHERED);
+        var bone = MaterialVariant.of((MaterialVariantId)TFMaterialIds.TOXIC_BONE);
+        var tool = ToolStack.createTool(item, item.getToolDefinition(), MaterialNBT.of(bone, withered, withered));
+        var context = ToolAttackContext.attacker(player).target(target).cooldown(1).build();
+        float health = target.getHealth();
+        // 只执行命中后的词条。狮心 II 先挂 40 刻凋零 II，再由催命 I 结算两跳。
+        for (var entry : tool.getModifiers())
+            entry.getHook(ModifierHooks.MELEE_HIT).afterMeleeHit(tool, entry, context, 1);
+        helper.assertTrue(!target.hasEffect(MobEffects.WITHER) && target.getHealth() == health - tool.getMultiplier(ToolStats.ATTACK_DAMAGE),
+                "Death Knell I should consume two Wither II ticks on the same hit");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void brittleBleedTiming(GameTestHelper helper)
     {

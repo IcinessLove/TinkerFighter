@@ -20,6 +20,7 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,6 +36,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import slimeknights.mantle.recipe.data.ICommonRecipeHelper;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.recipe.helper.ItemOutput;
+import slimeknights.tconstruct.library.recipe.partbuilder.ItemPartRecipeBuilder;
 import slimeknights.mantle.registration.object.MetalItemObject;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.data.recipe.IMaterialRecipeHelper;
@@ -323,6 +325,39 @@ public class TFRecipeProvider extends RecipeProvider implements IConditionBuilde
         materialRecipe(consumer, JIZHU, Ingredient.of(TFItems.JIZHU_BLOCK), 1, 1, folder + "jizhu");
         materialRecipe(consumer, CHAIN, Ingredient.of(Items.CHAIN), 1, 1, folder + "chain");
         materialRecipe(consumer, LILY_PAD, Ingredient.of(Items.LILY_PAD), 1, 1, folder + "lily_pad");
+        // 前期材料均可在 2×2 合成栏加工，单件对应一份部件材料。
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, TFItems.ROTTEN_HIDE)
+                .requires(Items.ROTTEN_FLESH, 2)
+                .unlockedBy("has_rotten_flesh", has(Items.ROTTEN_FLESH))
+                .save(consumer, location("common/rotten_hide"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, TFItems.PRISMARINE_COPPER_INGOT, 2)
+                .requires(Items.PRISMARINE_CRYSTALS, 2).requires(Items.COPPER_INGOT, 2)
+                .unlockedBy("has_prismarine_crystals", has(Items.PRISMARINE_CRYSTALS))
+                .save(consumer, location("common/prismarine_copper_ingot"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, TFItems.GLOW_WOOD)
+                .requires(Items.GLOWSTONE_DUST).requires(ItemTags.PLANKS)
+                .unlockedBy("has_glowstone_dust", has(Items.GLOWSTONE_DUST))
+                .save(consumer, location("common/glow_wood"));
+        materialRecipe(consumer, ROTTEN_HIDE, Ingredient.of(TFItems.ROTTEN_HIDE), 1, 1, folder + "rotten_hide");
+        materialRecipe(consumer, PRISMARINE_COPPER, Ingredient.of(TFItems.PRISMARINE_COPPER_INGOT), 1, 1, folder + "prismarine_copper");
+        materialRecipe(consumer, GLOW_WOOD, Ingredient.of(TFItems.GLOW_WOOD), 1, 1, folder + "glow_wood");
+        // 匠魂的同图案配方只能用石料制作铸模。单独匹配海晶铜，防止开放其他金属的冷加工。
+        for (var slot : ArmorItem.Type.values())
+        {
+            var plating = TinkerToolParts.plating.get(slot);
+            var pattern = ForgeRegistries.ITEMS.getKey(plating);
+            int cost = switch (slot) {
+                case HELMET -> 3;
+                case CHESTPLATE -> 6;
+                case LEGGINGS -> 5;
+                case BOOTS -> 2;
+            };
+            // datagen 期间材料表尚未加载，必须显式写入输出的 Material。
+            var result = plating.setMaterialForced(new ItemStack(plating), PRISMARINE_COPPER);
+            ItemPartRecipeBuilder.item(pattern, ItemOutput.fromStack(result))
+                    .material(PRISMARINE_COPPER, cost)
+                    .save(consumer, location("tools/parts/builder/prismarine_copper/" + pattern.getPath()));
+        }
         materialRecipe(consumer, SOULWOOD, Ingredient.of(TFItems.SOULWOOD_PLANKS), 1, 1, folder + "soulwood");
         materialRecipe(consumer, EARTH_GRASS_ROPE, Ingredient.of(TFItems.EARTH_GRASS_ROPE), 1, 1, folder + "earth_grass_rope");
         materialRecipe(consumer, SKY_GRASS_ROPE, Ingredient.of(TFItems.SKY_GRASS_ROPE), 1, 1, folder + "sky_grass_rope");

@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "cost": 6,
+  "material": "tinkerfighter:prismarine_copper",
+  "pattern": "tconstruct:chestplate_plating",
+  "result": {
+    "count": 1,
+    "item": "tconstruct:chestplate_plating",
+    "nbt": {
+      "Material": "tinkerfighter:prismarine_copper"
+    }
+  }
+}

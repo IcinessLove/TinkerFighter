@@ -51,6 +51,9 @@ public class TFItemModelProvider extends ItemModelProvider
         generated(TFItems.CARBORUNDUM.get(), new ResourceLocation(MOD, "item/generator/gem_" + MOD + "_carborundum"));
         generated(TFItems.ICE_JADE.get(), new ResourceLocation(MOD, "item/generator/gem_" + MOD + "_ice_jade"));
         generated(TFItems.TOXIC_BONE.get(), new ResourceLocation(MOD, "item/generator/bone_" + MOD + "_toxic_bone"));
+        generated(TFItems.ROTTEN_HIDE.get(), new ResourceLocation(MOD, "item/generator/hide_" + MOD + "_rotten_hide"));
+        generated(TFItems.GLOW_WOOD.get(), new ResourceLocation(MOD, "item/generator/timber_" + MOD + "_glow_wood"));
+        generated(TFItems.PRISMARINE_COPPER_INGOT.get(), ingot("prismarine_copper"));
         generated(TFItems.JINGLIULI_INGOT.get(), ingot("jingliuli"));
         for (var inscription : com.diacletia.tinkerfighter.library.Inscription.values())
         {

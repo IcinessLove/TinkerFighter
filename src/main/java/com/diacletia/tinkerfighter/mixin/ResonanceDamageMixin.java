@@ -1,6 +1,9 @@
 package com.diacletia.tinkerfighter.mixin;
 
 import com.diacletia.tinkerfighter.content.modifier.ResonanceModifier;
+import com.diacletia.tinkerfighter.content.modifier.SteadyStateModifier;
+import com.diacletia.tinkerfighter.content.modifier.StitchingModifier;
+import com.diacletia.tinkerfighter.content.modifier.WaveDampingModifier;
 import com.diacletia.tinkerfighter.event.TFCombatEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,11 +18,21 @@ public abstract class ResonanceDamageMixin
 {
     // 上限已在保护前结算。等所有 LivingDamageEvent 监听器（包括 TMM 珊瑚护盾）结束后再判断致死。
     @Inject(method = "onLivingDamage", at = @At("RETURN"), cancellable = true, require = 1)
-    private static void tinkerfighter$checkWitherHeart(LivingEntity victim, DamageSource source, float amount,
-                                                      CallbackInfoReturnable<Float> result)
+    private static void tinkerfighter$afterDamage(LivingEntity victim, DamageSource source, float amount,
+                                                 CallbackInfoReturnable<Float> result)
     {
-        if (!(source instanceof ResonanceModifier.ResonanceDamage hit) || !hit.appliesTo(victim)) return;
         float damage = result.getReturnValueF();
-        if (damage > 0 && TFCombatEvents.preventLethalDamage(victim, source, damage)) result.setReturnValue(0f);
+        if (damage <= 0 || victim.level().isClientSide) return;
+        if (source instanceof ResonanceModifier.ResonanceDamage hit && hit.appliesTo(victim)
+                && TFCombatEvents.preventLethalDamage(victim, source, damage))
+        {
+            result.setReturnValue(0f);
+            return;
+        }
+
+        // 统一在格挡和取消伤害之后检查，确保本次新获得的保护不会反过来减免本次伤害。
+        SteadyStateModifier.afterDamage(victim, source);
+        StitchingModifier.afterDamage(victim, source);
+        WaveDampingModifier.afterDamage(victim, source);
     }
 }

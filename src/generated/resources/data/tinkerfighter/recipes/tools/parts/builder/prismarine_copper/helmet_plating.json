@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "cost": 3,
+  "material": "tinkerfighter:prismarine_copper",
+  "pattern": "tconstruct:helmet_plating",
+  "result": {
+    "count": 1,
+    "item": "tconstruct:helmet_plating",
+    "nbt": {
+      "Material": "tinkerfighter:prismarine_copper"
+    }
+  }
+}

@@ -46,6 +46,11 @@ import com.diacletia.tinkerfighter.content.modifier.ExtremeHardnessModifier;
 import com.diacletia.tinkerfighter.content.modifier.DeathKnellModifier;
 import com.diacletia.tinkerfighter.content.modifier.VirulenceModifier;
 import com.diacletia.tinkerfighter.content.modifier.SlimeArmyModifier;
+import com.diacletia.tinkerfighter.content.modifier.StitchingModifier;
+import com.diacletia.tinkerfighter.content.modifier.WaveDampingModifier;
+import com.diacletia.tinkerfighter.content.modifier.TracingLightModifier;
+import com.diacletia.tinkerfighter.content.modifier.PewterGuardModifier;
+import com.diacletia.tinkerfighter.content.modifier.SteadyStateModifier;
 import com.diacletia.tinkerfighter.content.modifier.SlimeGuardModifier;
 import com.diacletia.tinkerfighter.content.modifier.SwiftEdgeModifier;
 import com.diacletia.tinkerfighter.content.modifier.WheatScentModifier;
@@ -88,6 +93,11 @@ public final class TFModifiers
     public static final StaticModifier<VirulenceModifier> VIRULENCE = MODIFIERS.register("virulence", VirulenceModifier::new);
     public static final StaticModifier<SlimeArmyModifier> SLIME_ARMY = MODIFIERS.register("slime_army", SlimeArmyModifier::new);
     public static final StaticModifier<SlimeGuardModifier> SLIME_GUARD = MODIFIERS.register("slime_guard", SlimeGuardModifier::new);
+    public static final StaticModifier<StitchingModifier> STITCHING = MODIFIERS.register("stitching", StitchingModifier::new);
+    public static final StaticModifier<WaveDampingModifier> WAVE_DAMPING = MODIFIERS.register("wave_damping", WaveDampingModifier::new);
+    public static final StaticModifier<TracingLightModifier> TRACING_LIGHT = MODIFIERS.register("tracing_light", TracingLightModifier::new);
+    public static final StaticModifier<PewterGuardModifier> PEWTER_GUARD = MODIFIERS.register("pewter_guard", PewterGuardModifier::new);
+    public static final StaticModifier<SteadyStateModifier> STEADY_STATE = MODIFIERS.register("steady_state", SteadyStateModifier::new);
     /** 迅刃（高速钢·近战） */
     public static final StaticModifier<SwiftEdgeModifier> SWIFT_EDGE = MODIFIERS.register("swift_edge", SwiftEdgeModifier::new);
     /** 速振（高速钢·护甲） */

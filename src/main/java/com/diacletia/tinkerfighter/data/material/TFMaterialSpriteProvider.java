@@ -76,6 +76,13 @@ public class TFMaterialSpriteProvider extends AbstractMaterialSpriteProvider
                 .fallbacks("slime", "metal")
                 .colorMapper(palette(0xFF3A1A0C, 0xFF5E2B12, 0xFF8A4219, 0xFFB45E22, 0xFFD9822F, 0xFFF7B860));
         // 钨钢：深蓝枪灰色，刃口呈冷银色
+        buildMaterial(ROTTEN_HIDE).cuirass().statType(TFPartSpriteProvider.HIDE).fallbacks("leather", "cloth")
+                .colorMapper(palette(0xFF452B28, 0xFF713C2D, 0xFF965139, 0xFFBE7953, 0xFFABAA58, 0xFFE7D284));
+        buildMaterial(PRISMARINE_COPPER).armor().statType(TinkerPartSpriteProvider.INGOT).fallbacks("metal")
+                .colorMapper(palette(0xFF253C44, 0xFF28605F, 0xFF35968C, 0xFF54CBBA, 0xFFA5E4C7, 0xFFFFDDAC));
+        buildMaterial(GLOW_WOOD).statType(HandleMaterialStats.ID, GripMaterialStats.ID,
+                        StatlessMaterialStats.BINDING.getIdentifier(), TFPartSpriteProvider.TIMBER).fallbacks("wood", "stick")
+                .colorMapper(palette(0xFF573021, 0xFF894427, 0xFFC27331, 0xFFF4A93E, 0xFFFFDB65, 0xFFFFFAC9));
         buildMaterial(SILKY_CLOTH).cuirass().fallbacks("cloth")
                 .colorMapper(palette(0xFF955653, 0xFFB37268, 0xFFD49384, 0xFFE5AEA0, 0xFFF5C7BC, 0xFFFFECE1));
         buildMaterial(TUNGSTEN_STEEL).meleeHarvest().ranged().statType(TinkerPartSpriteProvider.INGOT, TinkerPartSpriteProvider.STORAGE_BLOCK, TFPartSpriteProvider.NUGGET)
